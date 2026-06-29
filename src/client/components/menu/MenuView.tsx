@@ -6,7 +6,12 @@ import arEG from "antd/locale/ar_EG";
 import enUS from "antd/locale/en_US";
 import { motion } from "framer-motion";
 import { Star } from "lucide-react";
-import type { MenuLang, PublicMenuData, PublicProduct, SelectedProduct } from "@/client/types/menu";
+import type {
+  MenuLang,
+  PublicMenuData,
+  PublicProduct,
+  SelectedProduct,
+} from "@/client/types/menu";
 import { staggerContainer, viewport } from "@/client/lib/animations";
 import type { TabCategory } from "./CategoryTabs";
 import { CategoryTabs } from "./CategoryTabs";
@@ -31,7 +36,9 @@ export function MenuView({ data }: MenuViewProps) {
   const [lang, setLang] = useState<MenuLang>(defaultLang);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>(() => {
-    const hasFeatured = categories.some((c) => c.products.some((p) => p.isFeatured));
+    const hasFeatured = categories.some((c) =>
+      c.products.some((p) => p.isFeatured),
+    );
     if (hasFeatured) return FEATURED_ID;
     return categories[0]?.id ?? "";
   });
@@ -81,13 +88,18 @@ export function MenuView({ data }: MenuViewProps) {
 
   // Find which category a product belongs to
   const findCategoryForProduct = useCallback(
-    (productId: string) => categories.find((c) => c.products.some((p) => p.id === productId)),
+    (productId: string) =>
+      categories.find((c) => c.products.some((p) => p.id === productId)),
     [categories],
   );
 
   const openProduct = useCallback(
     (product: PublicProduct, catNameAr?: string, catNameEn?: string) => {
-      setSelected({ product, categoryNameAr: catNameAr, categoryNameEn: catNameEn });
+      setSelected({
+        product,
+        categoryNameAr: catNameAr,
+        categoryNameEn: catNameEn,
+      });
     },
     [],
   );
@@ -155,7 +167,11 @@ export function MenuView({ data }: MenuViewProps) {
         <div className="sticky top-0 z-30 border-b border-slate-950/5 bg-white/95 backdrop-blur-xl">
           <div className="mx-auto max-w-3xl">
             <div className="px-4 pt-3 pb-1">
-              <SearchBar value={searchQuery} onChange={setSearchQuery} lang={lang} />
+              <SearchBar
+                value={searchQuery}
+                onChange={setSearchQuery}
+                lang={lang}
+              />
             </div>
             {!isSearching && tabCategories.length > 0 && (
               <CategoryTabs
@@ -170,7 +186,7 @@ export function MenuView({ data }: MenuViewProps) {
         </div>
 
         <div className="mx-auto max-w-3xl px-4 py-6">
-          <RestaurantInfo restaurant={restaurant} lang={lang} />
+          {/* <RestaurantInfo restaurant={restaurant} lang={lang} /> */}
 
           {allEmpty ? (
             <EmptyState lang={lang} />
@@ -201,7 +217,9 @@ export function MenuView({ data }: MenuViewProps) {
                         currency={restaurant.currency}
                         lang={lang}
                         primaryColor={restaurant.primaryColor}
-                        onClick={() => openProduct(product, cat?.nameAr, cat?.nameEn)}
+                        onClick={() =>
+                          openProduct(product, cat?.nameAr, cat?.nameEn)
+                        }
                       />
                     );
                   })}
@@ -209,7 +227,11 @@ export function MenuView({ data }: MenuViewProps) {
               ) : (
                 <EmptyState
                   lang={lang}
-                  message={isRtl ? "لا توجد أطباق تطابق بحثك" : "No dishes match your search"}
+                  message={
+                    isRtl
+                      ? "لا توجد أطباق تطابق بحثك"
+                      : "No dishes match your search"
+                  }
                 />
               )}
             </div>
@@ -248,7 +270,9 @@ export function MenuView({ data }: MenuViewProps) {
                           currency={restaurant.currency}
                           lang={lang}
                           primaryColor={restaurant.primaryColor}
-                          onClick={() => openProduct(product, cat?.nameAr, cat?.nameEn)}
+                          onClick={() =>
+                            openProduct(product, cat?.nameAr, cat?.nameEn)
+                          }
                         />
                       );
                     })}
@@ -282,7 +306,9 @@ export function MenuView({ data }: MenuViewProps) {
                           currency={restaurant.currency}
                           lang={lang}
                           primaryColor={restaurant.primaryColor}
-                          onClick={() => openProduct(product, cat.nameAr, cat.nameEn)}
+                          onClick={() =>
+                            openProduct(product, cat.nameAr, cat.nameEn)
+                          }
                         />
                       ))}
                     </motion.div>
@@ -295,7 +321,7 @@ export function MenuView({ data }: MenuViewProps) {
           )}
         </div>
 
-        <RestaurantFooter />
+        <RestaurantFooter lang={lang} />
 
         <ProductModal
           selected={selected}
