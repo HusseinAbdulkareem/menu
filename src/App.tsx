@@ -1,0 +1,51 @@
+import { useEffect } from "react";
+import { Route, Routes } from "react-router-dom";
+import { DashboardShell } from "@/components/DashboardShell";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { CategoriesPage } from "@/pages/CategoriesPage";
+import { DashboardHome } from "@/pages/DashboardHome";
+import { LoginPage } from "@/pages/LoginPage";
+import { MenuBuilderPage } from "@/pages/MenuBuilderPage";
+import { NotFound } from "@/pages/NotFound";
+import { ProductsPage } from "@/pages/ProductsPage";
+import { RegisterPage } from "@/pages/RegisterPage";
+import { SettingsPage } from "@/pages/SettingsPage";
+import { TablesPage } from "@/pages/TablesPage";
+import { QrPage } from "@/pages/QrPage";
+import { TemplatesPage } from "@/pages/TemplatesPage";
+import { useAuthStore } from "@/store/useAuthStore";
+
+export default function App() {
+  const restoreSession = useAuthStore((s) => s.restoreSession);
+
+  useEffect(() => {
+    restoreSession();
+  }, [restoreSession]);
+
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <DashboardShell />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<DashboardHome />} />
+        <Route path="menu-builder" element={<MenuBuilderPage />} />
+        <Route path="products" element={<ProductsPage />} />
+        <Route path="categories" element={<CategoriesPage />} />
+        <Route path="tables" element={<TablesPage />} />
+        <Route path="templates" element={<TemplatesPage />} />
+        <Route path="qr" element={<QrPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
