@@ -1,0 +1,62 @@
+import { prisma } from "../../database";
+
+/**
+ * Fetches everything needed to render a public menu in a single query.
+ *
+ * - Only available products are included (isAvailable = true).
+ * - Products ordered: featured first, then newest.
+ * - Categories ordered: by sortOrder ASC, then createdAt ASC.
+ * - Empty restaurant-internal fields (userId, email, timestamps) are excluded.
+ */
+export const publicRepository = {
+  findMenuBySlug: (slug: string) =>
+    prisma.restaurant.findUnique({
+      where: { slug },
+      select: {
+        id: true,
+        slug: true,
+        nameAr: true,
+        nameEn: true,
+        descriptionAr: true,
+        descriptionEn: true,
+        logo: true,
+        coverImage: true,
+        phone: true,
+        address: true,
+        primaryColor: true,
+        secondaryColor: true,
+        currency: true,
+        language: true,
+        workingHours: true,
+        instagram: true,
+        facebook: true,
+        tiktok: true,
+        website: true,
+        selectedTemplateId: true,
+        categories: {
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+          select: {
+            id: true,
+            nameAr: true,
+            nameEn: true,
+            sortOrder: true,
+            products: {
+              where: { isAvailable: true },
+              orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+              select: {
+                id: true,
+                nameAr: true,
+                nameEn: true,
+                descriptionAr: true,
+                descriptionEn: true,
+                image: true,
+                price: true,
+                isFeatured: true,
+                isAvailable: true,
+              },
+            },
+          },
+        },
+      },
+    }),
+};

@@ -1,0 +1,20 @@
+import { Router } from "express";
+import authRoutes from "../modules/auth/auth.routes";
+import categoriesRoutes from "../modules/categories/categories.routes";
+import productsRoutes from "../modules/products/products.routes";
+import publicRoutes from "../modules/public/public.routes";
+import restaurantsRoutes from "../modules/restaurants/restaurants.routes";
+import tablesRoutes from "../modules/tables/tables.routes";
+import uploadRoutes from "../modules/upload/upload.routes";
+
+const router = Router();
+
+router.use("/auth", authRoutes);
+router.use("/restaurants", restaurantsRoutes);
+router.use("/categories", categoriesRoutes);
+router.use("/products", productsRoutes);
+router.use("/tables", tablesRoutes);
+router.use("/upload", uploadRoutes);
+router.use("/public", publicRoutes);
+
+export default router;
