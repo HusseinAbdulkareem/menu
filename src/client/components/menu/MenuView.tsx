@@ -89,17 +89,46 @@ export function MenuView({ data }: MenuViewProps) {
     ? featuredProducts
     : allProducts.slice(0, 4);
 
+  // The active tab now filters the menu instead of scrolling to a section:
+  // "all" keeps the full multi-section browse, anything else narrows the
+  // page down to a single category (or the featured set).
+  const selectedCategory = useMemo(() => {
+    if (activeCategory === "all") return null;
+    if (activeCategory === FEATURED_ID) {
+      return {
+        products: featuredProducts,
+        title: isRtl ? "اختيار الشيف" : "Chef Picks",
+        description: isRtl
+          ? "أطباق يرشحها الشيف لتجربة مميزة."
+          : "Chef-recommended dishes for a polished table.",
+      };
+    }
+    const cat = categories.find((c) => c.id === activeCategory);
+    return {
+      products: cat?.products ?? [],
+      title: cat ? (isRtl ? cat.nameAr : cat.nameEn) : "",
+      description: isRtl
+        ? "اختر الطبق المناسب من هذا القسم."
+        : "Choose your favorite dish from this section.",
+    };
+  }, [activeCategory, categories, featuredProducts, isRtl]);
+
+  // Search is scoped to whatever category is currently selected.
+  const searchScopeProducts = selectedCategory
+    ? selectedCategory.products
+    : allProducts;
+
   const searchResults = useMemo(() => {
     if (!activeSearchQuery) return [];
     const q = activeSearchQuery.toLowerCase();
-    return allProducts.filter(
+    return searchScopeProducts.filter(
       (p) =>
         p.nameAr.toLowerCase().includes(q) ||
         p.nameEn.toLowerCase().includes(q) ||
         (p.descriptionAr ?? "").toLowerCase().includes(q) ||
         (p.descriptionEn ?? "").toLowerCase().includes(q),
     );
-  }, [activeSearchQuery, allProducts]);
+  }, [activeSearchQuery, searchScopeProducts]);
 
   const findCategoryForProduct = useCallback(
     (productId: string) =>
@@ -126,43 +155,7 @@ export function MenuView({ data }: MenuViewProps) {
     [],
   );
 
-  const observersRef = useRef<IntersectionObserver[]>([]);
-
   useEffect(() => {
-    if (isSearching) return;
-
-    observersRef.current.forEach((o) => o.disconnect());
-    observersRef.current = [];
-
-    const sectionIds = [
-      "all",
-      ...(hasFeatured ? [FEATURED_ID] : []),
-      ...categories.map((c) => c.id),
-    ];
-
-    for (const id of sectionIds) {
-      const el = document.getElementById(`section-${id}`);
-      if (!el) continue;
-
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveCategory(id);
-        },
-        { rootMargin: "-130px 0px -64% 0px", threshold: 0 },
-      );
-
-      obs.observe(el);
-      observersRef.current.push(obs);
-    }
-
-    return () => {
-      observersRef.current.forEach((o) => o.disconnect());
-    };
-  }, [categories, hasFeatured, isSearching]);
-
-  useEffect(() => {
-    if (isSearching) return;
-
     const activeEl = categoryNavRef.current?.querySelector(
       `[data-cat-id="${activeCategory}"]`,
     ) as HTMLElement | null;
@@ -172,20 +165,13 @@ export function MenuView({ data }: MenuViewProps) {
       inline: "center",
       block: "nearest",
     });
-  }, [activeCategory, isSearching]);
+  }, [activeCategory]);
 
-  const scrollToCategory = (catId: string) => {
+  const selectCategory = (catId: string) => {
     setActiveCategory(catId);
-    const el = document.getElementById(`section-${catId}`);
-    if (!el) return;
-    const offset = el.getBoundingClientRect().top + window.scrollY - 88;
-    window.scrollTo({ top: offset, behavior: "smooth" });
   };
 
   const allEmpty = categories.length === 0 || allProducts.length === 0;
-  const visibleProducts = isSearching
-    ? searchResults
-    : displayedFeaturedProducts;
 
   return (
     <ConfigProvider
@@ -287,50 +273,34 @@ export function MenuView({ data }: MenuViewProps) {
               <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white via-white/85 to-transparent" />
               <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white via-white/85 to-transparent" />
 
-              {isSearching ? (
-                <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1 md:px-7">
-                  <div className="min-w-0">
-                    <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">
-                      {isRtl ? "البحث في القائمة" : "Searching menu"}
-                    </p>
-                    <p className="mt-1 truncate text-sm font-black text-[#0A4F39]">
-                      {activeSearchQuery || searchQuery}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-[#0A4F39]/15 bg-[#0A4F39]/5 px-4 py-2 text-xs font-black text-[#0A4F39]">
-                    {isRtl ? "كل الأقسام" : "All categories"}
-                  </span>
-                </div>
-              ) : (
-                <div
-                  className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-                  ref={categoryNavRef}
-                >
-                  <div className="mx-auto flex w-max min-w-full max-w-max snap-x snap-mandatory gap-2.5 px-4 py-1 sm:gap-3 md:px-7 lg:justify-center">
-                    {tabCategories.map((cat) => {
-                      const isActive = activeCategory === cat.id;
-                      const label = isRtl ? cat.nameAr : cat.nameEn;
+              <div
+                className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                ref={categoryNavRef}
+              >
+                <div className="mx-auto flex w-max min-w-full max-w-max snap-x snap-mandatory gap-2.5 px-4 py-1 sm:gap-3 md:px-7 lg:justify-center">
+                  {tabCategories.map((cat) => {
+                    const isActive = activeCategory === cat.id;
+                    const label = isRtl ? cat.nameAr : cat.nameEn;
 
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          data-cat-id={cat.id}
-                          onClick={() => scrollToCategory(cat.id)}
-                          aria-current={isActive ? "true" : undefined}
-                          className={`shrink-0 snap-center rounded-full border px-5 py-3 text-sm font-black outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:px-6 ${
-                            isActive
-                              ? "border-[#0A4F39] bg-[#0A4F39] text-white shadow-sm"
-                              : "border-slate-200 bg-[#F6F8FB] text-slate-700 hover:border-[#0A4F39]/25 hover:bg-white hover:text-[#0A4F39]"
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        data-cat-id={cat.id}
+                        onClick={() => selectCategory(cat.id)}
+                        aria-current={isActive ? "true" : undefined}
+                        className={`shrink-0 snap-center rounded-full border px-5 py-3 text-sm font-black outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:px-6 ${
+                          isActive
+                            ? "border-[#0A4F39] bg-[#0A4F39] text-white shadow-sm"
+                            : "border-slate-200 bg-[#F6F8FB] text-slate-700 hover:border-[#0A4F39]/25 hover:bg-white hover:text-[#0A4F39]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+              </div>
             </nav>
           )}
 
@@ -338,7 +308,7 @@ export function MenuView({ data }: MenuViewProps) {
             {allEmpty ? (
               <EmptyState lang={lang} />
             ) : isSearching ? (
-              <section id="section-all" className="scroll-mt-36">
+              <section>
                 <SectionTitle
                   title={
                     searchResults.length > 0
@@ -350,9 +320,13 @@ export function MenuView({ data }: MenuViewProps) {
                         : "No results found"
                   }
                   description={
-                    isRtl
-                      ? `نتائج البحث عن "${activeSearchQuery || searchQuery}".`
-                      : `Search results for "${activeSearchQuery || searchQuery}".`
+                    selectedCategory
+                      ? isRtl
+                        ? `نتائج البحث عن "${activeSearchQuery || searchQuery}" ضمن ${selectedCategory.title}.`
+                        : `Search results for "${activeSearchQuery || searchQuery}" in ${selectedCategory.title}.`
+                      : isRtl
+                        ? `نتائج البحث عن "${activeSearchQuery || searchQuery}".`
+                        : `Search results for "${activeSearchQuery || searchQuery}".`
                   }
                 />
                 {searchResults.length > 0 ? (
@@ -371,12 +345,28 @@ export function MenuView({ data }: MenuViewProps) {
                   />
                 )}
               </section>
+            ) : selectedCategory ? (
+              <section>
+                <SectionTitle
+                  title={selectedCategory.title}
+                  description={selectedCategory.description}
+                />
+                {selectedCategory.products.length > 0 ? (
+                  <ProductGrid
+                    products={selectedCategory.products}
+                    currency={restaurant.currency}
+                    lang={lang}
+                    primaryColor={restaurant.primaryColor || DARK_GREEN}
+                    findCategoryForProduct={findCategoryForProduct}
+                    openProduct={openProduct}
+                  />
+                ) : (
+                  <EmptyState lang={lang} />
+                )}
+              </section>
             ) : (
               <div>
-                <section
-                  id="section-all"
-                  className="scroll-mt-36 rounded-[2rem] border border-white/80 bg-white/60 p-4 shadow-sm backdrop-blur-xl md:p-6"
-                >
+                <section className="rounded-[2rem] border border-white/80 bg-white/60 p-4 shadow-sm backdrop-blur-xl md:p-6">
                   <SectionTitle
                     title={isRtl ? "الأطباق الأكثر طلباً" : "Most Ordered"}
                     description={
@@ -386,7 +376,7 @@ export function MenuView({ data }: MenuViewProps) {
                     }
                   />
                   <ProductGrid
-                    products={visibleProducts}
+                    products={displayedFeaturedProducts}
                     currency={restaurant.currency}
                     lang={lang}
                     primaryColor={restaurant.primaryColor || DARK_GREEN}
@@ -397,8 +387,7 @@ export function MenuView({ data }: MenuViewProps) {
 
                 {hasFeatured && (
                   <section
-                    id={`section-${FEATURED_ID}`}
-                    className="mt-8 scroll-mt-36"
+                    className="mt-8"
                     aria-label={isRtl ? "الأكثر طلباً" : "Popular"}
                   >
                     <SectionTitle
@@ -423,8 +412,7 @@ export function MenuView({ data }: MenuViewProps) {
                 {categories.map((cat) => (
                   <section
                     key={cat.id}
-                    id={`section-${cat.id}`}
-                    className="mt-9 scroll-mt-36"
+                    className="mt-9"
                     aria-label={isRtl ? cat.nameAr : cat.nameEn}
                   >
                     <SectionTitle
@@ -567,7 +555,10 @@ function SectionTitle({
         <span className="h-2.5 w-2.5 rounded-full bg-[#FFD85C]" />
         <span className="h-px w-14 bg-gradient-to-r from-[#FFD85C] to-transparent" />
       </div>
-      <h2 className="text-3xl font-black leading-tight tracking-tight text-[#083D2E] md:text-[2.65rem]">
+      <h2
+        aria-live="polite"
+        className="text-3xl font-black leading-tight tracking-tight text-[#083D2E] md:text-[2.65rem]"
+      >
         {title}
       </h2>
       <p className="mt-3 max-w-2xl border-s-4 border-[#FFD85C] ps-4 text-sm font-semibold leading-7 text-slate-600 md:text-base">
