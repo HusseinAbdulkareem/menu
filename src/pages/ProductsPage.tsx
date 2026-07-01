@@ -18,9 +18,11 @@ import {
 import type { TableColumnsType } from "antd";
 import axios from "axios";
 import { motion } from "framer-motion";
-import { Edit3, ImagePlus, Plus, Search, Star, Trash2 } from "lucide-react";
+import { Edit3, ImagePlus, ListTree, Plus, PlusCircle, Search, Star, Trash2 } from "lucide-react";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { EmptyState } from "@/components/EmptyState";
+import { ProductOptionsDrawer } from "@/components/ProductOptionsDrawer";
+import { ProductExtrasDrawer } from "@/components/ProductExtrasDrawer";
 import { useTranslation } from "@/lib/i18n";
 import { slideUp } from "@/lib/animations";
 import { useCategoriesStore } from "@/store/useCategoriesStore";
@@ -70,6 +72,12 @@ export function ProductsPage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [form] = Form.useForm<ProductFormValues>();
+
+  const [optionsDrawerOpen, setOptionsDrawerOpen] = useState(false);
+  const [optionsProduct, setOptionsProduct] = useState<ProductData | null>(null);
+
+  const [extrasDrawerOpen, setExtrasDrawerOpen] = useState(false);
+  const [extrasProduct, setExtrasProduct] = useState<ProductData | null>(null);
 
   useEffect(() => {
     void fetchProducts();
@@ -155,6 +163,16 @@ export function ProductsPage() {
         void message.error(t.errors.generic);
       }
     }
+  };
+
+  const openOptionsDrawer = (product: ProductData) => {
+    setOptionsProduct(product);
+    setOptionsDrawerOpen(true);
+  };
+
+  const openExtrasDrawer = (product: ProductData) => {
+    setExtrasProduct(product);
+    setExtrasDrawerOpen(true);
   };
 
   const confirmDelete = (product: ProductData) => {
@@ -252,9 +270,23 @@ export function ProductsPage() {
       title: p.columns.actions,
       key: "actions",
       fixed: "left",
-      width: 160,
+      width: 340,
       render: (_, record) => (
         <Space>
+          <Button
+            icon={<ListTree size={16} />}
+            onClick={() => openOptionsDrawer(record)}
+            disabled={isSaving}
+          >
+            {p.optionsButton}
+          </Button>
+          <Button
+            icon={<PlusCircle size={16} />}
+            onClick={() => openExtrasDrawer(record)}
+            disabled={isSaving}
+          >
+            {p.extrasButton}
+          </Button>
           <Button
             icon={<Edit3 size={16} />}
             onClick={() => openEditModal(record)}
@@ -376,7 +408,7 @@ export function ProductsPage() {
             rowKey="id"
             columns={columns}
             dataSource={products}
-            scroll={{ x: 960 }}
+            scroll={{ x: 1080 }}
             pagination={{ pageSize: 10, showSizeChanger: false }}
             locale={{
               emptyText:
@@ -565,6 +597,18 @@ export function ProductsPage() {
           </Form>
         </motion.div>
       </Modal>
+
+      <ProductOptionsDrawer
+        open={optionsDrawerOpen}
+        product={optionsProduct}
+        onClose={() => setOptionsDrawerOpen(false)}
+      />
+
+      <ProductExtrasDrawer
+        open={extrasDrawerOpen}
+        product={extrasProduct}
+        onClose={() => setExtrasDrawerOpen(false)}
+      />
     </>
   );
 }
