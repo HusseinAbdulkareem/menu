@@ -1,29 +1,40 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { ConfigProvider } from "antd";
 import arEG from "antd/locale/ar_EG";
 import enUS from "antd/locale/en_US";
 import { motion } from "framer-motion";
-import { Star } from "lucide-react";
+import {
+  Armchair,
+  Bell,
+  Droplets,
+  Globe2,
+  Grid2X2,
+  ReceiptText,
+  Search,
+  UserRound,
+  Utensils,
+  X,
+} from "lucide-react";
 import type {
   MenuLang,
+  ProductCustomizationResult,
   PublicMenuData,
   PublicProduct,
   SelectedProduct,
 } from "@/client/types/menu";
-import { staggerContainer, viewport } from "@/client/lib/animations";
+import { staggerContainer } from "@/client/lib/animations";
 import type { TabCategory } from "./CategoryTabs";
-import { CategoryTabs } from "./CategoryTabs";
 import { EmptyState } from "./EmptyState";
 import { ProductCard } from "./ProductCard";
 import { ProductModal } from "./ProductModal";
 import { RestaurantFooter } from "./RestaurantFooter";
 import { RestaurantHero } from "./RestaurantHero";
-import { RestaurantInfo } from "./RestaurantInfo";
-import { SearchBar } from "./SearchBar";
 
 const FEATURED_ID = "__featured__";
+const DARK_GREEN = "#064B35";
 
 interface MenuViewProps {
   data: PublicMenuData;
@@ -35,19 +46,15 @@ export function MenuView({ data }: MenuViewProps) {
 
   const [lang, setLang] = useState<MenuLang>(defaultLang);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string>(() => {
-    const hasFeatured = categories.some((c) =>
-      c.products.some((p) => p.isFeatured),
-    );
-    if (hasFeatured) return FEATURED_ID;
-    return categories[0]?.id ?? "";
-  });
+  const [activeCategory, setActiveCategory] = useState("all");
   const [selected, setSelected] = useState<SelectedProduct | null>(null);
+  const [, setLastCustomization] = useState<ProductCustomizationResult | null>(null);
+  const categoryNavRef = useRef<HTMLDivElement>(null);
 
   const isRtl = lang === "ar";
   const isSearching = searchQuery.trim().length > 0;
+  const restaurantName = isRtl ? restaurant.nameAr : restaurant.nameEn;
 
-  // Featured products (flat list across all categories)
   const featuredProducts = useMemo(
     () => categories.flatMap((c) => c.products).filter((p) => p.isFeatured),
     [categories],
@@ -55,11 +62,12 @@ export function MenuView({ data }: MenuViewProps) {
 
   const hasFeatured = featuredProducts.length > 0;
 
-  // Build tab list: optional "Featured" virtual tab + real categories
   const tabCategories = useMemo<TabCategory[]>(() => {
-    const tabs: TabCategory[] = [];
+    const tabs: TabCategory[] = [
+      { id: "all", nameAr: "الكل", nameEn: "All" },
+    ];
     if (hasFeatured) {
-      tabs.push({ id: FEATURED_ID, nameAr: "المميزة", nameEn: "Featured" });
+      tabs.push({ id: FEATURED_ID, nameAr: "الأكثر طلباً", nameEn: "Popular" });
     }
     for (const cat of categories) {
       tabs.push({ id: cat.id, nameAr: cat.nameAr, nameEn: cat.nameEn });
@@ -67,13 +75,15 @@ export function MenuView({ data }: MenuViewProps) {
     return tabs;
   }, [categories, hasFeatured]);
 
-  // All products for search
   const allProducts = useMemo(
     () => categories.flatMap((c) => c.products),
     [categories],
   );
 
-  // Search results — search across all bilingual fields
+  const displayedFeaturedProducts = hasFeatured
+    ? featuredProducts
+    : allProducts.slice(0, 4);
+
   const searchResults = useMemo(() => {
     if (!isSearching) return [];
     const q = searchQuery.toLowerCase();
@@ -86,7 +96,6 @@ export function MenuView({ data }: MenuViewProps) {
     );
   }, [allProducts, searchQuery, isSearching]);
 
-  // Find which category a product belongs to
   const findCategoryForProduct = useCallback(
     (productId: string) =>
       categories.find((c) => c.products.some((p) => p.id === productId)),
@@ -104,7 +113,14 @@ export function MenuView({ data }: MenuViewProps) {
     [],
   );
 
-  // IntersectionObserver for active section tracking
+  const handleCustomizationConfirm = useCallback(
+    (result: ProductCustomizationResult) => {
+      setLastCustomization(result);
+      console.info("Product customization ready for cart", result);
+    },
+    [],
+  );
+
   const observersRef = useRef<IntersectionObserver[]>([]);
 
   useEffect(() => {
@@ -114,6 +130,7 @@ export function MenuView({ data }: MenuViewProps) {
     observersRef.current = [];
 
     const sectionIds = [
+      "all",
       ...(hasFeatured ? [FEATURED_ID] : []),
       ...categories.map((c) => c.id),
     ];
@@ -126,7 +143,7 @@ export function MenuView({ data }: MenuViewProps) {
         ([entry]) => {
           if (entry.isIntersecting) setActiveCategory(id);
         },
-        { rootMargin: "-100px 0px -65% 0px", threshold: 0 },
+        { rootMargin: "-130px 0px -64% 0px", threshold: 0 },
       );
 
       obs.observe(el);
@@ -138,15 +155,30 @@ export function MenuView({ data }: MenuViewProps) {
     };
   }, [categories, hasFeatured, isSearching]);
 
+  useEffect(() => {
+    if (isSearching) return;
+
+    const activeEl = categoryNavRef.current?.querySelector(
+      `[data-cat-id="${activeCategory}"]`,
+    ) as HTMLElement | null;
+
+    activeEl?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [activeCategory, isSearching]);
+
   const scrollToCategory = (catId: string) => {
     setActiveCategory(catId);
     const el = document.getElementById(`section-${catId}`);
     if (!el) return;
-    const offset = el.getBoundingClientRect().top + window.scrollY - 112;
+    const offset = el.getBoundingClientRect().top + window.scrollY - 88;
     window.scrollTo({ top: offset, behavior: "smooth" });
   };
 
-  const allEmpty = categories.length === 0;
+  const allEmpty = categories.length === 0 || allProducts.length === 0;
+  const visibleProducts = isSearching ? searchResults : displayedFeaturedProducts;
 
   return (
     <ConfigProvider
@@ -154,183 +186,396 @@ export function MenuView({ data }: MenuViewProps) {
       locale={isRtl ? arEG : enUS}
     >
       <div
-        className="min-h-screen bg-slate-50 text-brand-ink"
+        className="min-h-screen bg-[#F7F9FC] text-[#10231D]"
         dir={isRtl ? "rtl" : "ltr"}
       >
-        <RestaurantHero
-          restaurant={restaurant}
-          lang={lang}
-          onLangToggle={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
-        />
+        <div className="mx-auto min-h-screen w-full overflow-hidden bg-[#F7F9FC]">
+          <RestaurantHero
+            restaurant={restaurant}
+            lang={lang}
+            onLangToggle={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
+          />
 
-        {/* Sticky nav bar */}
-        <div className="sticky top-0 z-30 border-b border-slate-950/5 bg-white/95 backdrop-blur-xl">
-          <div className="mx-auto max-w-3xl">
-            <div className="px-4 pt-3 pb-1">
-              <SearchBar
-                value={searchQuery}
-                onChange={setSearchQuery}
-                lang={lang}
-              />
-            </div>
-            {!isSearching && tabCategories.length > 0 && (
-              <CategoryTabs
-                categories={tabCategories}
-                activeCategory={activeCategory}
-                onSelect={scrollToCategory}
-                primaryColor={restaurant.primaryColor}
-                lang={lang}
-              />
-            )}
-          </div>
-        </div>
+          <header className="border-b border-slate-200/80 bg-[#F7F9FC]">
+            <div className="hidden items-center justify-between gap-5 px-7 py-5 md:flex">
+              <div className="flex items-center gap-4">
+                <label className="group relative block w-[min(420px,40vw)]">
+                  <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0A4F39]/10 via-white to-[#FFD85C]/20 opacity-70 blur-lg transition group-focus-within:opacity-100" />
+                  <Search
+                    className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-[#0A4F39] ${
+                      isRtl ? "right-5" : "left-5"
+                    }`}
+                    size={20}
+                  />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder={isRtl ? "ابحث عن طبق..." : "Search dishes..."}
+                    dir={isRtl ? "rtl" : "ltr"}
+                    aria-label={isRtl ? "البحث في القائمة" : "Search menu"}
+                    className={`relative h-[52px] w-full rounded-full border border-white bg-white/90 py-3 text-sm font-bold text-[#10231D] shadow-[0_18px_50px_rgba(15,23,42,0.08)] outline-none transition placeholder:text-slate-400 focus:border-[#0A4F39]/40 focus:bg-white focus:shadow-[0_22px_60px_rgba(10,79,57,0.14)] ${
+                      isRtl ? "pl-5 pr-14 text-right" : "pl-14 pr-5 text-left"
+                    }`}
+                  />
+                </label>
+              </div>
 
-        <div className="mx-auto max-w-3xl px-4 py-6">
-          {/* <RestaurantInfo restaurant={restaurant} lang={lang} /> */}
-
-          {allEmpty ? (
-            <EmptyState lang={lang} />
-          ) : isSearching ? (
-            <div>
-              <p className="mb-4 text-sm font-bold text-slate-500">
-                {searchResults.length > 0
-                  ? isRtl
-                    ? `${searchResults.length} نتيجة`
-                    : `${searchResults.length} results`
-                  : isRtl
-                    ? "لا توجد نتائج"
-                    : "No results found"}
-              </p>
-              {searchResults.length > 0 ? (
-                <motion.div
-                  variants={staggerContainer}
-                  initial="hidden"
-                  animate="visible"
-                  className="grid gap-4"
+              <div className="flex items-center gap-10">
+                <button
+                  onClick={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
+                  className="text-4xl font-black tracking-tight text-[#083D2E]"
+                  aria-label={isRtl ? "تغيير اللغة" : "Change language"}
                 >
-                  {searchResults.map((product) => {
-                    const cat = findCategoryForProduct(product.id);
+                  MenuFlow
+                </button>
+              </div>
+            </div>
+
+            <div className="md:hidden">
+              <div className="flex items-center justify-between px-4 py-4">
+                <button
+                  onClick={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
+                  className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-[#15231F] shadow-sm"
+                  aria-label={isRtl ? "تغيير اللغة" : "Change language"}
+                >
+                  <Globe2 size={22} />
+                </button>
+                <div className="text-center">
+                  <h1 className="text-2xl font-black text-[#083D2E]">
+                    {restaurantName}
+                  </h1>
+                  <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-slate-700">
+                    {isRtl ? "طاولة 12" : "Table 12"}
+                    <Grid2X2 size={13} />
+                  </p>
+                </div>
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-[#0A4F39] text-white shadow-sm">
+                  <Utensils size={24} />
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 border-y border-slate-200 bg-white px-4 py-3">
+                <QuickAction icon={<Bell size={19} />} label={isRtl ? "طلب النادل" : "Waiter"} />
+                <QuickAction icon={<Droplets size={19} />} label={isRtl ? "طلب ماء" : "Water"} />
+                <QuickAction icon={<ReceiptText size={19} />} label={isRtl ? "طلب الفاتورة" : "Bill"} />
+              </div>
+            </div>
+
+            <div className="hidden items-center justify-end gap-8 bg-[#0A4F39] px-7 py-3 text-lg font-black text-white md:flex">
+              <span className="inline-flex items-center gap-2">
+                <Armchair size={22} className="text-[#FFD85C]" />
+                {isRtl ? "طاولة 12" : "Table 12"}
+              </span>
+              <span className="h-7 w-px bg-white/20" />
+              <span className="inline-flex items-center gap-2 text-base">
+                <UserRound size={18} className="text-[#FFD85C]" />
+                {isRtl ? "عدد الضيوف: 2" : "Guests: 2"}
+              </span>
+            </div>
+
+            <div className="border-b border-slate-200 bg-[#EEF3FB] px-4 py-2 text-center text-sm font-bold text-[#0A4F39] md:hidden">
+              {isRtl
+                ? "يرجى إبلاغ النادل بطلبك عند جاهزيتك"
+                : "Please tell the waiter when your order is ready"}
+            </div>
+
+            <div className="bg-white px-4 py-3 md:hidden">
+              <label className="group relative block">
+                <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0A4F39]/10 via-white to-[#FFD85C]/20 blur-md transition group-focus-within:opacity-100" />
+                <Search
+                  className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-[#0A4F39] ${
+                    isRtl ? "right-4" : "left-4"
+                  }`}
+                  size={18}
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder={isRtl ? "ابحث عن طبق..." : "Search dishes..."}
+                  dir={isRtl ? "rtl" : "ltr"}
+                  aria-label={isRtl ? "البحث في القائمة" : "Search menu"}
+                  className={`relative h-12 w-full rounded-full border border-slate-100 bg-[#F8FAFC] py-3 text-sm font-bold text-[#10231D] shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#0A4F39]/40 focus:bg-white focus:shadow-[0_16px_36px_rgba(10,79,57,0.12)] ${
+                    isRtl ? "pl-12 pr-11 text-right" : "pl-11 pr-12 text-left"
+                  }`}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className={`absolute top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white text-slate-500 shadow-sm transition hover:bg-[#0A4F39] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 ${
+                      isRtl ? "left-2" : "right-2"
+                    }`}
+                    aria-label={isRtl ? "مسح البحث" : "Clear search"}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </label>
+            </div>
+          </header>
+
+          {!isSearching && tabCategories.length > 0 && (
+            <nav
+              aria-label={isRtl ? "تصنيفات القائمة" : "Menu categories"}
+              className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/92 px-0 py-3 shadow-[0_14px_38px_rgba(15,23,42,0.08)] backdrop-blur-2xl"
+            >
+              <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white via-white/85 to-transparent" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white via-white/85 to-transparent" />
+
+              <div
+                ref={categoryNavRef}
+                className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              >
+                <div className="mx-auto flex w-max min-w-full max-w-max snap-x snap-mandatory gap-2.5 px-4 py-1 sm:gap-3 md:px-7 lg:justify-center">
+                  {tabCategories.map((cat) => {
+                    const isActive = activeCategory === cat.id;
+                    const label = isRtl ? cat.nameAr : cat.nameEn;
+
                     return (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        currency={restaurant.currency}
-                        lang={lang}
-                        primaryColor={restaurant.primaryColor}
-                        onClick={() =>
-                          openProduct(product, cat?.nameAr, cat?.nameEn)
-                        }
-                      />
+                      <button
+                        key={cat.id}
+                        type="button"
+                        data-cat-id={cat.id}
+                        onClick={() => scrollToCategory(cat.id)}
+                        aria-current={isActive ? "true" : undefined}
+                        className={`relative shrink-0 snap-center overflow-hidden rounded-full border px-5 py-3 text-sm font-black outline-none transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:px-6 ${
+                          isActive
+                            ? "scale-[1.04] border-[#0A4F39] bg-[#0A4F39] text-white shadow-[0_16px_36px_rgba(10,79,57,0.26)]"
+                            : "border-slate-200 bg-[#F6F8FB] text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-[#0A4F39]/25 hover:bg-white hover:text-[#0A4F39] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)]"
+                        }`}
+                      >
+                        {isActive && (
+                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.28),transparent_58%)]" />
+                        )}
+                        <span className="relative">{label}</span>
+                      </button>
                     );
                   })}
-                </motion.div>
-              ) : (
-                <EmptyState
-                  lang={lang}
-                  message={
+                </div>
+              </div>
+            </nav>
+          )}
+
+          <main className="px-4 py-5 md:px-7 md:py-7">
+            {allEmpty ? (
+              <EmptyState lang={lang} />
+            ) : isSearching ? (
+              <section id="section-all" className="scroll-mt-36">
+                <SectionTitle
+                  title={
+                    searchResults.length > 0
+                      ? isRtl
+                        ? `${searchResults.length} نتيجة`
+                        : `${searchResults.length} results`
+                      : isRtl
+                        ? "لا توجد نتائج"
+                        : "No results found"
+                  }
+                  description={
                     isRtl
-                      ? "لا توجد أطباق تطابق بحثك"
-                      : "No dishes match your search"
+                      ? "نتائج البحث من كل أقسام القائمة."
+                      : "Search results from every menu section."
                   }
                 />
-              )}
-            </div>
-          ) : (
-            <>
-              {/* Featured section */}
-              {hasFeatured && (
+                {searchResults.length > 0 ? (
+                  <ProductGrid
+                    products={searchResults}
+                    currency={restaurant.currency}
+                    lang={lang}
+                    primaryColor={restaurant.primaryColor || DARK_GREEN}
+                    findCategoryForProduct={findCategoryForProduct}
+                    openProduct={openProduct}
+                  />
+                ) : (
+                  <EmptyState
+                    lang={lang}
+                    message={
+                      isRtl
+                        ? "لا توجد أطباق تطابق بحثك"
+                        : "No dishes match your search"
+                    }
+                  />
+                )}
+              </section>
+            ) : (
+              <>
                 <section
-                  id={`section-${FEATURED_ID}`}
-                  className="mb-10 scroll-mt-28"
-                  aria-label={isRtl ? "المميزة" : "Featured"}
+                  id="section-all"
+                  className="scroll-mt-36 rounded-[2rem] border border-white/80 bg-white/60 p-4 shadow-[0_18px_54px_rgba(15,23,42,0.07)] backdrop-blur-xl md:p-6"
                 >
-                  <div className="mb-5 flex items-center gap-2">
-                    <Star
-                      size={20}
-                      fill={restaurant.primaryColor}
-                      style={{ color: restaurant.primaryColor }}
-                    />
-                    <h2 className="text-2xl font-black text-brand-ink">
-                      {isRtl ? "المميزة" : "Featured"}
-                    </h2>
-                  </div>
-                  <motion.div
-                    variants={staggerContainer}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={viewport}
-                    className="grid gap-4"
+                  <SectionTitle
+                    title={isRtl ? "الأطباق الأكثر طلباً" : "Most Ordered"}
+                    description={
+                      isRtl
+                        ? "تصفح قائمتنا الفاخرة وأخبر النادل باختياراتك المفضلة عند الطلب."
+                        : "Browse our signature menu and tell the waiter your favorites."
+                    }
+                  />
+                  <ProductGrid
+                    products={visibleProducts}
+                    currency={restaurant.currency}
+                    lang={lang}
+                    primaryColor={restaurant.primaryColor || DARK_GREEN}
+                    findCategoryForProduct={findCategoryForProduct}
+                    openProduct={openProduct}
+                  />
+                </section>
+
+                {hasFeatured && (
+                  <section
+                    id={`section-${FEATURED_ID}`}
+                    className="mt-8 scroll-mt-36"
+                    aria-label={isRtl ? "الأكثر طلباً" : "Popular"}
                   >
-                    {featuredProducts.map((product) => {
-                      const cat = findCategoryForProduct(product.id);
-                      return (
-                        <ProductCard
-                          key={product.id}
-                          product={product}
-                          currency={restaurant.currency}
-                          lang={lang}
-                          primaryColor={restaurant.primaryColor}
-                          onClick={() =>
-                            openProduct(product, cat?.nameAr, cat?.nameEn)
-                          }
-                        />
-                      );
-                    })}
-                  </motion.div>
-                </section>
-              )}
+                    <SectionTitle
+                      title={isRtl ? "اختيار الشيف" : "Chef Picks"}
+                      description={
+                        isRtl
+                          ? "أطباق يرشحها الشيف لتجربة مميزة."
+                          : "Chef-recommended dishes for a polished table."
+                      }
+                    />
+                    <ProductGrid
+                      products={featuredProducts}
+                      currency={restaurant.currency}
+                      lang={lang}
+                      primaryColor={restaurant.primaryColor || DARK_GREEN}
+                      findCategoryForProduct={findCategoryForProduct}
+                      openProduct={openProduct}
+                    />
+                  </section>
+                )}
 
-              {/* Category sections */}
-              {categories.map((cat) => (
-                <section
-                  key={cat.id}
-                  id={`section-${cat.id}`}
-                  className="mb-10 scroll-mt-28"
-                  aria-label={isRtl ? cat.nameAr : cat.nameEn}
-                >
-                  <h2 className="mb-5 text-2xl font-black text-brand-ink">
-                    {isRtl ? cat.nameAr : cat.nameEn}
-                  </h2>
-                  {cat.products.length > 0 ? (
-                    <motion.div
-                      variants={staggerContainer}
-                      initial="hidden"
-                      whileInView="visible"
-                      viewport={viewport}
-                      className="grid gap-4"
-                    >
-                      {cat.products.map((product) => (
-                        <ProductCard
-                          key={product.id}
-                          product={product}
-                          currency={restaurant.currency}
-                          lang={lang}
-                          primaryColor={restaurant.primaryColor}
-                          onClick={() =>
-                            openProduct(product, cat.nameAr, cat.nameEn)
-                          }
-                        />
-                      ))}
-                    </motion.div>
-                  ) : (
-                    <EmptyState lang={lang} />
-                  )}
-                </section>
-              ))}
-            </>
-          )}
+                {categories.map((cat) => (
+                  <section
+                    key={cat.id}
+                    id={`section-${cat.id}`}
+                    className="mt-9 scroll-mt-36"
+                    aria-label={isRtl ? cat.nameAr : cat.nameEn}
+                  >
+                    <SectionTitle
+                      title={isRtl ? cat.nameAr : cat.nameEn}
+                      description={
+                        isRtl
+                          ? "اختر الطبق المناسب من هذا القسم."
+                          : "Choose your favorite dish from this section."
+                      }
+                    />
+                    {cat.products.length > 0 ? (
+                      <ProductGrid
+                        products={cat.products}
+                        currency={restaurant.currency}
+                        lang={lang}
+                        primaryColor={restaurant.primaryColor || DARK_GREEN}
+                        findCategoryForProduct={findCategoryForProduct}
+                        openProduct={(product) =>
+                          openProduct(product, cat.nameAr, cat.nameEn)
+                        }
+                      />
+                    ) : (
+                      <EmptyState lang={lang} />
+                    )}
+                  </section>
+                ))}
+              </>
+            )}
+          </main>
+
+          <RestaurantFooter lang={lang} />
         </div>
-
-        <RestaurantFooter lang={lang} />
 
         <ProductModal
           selected={selected}
           currency={restaurant.currency}
           lang={lang}
-          primaryColor={restaurant.primaryColor}
+          primaryColor={restaurant.primaryColor || DARK_GREEN}
           onClose={() => setSelected(null)}
+          onConfirm={handleCustomizationConfirm}
         />
       </div>
     </ConfigProvider>
+  );
+}
+
+function QuickAction({
+  icon,
+  label,
+}: {
+  icon: ReactNode;
+  label: string;
+}) {
+  return (
+    <button className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[#0A4F39]/20 bg-white text-sm font-bold text-[#0A4F39] shadow-sm first:bg-[#FFD85C] first:text-[#4B3B00]">
+      {icon}
+      <span className="truncate">{label}</span>
+    </button>
+  );
+}
+
+function SectionTitle({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="mb-5 text-start md:mb-7">
+      <div className="mb-3 flex items-center gap-3">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#FFD85C] shadow-[0_0_0_6px_rgba(255,216,92,0.22)]" />
+        <span className="h-px w-14 bg-gradient-to-r from-[#FFD85C] to-transparent" />
+      </div>
+      <h2 className="text-3xl font-black leading-tight tracking-tight text-[#083D2E] md:text-[2.65rem]">
+        {title}
+      </h2>
+      <p className="mt-3 max-w-2xl border-s-4 border-[#FFD85C] ps-4 text-sm font-semibold leading-7 text-slate-600 md:text-base">
+        {description}
+      </p>
+    </div>
+  );
+}
+
+function ProductGrid({
+  products,
+  currency,
+  lang,
+  primaryColor,
+  findCategoryForProduct,
+  openProduct,
+}: {
+  products: PublicProduct[];
+  currency: string;
+  lang: MenuLang;
+  primaryColor: string;
+  findCategoryForProduct: (productId: string) => { nameAr: string; nameEn: string } | undefined;
+  openProduct: (product: PublicProduct, catNameAr?: string, catNameEn?: string) => void;
+}) {
+  if (products.length === 0) {
+    return <EmptyState lang={lang} />;
+  }
+
+  return (
+    <motion.div
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+      className="grid items-stretch gap-5 sm:gap-6 md:grid-cols-2 md:gap-8 xl:gap-9"
+    >
+      {products.map((product) => {
+        const cat = findCategoryForProduct(product.id);
+        return (
+          <ProductCard
+            key={product.id}
+            product={product}
+            currency={currency}
+            lang={lang}
+            primaryColor={primaryColor}
+            onClick={() => openProduct(product, cat?.nameAr, cat?.nameEn)}
+          />
+        );
+      })}
+    </motion.div>
   );
 }

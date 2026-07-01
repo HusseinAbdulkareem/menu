@@ -8,6 +8,58 @@ export interface PublicProduct {
   price: string;
   isFeatured: boolean;
   isAvailable: boolean;
+  optionGroups?: PublicProductOptionGroup[];
+  extraGroups?: PublicProductExtraGroup[];
+  extrasGroups?: PublicProductExtraGroup[];
+}
+
+export interface PublicProductOptionGroup {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  isRequired?: boolean;
+  required?: boolean;
+  minSelections?: number | null;
+  maxSelections?: number | null;
+  selectionType?: "single" | "multiple" | string | null;
+  sortOrder?: number | null;
+  values: PublicProductOptionValue[];
+}
+
+export interface PublicProductOptionValue {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  price?: string | number | null;
+  priceDelta?: string | number | null;
+  additionalPrice?: string | number | null;
+  extraPrice?: string | number | null;
+  isDefault?: boolean;
+  sortOrder?: number | null;
+}
+
+export interface PublicProductExtraGroup {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  isRequired?: boolean;
+  required?: boolean;
+  minSelections?: number | null;
+  maxSelections?: number | null;
+  sortOrder?: number | null;
+  values: PublicProductExtraValue[];
+}
+
+export interface PublicProductExtraValue {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  price?: string | number | null;
+  priceDelta?: string | number | null;
+  additionalPrice?: string | number | null;
+  extraPrice?: string | number | null;
+  isDefault?: boolean;
+  sortOrder?: number | null;
 }
 
 export interface PublicCategory {
@@ -50,6 +102,36 @@ export interface SelectedProduct {
   product: PublicProduct;
   categoryNameAr?: string;
   categoryNameEn?: string;
+}
+
+export interface SelectedProductOption {
+  groupId: string;
+  groupNameAr: string;
+  groupNameEn: string;
+  valueId: string;
+  valueNameAr: string;
+  valueNameEn: string;
+  price: number;
+}
+
+export interface SelectedProductExtra {
+  groupId: string;
+  groupNameAr: string;
+  groupNameEn: string;
+  valueId: string;
+  valueNameAr: string;
+  valueNameEn: string;
+  price: number;
+}
+
+export interface ProductCustomizationResult {
+  product: PublicProduct;
+  selectedOptions: SelectedProductOption[];
+  selectedExtras: SelectedProductExtra[];
+  basePrice: number;
+  optionsTotal: number;
+  extrasTotal: number;
+  total: number;
 }
 
 export type MenuLang = "ar" | "en";
