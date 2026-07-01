@@ -1,16 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { Modal } from "antd";
 import {
   Check,
   CheckCircle2,
   ChefHat,
+  Flame,
+  Leaf,
   Minus,
   Plus,
   ShoppingBag,
-  Star,
+  Sparkles,
   X,
   XCircle,
 } from "lucide-react";
@@ -121,6 +124,8 @@ export function ProductModal({
       : selected?.categoryNameEn
     : null;
   const gradient = product ? getProductGradient(product.id) : "";
+  const productBadges = product ? getProductBadges(product, isRtl) : [];
+  const displayPrice = formatMoney(customization.basePrice, currency);
 
   const handleConfirm = () => {
     const result = customization.getResult();
@@ -138,9 +143,9 @@ export function ProductModal({
       }}
       footer={null}
       centered
-      width={720}
+      width={940}
       closeIcon={
-        <span className="grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-[0_12px_30px_rgba(15,23,42,0.16)] backdrop-blur-xl transition hover:bg-white hover:text-[#0A4F39]">
+        <span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-white/92 text-slate-700 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-xl transition hover:bg-white hover:text-[#0A4F39]">
           <X size={18} />
         </span>
       }
@@ -151,67 +156,80 @@ export function ProductModal({
           background: "rgba(15,15,16,0.62)",
         },
       }}
-      className="overflow-hidden rounded-[30px]"
+      className="overflow-hidden rounded-[34px]"
     >
       {product && (
         <div
           dir={isRtl ? "rtl" : "ltr"}
-          className="max-h-[88vh] overflow-y-auto bg-[#F8FAFC]"
+          className="max-h-[90vh] overflow-y-auto bg-[#F7F9FC]"
         >
-          <div className="relative h-[280px] w-full overflow-hidden bg-slate-100 sm:h-[340px]">
-            {product.image ? (
-              <Image
-                src={product.image}
-                alt={primaryName}
-                fill
-                unoptimized
-                className={`object-cover ${product.isAvailable ? "" : "grayscale"}`}
-                priority
+          <div className="p-3 sm:p-5">
+            <div className="relative overflow-hidden rounded-[2rem] bg-slate-100 shadow-[0_28px_90px_rgba(15,23,42,0.16)]">
+              <ProductHeroImage
+                product={product}
+                name={primaryName}
+                gradient={gradient}
               />
-            ) : (
-              <div
-                className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${gradient}`}
-              >
-                <ShoppingBag
-                  size={76}
-                  className="text-white/78 drop-shadow-xl"
-                />
-              </div>
-            )}
-
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-white/5" />
-
-            <div className="absolute bottom-5 left-5 right-5">
-              <div className="mb-3 flex flex-wrap items-center gap-2">
-                {categoryName && (
-                  <span className="rounded-full border border-white/25 bg-white/18 px-4 py-2 text-xs font-black text-white shadow-[0_12px_28px_rgba(0,0,0,0.18)] backdrop-blur-xl">
-                    {categoryName}
-                  </span>
-                )}
-                {product.isFeatured && (
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/88 px-4 py-2 text-xs font-black shadow-[0_12px_28px_rgba(0,0,0,0.16)] backdrop-blur-xl"
-                    style={{ color: primaryColor }}
-                  >
-                    <Star size={13} fill="currentColor" />
-                    {isRtl ? "مميز" : "Featured"}
-                  </span>
-                )}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/76 via-slate-950/24 to-white/8" />
+              <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-6">
+                <div className="flex flex-wrap gap-2">
+                  {categoryName && (
+                    <span className="rounded-full border border-white/24 bg-white/18 px-4 py-2 text-xs font-black text-white shadow-[0_12px_28px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+                      {categoryName}
+                    </span>
+                  )}
+                  {productBadges.slice(0, 2).map((badge) => (
+                    <span
+                      key={badge.label}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-black shadow-[0_12px_28px_rgba(0,0,0,0.16)] backdrop-blur-xl ${badge.className}`}
+                    >
+                      {badge.icon}
+                      {badge.label}
+                    </span>
+                  ))}
+                </div>
               </div>
 
-              <h2
-                ref={headingRef}
-                tabIndex={-1}
-                className="max-w-xl text-3xl font-black leading-tight text-white outline-none sm:text-4xl"
-              >
-                {primaryName}
-              </h2>
+              <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="min-w-0">
+                    <h2
+                      ref={headingRef}
+                      tabIndex={-1}
+                      className="max-w-2xl text-3xl font-black leading-tight tracking-tight text-white outline-none sm:text-5xl"
+                    >
+                      {primaryName}
+                    </h2>
+                    {altName && altName !== primaryName && (
+                      <p
+                        className="mt-2 text-sm font-black tracking-[0.18em] text-[#E8C36A]/90 sm:text-base"
+                        dir={isRtl ? "ltr" : "rtl"}
+                      >
+                        {altName}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="w-fit rounded-3xl border border-white/24 bg-white/92 px-5 py-3 shadow-[0_18px_46px_rgba(0,0,0,0.2)] backdrop-blur-xl">
+                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">
+                      {t.basePrice}
+                    </p>
+                    <p
+                      className="mt-1 text-2xl font-black leading-none sm:text-3xl"
+                      dir="ltr"
+                      style={{ color: primaryColor }}
+                    >
+                      {displayPrice}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-6 p-5 sm:p-7">
-            <div className="rounded-3xl border border-white bg-white p-5 shadow-sm">
-              <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="space-y-6 p-5 pt-2 sm:p-7 sm:pt-2">
+            <section className="rounded-[2rem] border border-white bg-white/92 p-5 shadow-[0_18px_54px_rgba(15,23,42,0.08)] backdrop-blur-xl sm:p-6">
+              <div className="mb-5 flex flex-wrap items-center gap-2">
                 <span
                   className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black ${
                     product.isAvailable
@@ -231,32 +249,35 @@ export function ProductModal({
                   <ChefHat size={14} />
                   {t.details}
                 </span>
+
+                {productBadges.slice(2).map((badge) => (
+                  <span
+                    key={badge.label}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-black ${badge.className}`}
+                  >
+                    {badge.icon}
+                    {badge.label}
+                  </span>
+                ))}
               </div>
 
-              {altName && altName !== primaryName && (
-                <p
-                  className="text-sm font-bold text-slate-400"
-                  dir={isRtl ? "ltr" : "rtl"}
-                >
-                  {altName}
-                </p>
-              )}
               {description && (
-                <p className="mt-3 text-base font-medium leading-8 text-slate-600">
+                <p className="max-w-3xl text-base font-semibold leading-8 text-slate-600 sm:text-lg sm:leading-9">
                   {description}
                 </p>
               )}
-            </div>
+            </section>
 
             <section
               aria-labelledby="customization-heading"
               className="space-y-4"
             >
-              <div className="flex items-end justify-between gap-4">
+              <div className="flex items-end justify-between gap-4 border-b border-slate-200/80 pb-4">
                 <div>
+                  <span className="mb-3 block h-2 w-12 rounded-full bg-[#FFD85C]" />
                   <h3
                     id="customization-heading"
-                    className="text-2xl font-black text-[#083D2E]"
+                    className="text-2xl font-black tracking-tight text-[#083D2E] sm:text-3xl"
                   >
                     {t.chooseOptions}
                   </h3>
@@ -292,13 +313,18 @@ export function ProductModal({
 
               {customization.extraGroups.length > 0 && (
                 <div className="pt-2">
-                  <div className="mb-4 rounded-3xl border border-[#D7B65A]/40 bg-[#FFF9E8] p-4">
-                    <h4 className="text-xl font-black text-[#7A5A00]">
-                      {t.extras}
-                    </h4>
-                    <p className="mt-1 text-sm font-bold text-[#8A6B1F]/80">
-                      {t.extrasHint}
-                    </p>
+                  <div className="mb-4 overflow-hidden rounded-[2rem] border border-[#D7B65A]/40 bg-[#FFF9E8] p-5 shadow-[0_16px_46px_rgba(122,90,0,0.08)]">
+                    <div className="flex items-start gap-3">
+                      <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[#D7B65A] shadow-[0_0_0_6px_rgba(215,182,90,0.18)]" />
+                      <div>
+                        <h4 className="text-2xl font-black tracking-tight text-[#7A5A00]">
+                          {t.extras}
+                        </h4>
+                        <p className="mt-1 text-sm font-bold leading-6 text-[#8A6B1F]/80">
+                          {t.extrasHint}
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="space-y-4">
@@ -328,8 +354,8 @@ export function ProductModal({
               )}
             </section>
 
-            <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-slate-200 bg-white/95 p-5 shadow-[0_-18px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl sm:-mx-7 sm:-mb-7 sm:p-7">
-              <div className="mb-5 grid gap-3 rounded-3xl bg-slate-50 p-4 text-sm font-bold text-slate-600">
+            <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-slate-200/80 bg-white/92 p-5 shadow-[0_-22px_60px_rgba(15,23,42,0.12)] backdrop-blur-2xl sm:-mx-7 sm:-mb-7 sm:p-7">
+              <div className="mb-5 grid gap-3 rounded-[1.6rem] border border-slate-100 bg-[#F8FAFC] p-4 text-sm font-bold text-slate-600 shadow-inner">
                 <PriceRow
                   label={t.basePrice}
                   value={formatMoney(customization.basePrice, currency)}
@@ -354,7 +380,8 @@ export function ProductModal({
                 type="button"
                 onClick={handleConfirm}
                 disabled={!customization.isValid || !product.isAvailable}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#0A4F39] px-6 text-base font-black text-white shadow-[0_18px_38px_rgba(10,79,57,0.24)] transition hover:-translate-y-0.5 hover:bg-[#083D2E] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0"
+                aria-label={t.addToCart}
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#0A4F39] px-6 text-base font-black text-white shadow-[0_18px_38px_rgba(10,79,57,0.24)] transition hover:-translate-y-0.5 hover:bg-[#083D2E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0"
               >
                 <ShoppingBag size={19} />
                 {t.addToCart}
@@ -365,6 +392,102 @@ export function ProductModal({
       )}
     </Modal>
   );
+}
+
+function ProductHeroImage({
+  product,
+  name,
+  gradient,
+}: {
+  product: PublicProduct;
+  name: string;
+  gradient: string;
+}) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <div className="relative aspect-[16/11] min-h-[300px] w-full overflow-hidden sm:aspect-[16/9] sm:min-h-[420px]">
+      {product.image ? (
+        <>
+          <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200" />
+          <Image
+            src={product.image}
+            alt={name}
+            fill
+            unoptimized
+            loading="lazy"
+            sizes="(min-width: 1024px) 940px, 100vw"
+            onLoad={() => setLoaded(true)}
+            className={`object-cover transition-opacity duration-700 ${
+              loaded ? "opacity-100" : "opacity-0"
+            } ${product.isAvailable ? "" : "grayscale"}`}
+          />
+        </>
+      ) : (
+        <div
+          className={`relative flex h-full w-full items-center justify-center bg-gradient-to-br ${gradient}`}
+          aria-hidden="true"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.42),transparent_52%)]" />
+          <div className="relative grid h-24 w-24 place-items-center rounded-[2rem] border border-white/40 bg-white/18 text-white shadow-[0_24px_60px_rgba(15,23,42,0.22)] backdrop-blur-xl">
+            <ShoppingBag size={48} className="drop-shadow-lg" />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function getProductBadges(product: PublicProduct, isRtl: boolean) {
+  const searchable =
+    `${product.nameAr} ${product.nameEn} ${product.descriptionAr ?? ""} ${product.descriptionEn ?? ""}`.toLowerCase();
+  const badges: {
+    label: string;
+    icon: ReactNode;
+    className: string;
+  }[] = [];
+
+  if (product.isFeatured) {
+    badges.push({
+      label: isRtl ? "توصية الشيف" : "Chef Recommendation",
+      icon: <ChefHat size={13} />,
+      className: "border-amber-200/80 bg-[#FFF4CC]/95 text-[#7A5A00]",
+    });
+  }
+
+  if (searchable.includes("new") || searchable.includes("جديد")) {
+    badges.push({
+      label: isRtl ? "جديد" : "New",
+      icon: <Sparkles size={13} />,
+      className: "border-sky-200/80 bg-sky-50/95 text-sky-700",
+    });
+  }
+
+  if (
+    searchable.includes("vegetarian") ||
+    searchable.includes("vegan") ||
+    searchable.includes("نباتي")
+  ) {
+    badges.push({
+      label: isRtl ? "نباتي" : "Vegetarian",
+      icon: <Leaf size={13} />,
+      className: "border-emerald-200/80 bg-emerald-50/95 text-emerald-700",
+    });
+  }
+
+  if (
+    searchable.includes("spicy") ||
+    searchable.includes("hot") ||
+    searchable.includes("حار")
+  ) {
+    badges.push({
+      label: isRtl ? "حار" : "Spicy",
+      icon: <Flame size={13} />,
+      className: "border-red-200/80 bg-red-50/95 text-red-700",
+    });
+  }
+
+  return badges;
 }
 
 function ExtraGroupCard({
@@ -398,14 +521,14 @@ function ExtraGroupCard({
 
   return (
     <fieldset
-      className={`rounded-3xl border p-4 shadow-sm transition sm:p-5 ${
+      className={`rounded-[2rem] border p-4 shadow-[0_18px_54px_rgba(122,90,0,0.08)] transition sm:p-5 ${
         isValid
-          ? "border-[#F3D98B] bg-[#FFFCF2]"
-          : "border-amber-400 bg-[#FFF7E0]"
+          ? "border-[#F3D98B]/80 bg-[#FFFCF2]"
+          : "border-amber-400 bg-[#FFF7E0] ring-2 ring-amber-200/70"
       }`}
     >
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <legend className="text-xl font-black text-[#7A5A00]">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[#F3D98B]/70 pb-4">
+        <legend className="text-xl font-black tracking-tight text-[#7A5A00]">
           {groupName}
         </legend>
         <div className="flex flex-wrap gap-2 text-[11px] font-black">
@@ -447,12 +570,12 @@ function ExtraGroupCard({
           return (
             <label
               key={value.id}
-              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition ${
+              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#B88700] focus-within:ring-offset-2 ${
                 selected
-                  ? "border-[#B88700] bg-white shadow-[0_14px_32px_rgba(184,135,0,0.14)]"
+                  ? "border-[#B88700] bg-white shadow-[0_16px_36px_rgba(184,135,0,0.16)]"
                   : disabled
                     ? "cursor-not-allowed border-[#F3D98B] bg-[#FFF9E8] opacity-60"
-                    : "border-[#F3D98B] bg-white/70 hover:border-[#B88700]/60 hover:bg-white"
+                    : "border-[#F3D98B] bg-white/70 hover:border-[#B88700]/60 hover:bg-white hover:shadow-[0_12px_30px_rgba(122,90,0,0.08)]"
               }`}
             >
               <span className="flex min-w-0 items-center gap-3">
@@ -546,12 +669,12 @@ function OptionGroupCard({
 
   return (
     <fieldset
-      className={`rounded-3xl border bg-white p-4 shadow-sm transition sm:p-5 ${
-        isValid ? "border-white" : "border-amber-300"
+      className={`rounded-[2rem] border bg-white/92 p-4 shadow-[0_18px_54px_rgba(15,23,42,0.07)] transition sm:p-5 ${
+        isValid ? "border-white" : "border-amber-300 ring-2 ring-amber-100"
       }`}
     >
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <legend className="text-xl font-black text-[#083D2E]">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <legend className="text-xl font-black tracking-tight text-[#083D2E]">
           {groupName}
         </legend>
         <div className="flex flex-wrap gap-2 text-[11px] font-black">
@@ -594,12 +717,12 @@ function OptionGroupCard({
           return (
             <label
               key={value.id}
-              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition ${
+              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#0A4F39] focus-within:ring-offset-2 ${
                 selected
-                  ? "border-[#0A4F39] bg-[#0A4F39]/5 shadow-[0_14px_32px_rgba(10,79,57,0.10)]"
+                  ? "border-[#0A4F39] bg-[#0A4F39]/5 shadow-[0_16px_36px_rgba(10,79,57,0.12)]"
                   : disabled
                     ? "cursor-not-allowed border-slate-100 bg-slate-50 opacity-60"
-                    : "border-slate-200 bg-white hover:border-[#0A4F39]/40 hover:bg-[#F8FAFC]"
+                    : "border-slate-200 bg-white hover:border-[#0A4F39]/40 hover:bg-[#F8FAFC] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)]"
               }`}
             >
               <span className="flex min-w-0 items-center gap-3">

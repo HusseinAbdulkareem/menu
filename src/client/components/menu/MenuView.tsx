@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 import { ConfigProvider } from "antd";
 import arEG from "antd/locale/ar_EG";
@@ -52,9 +59,11 @@ export function MenuView({ data }: MenuViewProps) {
     null,
   );
   const categoryNavRef = useRef<HTMLDivElement>(null);
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const isRtl = lang === "ar";
   const isSearching = searchQuery.trim().length > 0;
+  const activeSearchQuery = deferredSearchQuery.trim();
   const restaurantName = isRtl ? restaurant.nameAr : restaurant.nameEn;
 
   const featuredProducts = useMemo(
@@ -85,8 +94,8 @@ export function MenuView({ data }: MenuViewProps) {
     : allProducts.slice(0, 4);
 
   const searchResults = useMemo(() => {
-    if (!isSearching) return [];
-    const q = searchQuery.toLowerCase();
+    if (!activeSearchQuery) return [];
+    const q = activeSearchQuery.toLowerCase();
     return allProducts.filter(
       (p) =>
         p.nameAr.toLowerCase().includes(q) ||
@@ -94,7 +103,7 @@ export function MenuView({ data }: MenuViewProps) {
         (p.descriptionAr ?? "").toLowerCase().includes(q) ||
         (p.descriptionEn ?? "").toLowerCase().includes(q),
     );
-  }, [allProducts, searchQuery, isSearching]);
+  }, [activeSearchQuery, allProducts]);
 
   const findCategoryForProduct = useCallback(
     (productId: string) =>
@@ -198,29 +207,15 @@ export function MenuView({ data }: MenuViewProps) {
             onLangToggle={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
           />
 
-          <header className="border-b border-slate-200/80 bg-[#F7F9FC]">
+          <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-[0_18px_46px_rgba(15,23,42,0.08)] backdrop-blur-2xl">
             <div className="hidden items-center justify-between gap-5 px-7 py-5 md:flex">
               <div className="flex items-center gap-4">
-                <label className="group relative block w-[min(420px,40vw)]">
-                  <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0A4F39]/10 via-white to-[#FFD85C]/20 opacity-70 blur-lg transition group-focus-within:opacity-100" />
-                  <Search
-                    className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-[#0A4F39] ${
-                      isRtl ? "right-5" : "left-5"
-                    }`}
-                    size={20}
-                  />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder={isRtl ? "ابحث عن طبق..." : "Search dishes..."}
-                    dir={isRtl ? "rtl" : "ltr"}
-                    aria-label={isRtl ? "البحث في القائمة" : "Search menu"}
-                    className={`relative h-[52px] w-full rounded-full border border-white bg-white/90 py-3 text-sm font-bold text-[#10231D] shadow-[0_18px_50px_rgba(15,23,42,0.08)] outline-none transition placeholder:text-slate-400 focus:border-[#0A4F39]/40 focus:bg-white focus:shadow-[0_22px_60px_rgba(10,79,57,0.14)] ${
-                      isRtl ? "pl-5 pr-14 text-right" : "pl-14 pr-5 text-left"
-                    }`}
-                  />
-                </label>
+                <SearchField
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  isRtl={isRtl}
+                  className="w-[min(460px,42vw)]"
+                />
               </div>
 
               <div className="flex items-center gap-10">
@@ -279,81 +274,79 @@ export function MenuView({ data }: MenuViewProps) {
                 : "Please tell the waiter when your order is ready"}
             </div>
 
-            <div className="bg-white px-4 py-3 md:hidden">
-              <label className="group relative block">
-                <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0A4F39]/10 via-white to-[#FFD85C]/20 blur-md transition group-focus-within:opacity-100" />
-                <Search
-                  className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-[#0A4F39] ${
-                    isRtl ? "right-4" : "left-4"
-                  }`}
-                  size={18}
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder={isRtl ? "ابحث عن طبق..." : "Search dishes..."}
-                  dir={isRtl ? "rtl" : "ltr"}
-                  aria-label={isRtl ? "البحث في القائمة" : "Search menu"}
-                  className={`relative h-12 w-full rounded-full border border-slate-100 bg-[#F8FAFC] py-3 text-sm font-bold text-[#10231D] shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#0A4F39]/40 focus:bg-white focus:shadow-[0_16px_36px_rgba(10,79,57,0.12)] ${
-                    isRtl ? "pl-12 pr-11 text-right" : "pl-11 pr-12 text-left"
-                  }`}
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className={`absolute top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white text-slate-500 shadow-sm transition hover:bg-[#0A4F39] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 ${
-                      isRtl ? "left-2" : "right-2"
-                    }`}
-                    aria-label={isRtl ? "مسح البحث" : "Clear search"}
-                  >
-                    <X size={16} />
-                  </button>
-                )}
-              </label>
+            <div className="bg-white/92 px-4 py-3 md:hidden">
+              <SearchField
+                value={searchQuery}
+                onChange={setSearchQuery}
+                isRtl={isRtl}
+              />
             </div>
           </header>
 
-          {!isSearching && tabCategories.length > 0 && (
+          {tabCategories.length > 0 && (
             <nav
               aria-label={isRtl ? "تصنيفات القائمة" : "Menu categories"}
-              className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/92 px-0 py-3 shadow-[0_14px_38px_rgba(15,23,42,0.08)] backdrop-blur-2xl"
+              className="sticky top-[180px] z-40 border-b border-slate-200/70 bg-white/92 px-0 py-3 shadow-[0_14px_38px_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-all duration-300 md:top-[93px]"
             >
               <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white via-white/85 to-transparent" />
               <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white via-white/85 to-transparent" />
 
-              <div
-                ref={categoryNavRef}
-                className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-              >
-                <div className="mx-auto flex w-max min-w-full max-w-max snap-x snap-mandatory gap-2.5 px-4 py-1 sm:gap-3 md:px-7 lg:justify-center">
-                  {tabCategories.map((cat) => {
-                    const isActive = activeCategory === cat.id;
-                    const label = isRtl ? cat.nameAr : cat.nameEn;
+              {isSearching ? (
+                <motion.div
+                  key="search-filter-state"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1 md:px-7"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">
+                      {isRtl ? "البحث في القائمة" : "Searching menu"}
+                    </p>
+                    <p className="mt-1 truncate text-sm font-black text-[#0A4F39]">
+                      {activeSearchQuery || searchQuery}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-[#0A4F39]/15 bg-[#0A4F39]/5 px-4 py-2 text-xs font-black text-[#0A4F39]">
+                    {isRtl ? "كل الأقسام" : "All categories"}
+                  </span>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="category-filter-state"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                  ref={categoryNavRef}
+                >
+                  <div className="mx-auto flex w-max min-w-full max-w-max snap-x snap-mandatory gap-2.5 px-4 py-1 sm:gap-3 md:px-7 lg:justify-center">
+                    {tabCategories.map((cat) => {
+                      const isActive = activeCategory === cat.id;
+                      const label = isRtl ? cat.nameAr : cat.nameEn;
 
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        data-cat-id={cat.id}
-                        onClick={() => scrollToCategory(cat.id)}
-                        aria-current={isActive ? "true" : undefined}
-                        className={`relative shrink-0 snap-center overflow-hidden rounded-full border px-5 py-3 text-sm font-black outline-none transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:px-6 ${
-                          isActive
-                            ? "scale-[1.04] border-[#0A4F39] bg-[#0A4F39] text-white shadow-[0_16px_36px_rgba(10,79,57,0.26)]"
-                            : "border-slate-200 bg-[#F6F8FB] text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-[#0A4F39]/25 hover:bg-white hover:text-[#0A4F39] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)]"
-                        }`}
-                      >
-                        {isActive && (
-                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.28),transparent_58%)]" />
-                        )}
-                        <span className="relative">{label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          data-cat-id={cat.id}
+                          onClick={() => scrollToCategory(cat.id)}
+                          aria-current={isActive ? "true" : undefined}
+                          className={`relative shrink-0 snap-center overflow-hidden rounded-full border px-5 py-3 text-sm font-black outline-none transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:px-6 ${
+                            isActive
+                              ? "scale-[1.04] border-[#0A4F39] bg-[#0A4F39] text-white shadow-[0_16px_36px_rgba(10,79,57,0.26)]"
+                              : "border-slate-200 bg-[#F6F8FB] text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-[#0A4F39]/25 hover:bg-white hover:text-[#0A4F39] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)]"
+                          }`}
+                        >
+                          {isActive && (
+                            <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.28),transparent_58%)]" />
+                          )}
+                          <span className="relative">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
             </nav>
           )}
 
@@ -361,7 +354,14 @@ export function MenuView({ data }: MenuViewProps) {
             {allEmpty ? (
               <EmptyState lang={lang} />
             ) : isSearching ? (
-              <section id="section-all" className="scroll-mt-36">
+              <motion.section
+                key="search-results"
+                id="section-all"
+                className="scroll-mt-36"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24 }}
+              >
                 <SectionTitle
                   title={
                     searchResults.length > 0
@@ -374,8 +374,8 @@ export function MenuView({ data }: MenuViewProps) {
                   }
                   description={
                     isRtl
-                      ? "نتائج البحث من كل أقسام القائمة."
-                      : "Search results from every menu section."
+                      ? `نتائج البحث عن "${activeSearchQuery || searchQuery}".`
+                      : `Search results for "${activeSearchQuery || searchQuery}".`
                   }
                 />
                 {searchResults.length > 0 ? (
@@ -388,18 +388,19 @@ export function MenuView({ data }: MenuViewProps) {
                     openProduct={openProduct}
                   />
                 ) : (
-                  <EmptyState
+                  <SearchEmptyState
                     lang={lang}
-                    message={
-                      isRtl
-                        ? "لا توجد أطباق تطابق بحثك"
-                        : "No dishes match your search"
-                    }
+                    query={activeSearchQuery || searchQuery}
                   />
                 )}
-              </section>
+              </motion.section>
             ) : (
-              <>
+              <motion.div
+                key="browse-sections"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24 }}
+              >
                 <section
                   id="section-all"
                   className="scroll-mt-36 rounded-[2rem] border border-white/80 bg-white/60 p-4 shadow-[0_18px_54px_rgba(15,23,42,0.07)] backdrop-blur-xl md:p-6"
@@ -478,7 +479,7 @@ export function MenuView({ data }: MenuViewProps) {
                     )}
                   </section>
                 ))}
-              </>
+              </motion.div>
             )}
           </main>
 
@@ -495,6 +496,79 @@ export function MenuView({ data }: MenuViewProps) {
         />
       </div>
     </ConfigProvider>
+  );
+}
+
+function SearchField({
+  value,
+  onChange,
+  isRtl,
+  className = "",
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  isRtl: boolean;
+  className?: string;
+}) {
+  return (
+    <label className={`group relative block ${className}`}>
+      <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0A4F39]/12 via-white to-[#FFD85C]/24 opacity-80 blur-lg transition duration-300 group-focus-within:opacity-100" />
+      <span
+        className={`pointer-events-none absolute top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[#0A4F39] text-[#FFD85C] shadow-[0_12px_28px_rgba(10,79,57,0.22)] transition duration-300 group-focus-within:scale-105 ${
+          isRtl ? "right-1.5" : "left-1.5"
+        }`}
+      >
+        <Search size={18} strokeWidth={2.5} />
+      </span>
+      <input
+        type="search"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={
+          isRtl
+            ? "ابحث عن طبق، مكون، أو نكهة..."
+            : "Search dishes, ingredients, flavors..."
+        }
+        dir={isRtl ? "rtl" : "ltr"}
+        aria-label={isRtl ? "البحث في القائمة" : "Search menu"}
+        className={`relative h-[52px] w-full rounded-full border border-white bg-white/92 py-3 text-sm font-black text-[#10231D] shadow-[0_18px_50px_rgba(15,23,42,0.08)] outline-none transition duration-300 placeholder:text-slate-400 focus:border-[#0A4F39]/40 focus:bg-white focus:shadow-[0_22px_60px_rgba(10,79,57,0.14)] ${
+          isRtl ? "pl-14 pr-14 text-right" : "pl-14 pr-14 text-left"
+        }`}
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          className={`absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-slate-100 text-slate-500 shadow-sm transition hover:bg-[#0A4F39] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 ${
+            isRtl ? "left-2" : "right-2"
+          }`}
+          aria-label={isRtl ? "مسح البحث" : "Clear search"}
+        >
+          <X size={16} />
+        </button>
+      )}
+    </label>
+  );
+}
+
+function SearchEmptyState({ lang, query }: { lang: MenuLang; query: string }) {
+  const isRtl = lang === "ar";
+
+  return (
+    <div className="relative overflow-hidden rounded-[2rem] border border-white bg-white/88 p-8 text-center shadow-[0_22px_70px_rgba(15,23,42,0.1)] backdrop-blur-xl">
+      <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-72 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(10,79,57,0.12)_0%,rgba(10,79,57,0)_70%)]" />
+      <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-[#0A4F39] text-[#FFD85C] shadow-[0_18px_42px_rgba(10,79,57,0.22)]">
+        <Search size={28} />
+      </div>
+      <h3 className="relative mt-5 text-2xl font-black text-[#083D2E]">
+        {isRtl ? "ما لقينا نتائج" : "No matching dishes"}
+      </h3>
+      <p className="relative mx-auto mt-3 max-w-md text-sm font-semibold leading-7 text-slate-600">
+        {isRtl
+          ? `جرّب كلمة ثانية أو امسح البحث للرجوع إلى كل الأصناف. بحثك: "${query}".`
+          : `Try another keyword or clear search to return to all categories. Search: "${query}".`}
+      </p>
+    </div>
   );
 }
 
