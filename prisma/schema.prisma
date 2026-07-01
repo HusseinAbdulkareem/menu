@@ -114,10 +114,99 @@ model Product {
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   category   Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
+  optionGroups ProductOptionGroup[]
+  extraGroups  ProductExtraGroup[]
+
   @@index([restaurantId])
   @@index([restaurantId, categoryId])
   @@index([restaurantId, isAvailable])
   @@map("products")
+}
+
+// ─── Product Customization ───────────────────────────────────────────────────
+
+enum SelectionType {
+  single
+  multiple
+}
+
+model ProductOptionGroup {
+  id            String        @id @default(uuid())
+  productId     String
+  nameAr        String
+  nameEn        String
+  selectionType SelectionType @default(single)
+  isRequired    Boolean       @default(false)
+  minSelections Int           @default(0)
+  maxSelections Int           @default(1)
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  product Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  values  ProductOptionValue[]
+
+  @@index([productId])
+  @@index([productId, sortOrder])
+  @@map("product_option_groups")
+}
+
+model ProductOptionValue {
+  id              String   @id @default(uuid())
+  groupId         String
+  nameAr          String
+  nameEn          String
+  priceAdjustment Decimal  @default(0) @db.Decimal(10, 2)
+  sortOrder       Int      @default(0)
+  isAvailable     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  group ProductOptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@index([groupId, sortOrder])
+  @@map("product_option_values")
+}
+
+// ─── Product Extras ───────────────────────────────────────────────────────────
+
+model ProductExtraGroup {
+  id            String   @id @default(uuid())
+  productId     String
+  nameAr        String
+  nameEn        String
+  isRequired    Boolean  @default(false)
+  minSelections Int      @default(0)
+  maxSelections Int      @default(1)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  product Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  extras  ProductExtra[]
+
+  @@index([productId])
+  @@index([productId, sortOrder])
+  @@map("product_extra_groups")
+}
+
+model ProductExtra {
+  id          String   @id @default(uuid())
+  groupId     String
+  nameAr      String
+  nameEn      String
+  price       Decimal  @default(0) @db.Decimal(10, 2)
+  isAvailable Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  group ProductExtraGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@index([groupId, sortOrder])
+  @@map("product_extras")
 }
 
 // ─── Table ────────────────────────────────────────────────────────────────────

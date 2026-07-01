@@ -6,6 +6,10 @@ import { prisma } from "../../database";
  * - Only available products are included (isAvailable = true).
  * - Products ordered: featured first, then newest.
  * - Categories ordered: by sortOrder ASC, then createdAt ASC.
+ * - Each product includes its option groups (sortOrder ASC), each with its
+ *   available values (sortOrder ASC) — used to render product customization.
+ * - Each product also includes its extra groups (sortOrder ASC), each with its
+ *   available extras (sortOrder ASC) — used to render optional add-ons.
  * - Empty restaurant-internal fields (userId, email, timestamps) are excluded.
  */
 export const publicRepository = {
@@ -53,6 +57,55 @@ export const publicRepository = {
                 price: true,
                 isFeatured: true,
                 isAvailable: true,
+                optionGroups: {
+                  orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+                  select: {
+                    id: true,
+                    nameAr: true,
+                    nameEn: true,
+                    selectionType: true,
+                    isRequired: true,
+                    minSelections: true,
+                    maxSelections: true,
+                    sortOrder: true,
+                    values: {
+                      where: { isAvailable: true },
+                      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+                      select: {
+                        id: true,
+                        nameAr: true,
+                        nameEn: true,
+                        priceAdjustment: true,
+                        sortOrder: true,
+                        isAvailable: true,
+                      },
+                    },
+                  },
+                },
+                extraGroups: {
+                  orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+                  select: {
+                    id: true,
+                    nameAr: true,
+                    nameEn: true,
+                    isRequired: true,
+                    minSelections: true,
+                    maxSelections: true,
+                    sortOrder: true,
+                    extras: {
+                      where: { isAvailable: true },
+                      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+                      select: {
+                        id: true,
+                        nameAr: true,
+                        nameEn: true,
+                        price: true,
+                        sortOrder: true,
+                        isAvailable: true,
+                      },
+                    },
+                  },
+                },
               },
             },
           },

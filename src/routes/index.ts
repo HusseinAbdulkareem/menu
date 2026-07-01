@@ -1,6 +1,8 @@
 import { Router } from "express";
 import authRoutes from "../modules/auth/auth.routes";
 import categoriesRoutes from "../modules/categories/categories.routes";
+import productExtrasRoutes from "../modules/productExtras/productExtras.routes";
+import productOptionsRoutes from "../modules/productOptions/productOptions.routes";
 import productsRoutes from "../modules/products/products.routes";
 import publicRoutes from "../modules/public/public.routes";
 import restaurantsRoutes from "../modules/restaurants/restaurants.routes";
@@ -13,6 +15,8 @@ router.use("/auth", authRoutes);
 router.use("/restaurants", restaurantsRoutes);
 router.use("/categories", categoriesRoutes);
 router.use("/products", productsRoutes);
+router.use(productOptionsRoutes);
+router.use(productExtrasRoutes);
 router.use("/tables", tablesRoutes);
 router.use("/upload", uploadRoutes);
 router.use("/public", publicRoutes);

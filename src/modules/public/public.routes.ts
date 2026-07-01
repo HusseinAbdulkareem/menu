@@ -19,7 +19,9 @@ const router = Router();
  *     summary: Get the full public menu for a restaurant
  *     description: >
  *       Returns the restaurant info plus all categories (with sortOrder ASC)
- *       and their available products (featured first, then newest).
+ *       and their available products (featured first, then newest). Each
+ *       product includes its customization option groups (with values) and
+ *       its extra groups (with extras) for optional add-ons.
  *       Categories with zero available products are excluded.
  *       No authentication required.
  *     tags: [Public]
@@ -161,6 +163,95 @@ const router = Router();
  *                                 isAvailable:
  *                                   type: boolean
  *                                   example: true
+ *                                 optionGroups:
+ *                                   type: array
+ *                                   items:
+ *                                     type: object
+ *                                     properties:
+ *                                       id:
+ *                                         type: string
+ *                                         format: uuid
+ *                                       nameAr:
+ *                                         type: string
+ *                                         example: الحجم
+ *                                       nameEn:
+ *                                         type: string
+ *                                         example: Size
+ *                                       selectionType:
+ *                                         type: string
+ *                                         enum: [single, multiple]
+ *                                       isRequired:
+ *                                         type: boolean
+ *                                       minSelections:
+ *                                         type: integer
+ *                                       maxSelections:
+ *                                         type: integer
+ *                                       sortOrder:
+ *                                         type: integer
+ *                                       values:
+ *                                         type: array
+ *                                         items:
+ *                                           type: object
+ *                                           properties:
+ *                                             id:
+ *                                               type: string
+ *                                               format: uuid
+ *                                             nameAr:
+ *                                               type: string
+ *                                               example: كبير
+ *                                             nameEn:
+ *                                               type: string
+ *                                               example: Large
+ *                                             priceAdjustment:
+ *                                               type: string
+ *                                               example: "1.50"
+ *                                             sortOrder:
+ *                                               type: integer
+ *                                             isAvailable:
+ *                                               type: boolean
+ *                                 extraGroups:
+ *                                   type: array
+ *                                   items:
+ *                                     type: object
+ *                                     properties:
+ *                                       id:
+ *                                         type: string
+ *                                         format: uuid
+ *                                       nameAr:
+ *                                         type: string
+ *                                         example: إضافات
+ *                                       nameEn:
+ *                                         type: string
+ *                                         example: Extras
+ *                                       isRequired:
+ *                                         type: boolean
+ *                                       minSelections:
+ *                                         type: integer
+ *                                       maxSelections:
+ *                                         type: integer
+ *                                       sortOrder:
+ *                                         type: integer
+ *                                       extras:
+ *                                         type: array
+ *                                         items:
+ *                                           type: object
+ *                                           properties:
+ *                                             id:
+ *                                               type: string
+ *                                               format: uuid
+ *                                             nameAr:
+ *                                               type: string
+ *                                               example: جبنة إضافية
+ *                                             nameEn:
+ *                                               type: string
+ *                                               example: Extra Cheese
+ *                                             price:
+ *                                               type: string
+ *                                               example: "2000.00"
+ *                                             sortOrder:
+ *                                               type: integer
+ *                                             isAvailable:
+ *                                               type: boolean
  *       400:
  *         description: Invalid slug format
  *         content:
