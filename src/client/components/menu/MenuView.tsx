@@ -48,7 +48,9 @@ export function MenuView({ data }: MenuViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [selected, setSelected] = useState<SelectedProduct | null>(null);
-  const [, setLastCustomization] = useState<ProductCustomizationResult | null>(null);
+  const [, setLastCustomization] = useState<ProductCustomizationResult | null>(
+    null,
+  );
   const categoryNavRef = useRef<HTMLDivElement>(null);
 
   const isRtl = lang === "ar";
@@ -63,9 +65,7 @@ export function MenuView({ data }: MenuViewProps) {
   const hasFeatured = featuredProducts.length > 0;
 
   const tabCategories = useMemo<TabCategory[]>(() => {
-    const tabs: TabCategory[] = [
-      { id: "all", nameAr: "الكل", nameEn: "All" },
-    ];
+    const tabs: TabCategory[] = [{ id: "all", nameAr: "الكل", nameEn: "All" }];
     if (hasFeatured) {
       tabs.push({ id: FEATURED_ID, nameAr: "الأكثر طلباً", nameEn: "Popular" });
     }
@@ -178,7 +178,9 @@ export function MenuView({ data }: MenuViewProps) {
   };
 
   const allEmpty = categories.length === 0 || allProducts.length === 0;
-  const visibleProducts = isSearching ? searchResults : displayedFeaturedProducts;
+  const visibleProducts = isSearching
+    ? searchResults
+    : displayedFeaturedProducts;
 
   return (
     <ConfigProvider
@@ -256,22 +258,19 @@ export function MenuView({ data }: MenuViewProps) {
               </div>
 
               <div className="grid grid-cols-3 gap-2 border-y border-slate-200 bg-white px-4 py-3">
-                <QuickAction icon={<Bell size={19} />} label={isRtl ? "طلب النادل" : "Waiter"} />
-                <QuickAction icon={<Droplets size={19} />} label={isRtl ? "طلب ماء" : "Water"} />
-                <QuickAction icon={<ReceiptText size={19} />} label={isRtl ? "طلب الفاتورة" : "Bill"} />
+                <QuickAction
+                  icon={<Bell size={19} />}
+                  label={isRtl ? "طلب النادل" : "Waiter"}
+                />
+                <QuickAction
+                  icon={<Droplets size={19} />}
+                  label={isRtl ? "طلب ماء" : "Water"}
+                />
+                <QuickAction
+                  icon={<ReceiptText size={19} />}
+                  label={isRtl ? "طلب الفاتورة" : "Bill"}
+                />
               </div>
-            </div>
-
-            <div className="hidden items-center justify-end gap-8 bg-[#0A4F39] px-7 py-3 text-lg font-black text-white md:flex">
-              <span className="inline-flex items-center gap-2">
-                <Armchair size={22} className="text-[#FFD85C]" />
-                {isRtl ? "طاولة 12" : "Table 12"}
-              </span>
-              <span className="h-7 w-px bg-white/20" />
-              <span className="inline-flex items-center gap-2 text-base">
-                <UserRound size={18} className="text-[#FFD85C]" />
-                {isRtl ? "عدد الضيوف: 2" : "Guests: 2"}
-              </span>
             </div>
 
             <div className="border-b border-slate-200 bg-[#EEF3FB] px-4 py-2 text-center text-sm font-bold text-[#0A4F39] md:hidden">
@@ -499,13 +498,7 @@ export function MenuView({ data }: MenuViewProps) {
   );
 }
 
-function QuickAction({
-  icon,
-  label,
-}: {
-  icon: ReactNode;
-  label: string;
-}) {
+function QuickAction({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <button className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[#0A4F39]/20 bg-white text-sm font-bold text-[#0A4F39] shadow-sm first:bg-[#FFD85C] first:text-[#4B3B00]">
       {icon}
@@ -549,8 +542,14 @@ function ProductGrid({
   currency: string;
   lang: MenuLang;
   primaryColor: string;
-  findCategoryForProduct: (productId: string) => { nameAr: string; nameEn: string } | undefined;
-  openProduct: (product: PublicProduct, catNameAr?: string, catNameEn?: string) => void;
+  findCategoryForProduct: (
+    productId: string,
+  ) => { nameAr: string; nameEn: string } | undefined;
+  openProduct: (
+    product: PublicProduct,
+    catNameAr?: string,
+    catNameEn?: string,
+  ) => void;
 }) {
   if (products.length === 0) {
     return <EmptyState lang={lang} />;
@@ -561,7 +560,7 @@ function ProductGrid({
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      className="grid items-stretch gap-5 sm:gap-6 md:grid-cols-2 md:gap-8 xl:gap-9"
+      className="grid grid-cols-2 items-stretch gap-4 sm:gap-5 md:grid-cols-2 md:gap-6 min-[992px]:grid-cols-3 min-[1200px]:grid-cols-4 xl:gap-7 2xl:gap-8"
     >
       {products.map((product) => {
         const cat = findCategoryForProduct(product.id);

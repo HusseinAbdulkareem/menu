@@ -49,7 +49,7 @@ export function ProductCard({
       onClick={onClick}
       aria-label={isRtl ? `عرض تفاصيل ${name}` : `View details for ${name}`}
     >
-      <div className="hidden h-full flex-col md:flex">
+      <div className="flex h-full flex-col">
         <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
           <ProductImage
             product={product}
@@ -59,81 +59,40 @@ export function ProductCard({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/28 via-transparent to-white/5" />
           {badges.length > 0 && (
-            <div className="absolute inset-x-4 top-4 flex flex-wrap gap-2">
+            <div className="absolute inset-x-2 top-2 flex flex-wrap gap-1.5 sm:inset-x-3 sm:top-3 md:inset-x-4 md:top-4 md:gap-2">
               {badges.slice(0, 2).map((badge) => (
                 <span
                   key={badge.label}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-black shadow-[0_12px_26px_rgba(15,23,42,0.16)] backdrop-blur-xl ${badge.className}`}
+                  className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-black shadow-[0_12px_26px_rgba(15,23,42,0.16)] backdrop-blur-xl sm:text-[10px] md:gap-1.5 md:px-3 md:py-1.5 md:text-[11px] ${badge.className}`}
                 >
                   {badge.icon}
-                  {badge.label}
+                  <span className="truncate">{badge.label}</span>
                 </span>
               ))}
             </div>
           )}
         </div>
 
-        <div className="flex flex-1 flex-col p-5">
-          <div className="min-h-[88px]">
-            <h3 className="line-clamp-2 text-2xl font-black leading-tight tracking-tight text-[#13201D]">
+        <div className="flex flex-1 flex-col p-3 sm:p-4 md:p-5">
+          <div className="min-h-[82px] md:min-h-[92px]">
+            <h3 className="line-clamp-2 text-base font-black leading-tight tracking-tight text-[#13201D] sm:text-lg md:text-2xl">
               {name}
             </h3>
 
             {description && (
-              <p className="mt-3 line-clamp-2 text-sm font-semibold leading-6 text-slate-500">
+              <p className="mt-2 line-clamp-2 text-xs font-semibold leading-5 text-slate-500 sm:text-sm md:mt-3 md:leading-6">
                 {description}
               </p>
             )}
           </div>
 
-          <div className="mt-auto flex items-end justify-between gap-4 border-t border-slate-100 pt-5">
-            <p className="shrink-0 text-2xl font-black leading-none" dir="ltr" style={{ color: primaryColor }}>
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 md:items-end md:gap-4 md:pt-5">
+            <p className="shrink-0 text-base font-black leading-none sm:text-lg md:text-2xl" dir="ltr" style={{ color: primaryColor }}>
               {formattedPrice}
             </p>
-            <span className="inline-flex h-11 items-center gap-2 rounded-full bg-[#0A4F39] px-4 text-xs font-black text-white shadow-[0_14px_30px_rgba(10,79,57,0.22)] transition group-hover:bg-[#083D2E]">
+            <span className="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full bg-[#0A4F39] px-2.5 text-xs font-black text-white shadow-[0_14px_30px_rgba(10,79,57,0.22)] transition group-hover:bg-[#083D2E] sm:h-10 sm:min-w-10 md:h-11 md:px-4">
               <Plus size={15} />
-              {addToCartLabel}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex min-h-[188px] overflow-hidden md:hidden">
-        <div className="relative min-h-full w-[38%] min-w-[132px] shrink-0 overflow-hidden bg-slate-100">
-          <ProductImage product={product} name={name} gradient={gradient} />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/28 via-transparent to-transparent" />
-          {badges[0] && (
-            <span
-              className={`absolute top-2 inline-flex max-w-[calc(100%-16px)] items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-black shadow-sm backdrop-blur-xl ${
-                isRtl ? "right-2" : "left-2"
-              } ${badges[0].className}`}
-            >
-              {badges[0].icon}
-              <span className="truncate">{badges[0].label}</span>
-            </span>
-          )}
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col justify-between p-4">
-          <div>
-            <h3 className="line-clamp-2 text-xl font-black leading-tight tracking-tight text-[#083D2E]">
-              {name}
-            </h3>
-
-            {description && (
-              <p className="mt-2 line-clamp-2 text-sm font-semibold leading-6 text-slate-500">
-                {description}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <p className="shrink-0 text-xl font-black leading-none" dir="ltr" style={{ color: primaryColor }}>
-              {formattedPrice}
-            </p>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0A4F39] text-white shadow-[0_12px_26px_rgba(10,79,57,0.22)]">
-              <Plus size={18} />
-              <span className="sr-only">{addToCartLabel}</span>
+              <span className="sr-only md:not-sr-only">{addToCartLabel}</span>
             </span>
           </div>
         </div>
