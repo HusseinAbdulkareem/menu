@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
 import {
   AtSign,
   Clock,
@@ -15,7 +14,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { MenuLang, PublicRestaurant } from "@/client/types/menu";
-import { fadeIn, slideUp, staggerContainer } from "@/client/lib/animations";
 
 interface RestaurantHeroProps {
   restaurant: PublicRestaurant;
@@ -90,28 +88,22 @@ export function RestaurantHero({
       )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,13,10,0.82),rgba(7,13,10,0.46)_48%,rgba(7,13,10,0.82)),linear-gradient(0deg,rgba(7,13,10,0.88),rgba(7,13,10,0.16)_45%,rgba(7,13,10,0.78))]" />
       <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#F7F9FC] via-[#F7F9FC]/35 to-transparent" />
-      <div className="absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,195,106,0.2)_0%,rgba(232,195,106,0.08)_42%,transparent_72%)] blur-2xl" />
 
       <div className="relative mx-auto flex min-h-[620px] w-full max-w-7xl flex-col px-4 py-5 sm:min-h-[680px] sm:px-8 lg:px-10">
-        <motion.div
-          variants={fadeIn}
-          initial="hidden"
-          animate="visible"
-          className="relative z-20 flex items-center justify-between gap-3"
-        >
+        <div className="relative z-20 flex items-center justify-between gap-3">
           <button
             onClick={onLangToggle}
             aria-label={
               isRtl ? "تغيير اللغة إلى الإنجليزية" : "Switch language to Arabic"
             }
-            className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-4 py-2 text-xs font-black text-white shadow-[0_18px_60px_rgba(0,0,0,0.24)] backdrop-blur-2xl transition hover:-translate-y-0.5 hover:border-[#E8C36A]/60 hover:bg-white/18 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111611]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-4 py-2 text-xs font-black text-white shadow-sm backdrop-blur-xl transition-colors duration-150 hover:border-[#E8C36A]/60 hover:bg-white/18 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111611]"
           >
             <Languages size={15} />
             {isRtl ? "English" : "عربي"}
           </button>
 
           <div
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black shadow-[0_18px_60px_rgba(0,0,0,0.24)] backdrop-blur-2xl ${
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black shadow-sm backdrop-blur-xl ${
               status.isOpen
                 ? "border-emerald-300/40 bg-emerald-400/18 text-emerald-50"
                 : "border-rose-300/40 bg-rose-400/18 text-rose-50"
@@ -120,21 +112,16 @@ export function RestaurantHero({
             <span
               className={`h-2.5 w-2.5 rounded-full ${
                 status.isOpen ? "bg-emerald-300" : "bg-rose-300"
-              } shadow-[0_0_18px_currentColor]`}
+              }`}
               aria-hidden="true"
             />
             {status.label}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
-          className="relative z-10 grid flex-1 items-center gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_420px] lg:py-16"
-        >
-          <motion.div variants={slideUp} className="max-w-4xl text-center lg:text-start">
-            <div className="mx-auto mb-7 flex h-32 w-32 items-center justify-center rounded-[2.2rem] border border-white/24 bg-white/14 p-2 shadow-[0_34px_90px_rgba(0,0,0,0.42),0_0_70px_rgba(232,195,106,0.22)] backdrop-blur-2xl lg:mx-0 lg:h-40 lg:w-40">
+        <div className="relative z-10 grid flex-1 items-center gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_420px] lg:py-16">
+          <div className="max-w-4xl text-center lg:text-start">
+            <div className="mx-auto mb-7 flex h-32 w-32 items-center justify-center rounded-[2.2rem] border border-white/24 bg-white/14 p-2 shadow-lg backdrop-blur-xl lg:mx-0 lg:h-40 lg:w-40">
               <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] bg-[#181818]">
                 {restaurant.logo ? (
                   <Image
@@ -153,7 +140,7 @@ export function RestaurantHero({
               </div>
             </div>
 
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E8C36A]/28 bg-black/24 px-4 py-2 text-xs font-black uppercase tracking-[0.24em] text-[#F3D78A] shadow-[0_18px_54px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E8C36A]/28 bg-black/24 px-4 py-2 text-xs font-black uppercase tracking-[0.24em] text-[#F3D78A] backdrop-blur-xl">
               <Sparkles size={14} />
               MenuFlow
             </div>
@@ -187,7 +174,7 @@ export function RestaurantHero({
                     rel={action.external ? "noopener noreferrer" : undefined}
                     aria-label={action.ariaLabel}
                     title={action.label}
-                    className="group inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/18 bg-white/14 text-white shadow-[0_18px_48px_rgba(0,0,0,0.24)] backdrop-blur-2xl transition hover:-translate-y-1 hover:border-[#E8C36A]/70 hover:bg-[#E8C36A] hover:text-[#1E160C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111611]"
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/18 bg-white/14 text-white backdrop-blur-xl transition-colors duration-150 hover:border-[#E8C36A]/70 hover:bg-[#E8C36A] hover:text-[#1E160C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111611]"
                   >
                     {action.icon}
                     <span className="sr-only">{action.label}</span>
@@ -195,11 +182,11 @@ export function RestaurantHero({
                 ))}
               </nav>
             )}
-          </motion.div>
+          </div>
 
           {details.length > 0 && (
-            <motion.div variants={slideUp} className="lg:justify-self-end">
-              <div className="rounded-[2rem] border border-white/18 bg-white/[0.14] p-4 shadow-[0_34px_110px_rgba(0,0,0,0.34)] backdrop-blur-2xl sm:p-5">
+            <div className="lg:justify-self-end">
+              <div className="rounded-[2rem] border border-white/18 bg-white/[0.14] p-4 shadow-lg backdrop-blur-xl sm:p-5">
                 <div className="rounded-[1.5rem] border border-white/14 bg-black/18 p-4">
                   <div className="mb-4 flex items-center justify-between gap-4">
                     <p className="text-sm font-black uppercase tracking-[0.22em] text-white/58">
@@ -214,7 +201,7 @@ export function RestaurantHero({
                         key={detail.label}
                         className="flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.1] px-4 py-3 text-start"
                       >
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#E8C36A] text-[#1E160C] shadow-[0_14px_34px_rgba(232,195,106,0.28)]">
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#E8C36A] text-[#1E160C]">
                           {detail.icon}
                         </span>
                         <span className="min-w-0">
@@ -233,17 +220,12 @@ export function RestaurantHero({
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           )}
-        </motion.div>
+        </div>
 
         {details.length > 0 && (
-          <motion.div
-            variants={fadeIn}
-            initial="hidden"
-            animate="visible"
-            className="relative z-10 mx-auto w-full max-w-5xl translate-y-10 rounded-[2rem] border border-white/70 bg-white/78 p-3 shadow-[0_28px_90px_rgba(15,23,42,0.16)] backdrop-blur-2xl"
-          >
+          <div className="relative z-10 mx-auto w-full max-w-5xl translate-y-10 rounded-[2rem] border border-white/70 bg-white/78 p-3 shadow-lg backdrop-blur-xl">
             <div className="grid gap-3 sm:grid-cols-3">
               {details.map((detail) => (
                 <div
@@ -267,7 +249,7 @@ export function RestaurantHero({
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
 
         <div className="pointer-events-none absolute left-8 top-28 hidden h-px w-24 bg-gradient-to-r from-transparent via-[#E8C36A]/70 to-transparent lg:block" />

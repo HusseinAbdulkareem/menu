@@ -1,60 +1,248 @@
+"use client";
+
 import Link from "next/link";
-import { AtSign, ExternalLink, Globe2, Music2, Sparkles } from "lucide-react";
-import type { MenuLang } from "@/client/types/menu";
+import Image from "next/image";
+import {
+  AtSign,
+  Clock,
+  ExternalLink,
+  Globe2,
+  MapPin,
+  Music2,
+  Phone,
+  Sparkles,
+} from "lucide-react";
+import type { MenuLang, PublicRestaurant } from "@/client/types/menu";
 
 interface RestaurantFooterProps {
+  restaurant: PublicRestaurant;
   lang: MenuLang;
 }
 
-export function RestaurantFooter({ lang }: RestaurantFooterProps) {
+export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
   const isRtl = lang === "ar";
   const year = new Date().getFullYear();
-  const socialItems = isRtl
-    ? [
-        { label: "إنستغرام", icon: AtSign },
-        { label: "فيسبوك", icon: Globe2 },
-        { label: "تيك توك", icon: Music2 },
-        { label: "الموقع الإلكتروني", icon: ExternalLink },
-      ]
-    : [
-        { label: "Instagram", icon: AtSign },
-        { label: "Facebook", icon: Globe2 },
-        { label: "TikTok", icon: Music2 },
-        { label: "Website", icon: ExternalLink },
-      ];
+  const name = isRtl ? restaurant.nameAr : restaurant.nameEn;
+  const alternateName = isRtl ? restaurant.nameEn : restaurant.nameAr;
+  const description = isRtl
+    ? restaurant.descriptionAr || restaurant.descriptionEn
+    : restaurant.descriptionEn || restaurant.descriptionAr;
+  const labels = {
+    address: isRtl ? "العنوان" : "Address",
+    call: isRtl ? "اتصال" : "Call",
+    contact: isRtl ? "تواصل معنا" : "Contact",
+    hours: isRtl ? "ساعات العمل" : "Working Hours",
+    info: isRtl ? "معلومات المطعم" : "Restaurant Information",
+    powered: isRtl ? "مشغل بواسطة MenuFlow" : "Powered by MenuFlow",
+    social: isRtl ? "روابط المطعم" : "Restaurant links",
+    visit: isRtl ? "زيارة الموقع" : "Visit website",
+  };
+  const contactCards = [
+    restaurant.address
+      ? {
+          label: labels.address,
+          value: restaurant.address,
+          icon: MapPin,
+        }
+      : null,
+    restaurant.phone
+      ? {
+          label: labels.call,
+          value: restaurant.phone,
+          icon: Phone,
+          href: `tel:${restaurant.phone.replace(/\s/g, "")}`,
+          dir: "ltr" as const,
+        }
+      : null,
+    restaurant.website
+      ? {
+          label: labels.visit,
+          value: normalizeExternalUrl(restaurant.website),
+          icon: ExternalLink,
+          href: normalizeExternalUrl(restaurant.website),
+          dir: "ltr" as const,
+          external: true,
+        }
+      : null,
+  ].filter(Boolean) as Array<{
+    label: string;
+    value: string;
+    icon: typeof MapPin;
+    href?: string;
+    dir?: "ltr";
+    external?: boolean;
+  }>;
+  const socialItems = getSocialItems(restaurant, isRtl);
 
   return (
-    <footer className="mt-10 overflow-hidden bg-[#0F0F10] text-white" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="relative mx-auto max-w-3xl px-5 py-10 text-center">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-72 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(249,115,22,0.18)_0%,rgba(249,115,22,0)_70%)]" />
+    <footer
+      className="mt-20 overflow-hidden rounded-t-[2.5rem] bg-[#0F1612] text-white shadow-lg"
+      dir={isRtl ? "rtl" : "ltr"}
+    >
+      <div className="relative mx-auto max-w-7xl px-5 py-12 sm:px-7 lg:px-10 lg:py-16">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,195,106,0.16)_0%,rgba(232,195,106,0)_70%)]" />
+        <div className="pointer-events-none absolute -bottom-24 right-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(10,79,57,0.52)_0%,rgba(10,79,57,0)_70%)]" />
 
-        <div className="relative">
+        <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] lg:items-start">
+          <section
+            aria-labelledby="restaurant-footer-title"
+            className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 shadow-lg backdrop-blur-xl sm:p-7"
+          >
+            <p className="mb-5 text-xs font-black uppercase tracking-[0.28em] text-[#E8C36A]/80">
+              {labels.info}
+            </p>
+
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-[1.8rem] border border-[#E8C36A]/38 bg-white/10 p-1 shadow-sm">
+                <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-[#121816]">
+                  {restaurant.logo ? (
+                    <Image
+                      src={restaurant.logo}
+                      alt={isRtl ? `شعار ${name}` : `${name} logo`}
+                      fill
+                      unoptimized
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center text-4xl font-black text-[#E8C36A]">
+                      {name.charAt(0)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="min-w-0">
+                <h2
+                  id="restaurant-footer-title"
+                  className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl"
+                >
+                  {name}
+                </h2>
+                {alternateName && alternateName !== name && (
+                  <p
+                    className="mt-2 text-sm font-black uppercase tracking-[0.24em] text-[#E8C36A]/78"
+                    dir={isRtl ? "ltr" : "rtl"}
+                  >
+                    {alternateName}
+                  </p>
+                )}
+                {description && (
+                  <p className="mt-4 max-w-2xl text-sm font-semibold leading-7 text-white/64 sm:text-base">
+                    {description}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {restaurant.workingHours && (
+              <div className="mt-7 rounded-[1.6rem] border border-[#E8C36A]/18 bg-[#E8C36A]/10 p-5">
+                <div className="flex items-start gap-4">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#E8C36A] text-[#1E160C]">
+                    <Clock size={20} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-black uppercase tracking-[0.22em] text-[#E8C36A]/78">
+                      {labels.hours}
+                    </span>
+                    <span className="mt-2 block text-base font-black leading-7 text-white">
+                      {restaurant.workingHours}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="space-y-5">
+            {contactCards.length > 0 && (
+              <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 shadow-lg backdrop-blur-xl sm:p-6">
+                <h3 className="text-xl font-black text-white">
+                  {labels.contact}
+                </h3>
+                <div className="mt-5 grid gap-3">
+                  {contactCards.map((item) => {
+                    const Icon = item.icon;
+                    const content = (
+                      <>
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-[#E8C36A] transition-colors duration-150 group-hover:bg-[#E8C36A] group-hover:text-[#1E160C]">
+                          <Icon size={18} />
+                        </span>
+                        <span className="min-w-0 text-start">
+                          <span className="block text-[11px] font-black uppercase tracking-[0.2em] text-white/40">
+                            {item.label}
+                          </span>
+                          <span
+                            className="mt-1 block truncate text-sm font-black text-white/82"
+                            dir={item.dir}
+                          >
+                            {item.value}
+                          </span>
+                        </span>
+                      </>
+                    );
+
+                    return item.href ? (
+                      <a
+                        key={`${item.label}-${item.value}`}
+                        href={item.href}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noopener noreferrer" : undefined}
+                        aria-label={`${item.label}: ${item.value}`}
+                        className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3 transition-colors duration-150 hover:border-[#E8C36A]/40 hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612]"
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <div
+                        key={`${item.label}-${item.value}`}
+                        className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3"
+                      >
+                        {content}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {socialItems.length > 0 && (
+              <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 shadow-lg backdrop-blur-xl sm:p-6">
+                <h3 className="text-xl font-black text-white">
+                  {labels.social}
+                </h3>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  {socialItems.map(({ label, href, icon: Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target={href.startsWith("http") ? "_blank" : undefined}
+                      rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      aria-label={label}
+                      title={label}
+                      className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-white/70 shadow-sm backdrop-blur-xl transition-colors duration-150 hover:border-[#E8C36A]/40 hover:bg-[#E8C36A] hover:text-[#1E160C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612]"
+                    >
+                      <Icon size={19} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <div className="relative mt-10 flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-start">
           <Link
             href="/"
-            className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.06] px-5 py-3 text-sm font-black text-white/78 shadow-[0_18px_50px_rgba(0,0,0,0.24)] backdrop-blur-xl transition hover:border-orange-300/40 hover:text-white"
+            className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.045] px-4 py-2.5 text-xs font-black text-white/56 shadow-sm backdrop-blur-xl transition-colors duration-150 hover:border-[#E8C36A]/30 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612]"
           >
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-[0_12px_28px_rgba(249,115,22,0.3)]">
-              <Sparkles size={16} />
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E8C36A]/14 text-[#E8C36A]">
+              <Sparkles size={14} />
             </span>
-            {isRtl ? "مشغل بواسطة MenuFlow" : "Powered by MenuFlow"}
+            {labels.powered}
           </Link>
 
-          <div className="mt-7 flex justify-center gap-3">
-            {socialItems.map(({ label, icon: Icon }) => (
-              <span
-                key={label}
-                aria-label={label}
-                title={label}
-                className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.06] text-white/62 shadow-[0_12px_34px_rgba(0,0,0,0.18)] backdrop-blur-xl transition hover:border-orange-300/40 hover:text-orange-300"
-              >
-                <Icon size={18} />
-              </span>
-            ))}
-          </div>
-
-          <div className="mx-auto mt-7 h-px max-w-xs bg-gradient-to-r from-transparent via-white/14 to-transparent" />
-
-          <p className="mt-6 text-xs font-bold tracking-[0.22em] text-white/42">
+          <p className="text-xs font-bold tracking-[0.18em] text-white/36">
             {isRtl
               ? `© ${year} MenuFlow. جميع الحقوق محفوظة.`
               : `© ${year} MenuFlow. All rights reserved.`}
@@ -63,4 +251,58 @@ export function RestaurantFooter({ lang }: RestaurantFooterProps) {
       </div>
     </footer>
   );
+}
+
+function getSocialItems(restaurant: PublicRestaurant, isRtl: boolean) {
+  return [
+    restaurant.phone
+      ? {
+          label: isRtl ? "اتصال بالمطعم" : "Call restaurant",
+          href: `tel:${restaurant.phone.replace(/\s/g, "")}`,
+          icon: Phone,
+        }
+      : null,
+    restaurant.instagram
+      ? {
+          label: "Instagram",
+          href: socialUrl("https://instagram.com/", restaurant.instagram),
+          icon: AtSign,
+        }
+      : null,
+    restaurant.facebook
+      ? {
+          label: "Facebook",
+          href: socialUrl("https://facebook.com/", restaurant.facebook),
+          icon: Globe2,
+        }
+      : null,
+    restaurant.tiktok
+      ? {
+          label: "TikTok",
+          href: socialUrl("https://tiktok.com/@", restaurant.tiktok),
+          icon: Music2,
+        }
+      : null,
+    restaurant.website
+      ? {
+          label: isRtl ? "موقع المطعم" : "Restaurant website",
+          href: normalizeExternalUrl(restaurant.website),
+          icon: ExternalLink,
+        }
+      : null,
+  ].filter(Boolean) as Array<{
+    label: string;
+    href: string;
+    icon: typeof Phone;
+  }>;
+}
+
+function normalizeExternalUrl(value: string) {
+  if (/^https?:\/\//i.test(value)) return value;
+  return `https://${value}`;
+}
+
+function socialUrl(baseUrl: string, value: string) {
+  if (/^https?:\/\//i.test(value)) return value;
+  return `${baseUrl}${value.replace(/^@/, "")}`;
 }

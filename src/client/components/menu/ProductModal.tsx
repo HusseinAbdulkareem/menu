@@ -145,7 +145,7 @@ export function ProductModal({
       centered
       width={940}
       closeIcon={
-        <span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-white/92 text-slate-700 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-xl transition hover:bg-white hover:text-[#0A4F39]">
+        <span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-white/92 text-slate-700 shadow-sm backdrop-blur-xl transition-colors duration-150 hover:bg-white hover:text-[#0A4F39]">
           <X size={18} />
         </span>
       }
@@ -157,6 +157,7 @@ export function ProductModal({
         },
       }}
       className="overflow-hidden rounded-[34px]"
+      rootClassName="premium-product-modal"
     >
       {product && (
         <div
@@ -164,7 +165,7 @@ export function ProductModal({
           className="max-h-[90vh] overflow-y-auto bg-[#F7F9FC]"
         >
           <div className="p-3 sm:p-5">
-            <div className="relative overflow-hidden rounded-[2rem] bg-slate-100 shadow-[0_28px_90px_rgba(15,23,42,0.16)]">
+            <div className="relative overflow-hidden rounded-[2rem] bg-slate-100 shadow-lg">
               <ProductHeroImage
                 product={product}
                 name={primaryName}
@@ -174,17 +175,17 @@ export function ProductModal({
               <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-6">
                 <div className="flex flex-wrap gap-2">
                   {categoryName && (
-                    <span className="rounded-full border border-white/24 bg-white/18 px-4 py-2 text-xs font-black text-white shadow-[0_12px_28px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+                    <span className="max-w-[72vw] truncate rounded-full border border-white/24 bg-white/18 px-4 py-2 text-xs font-black text-white shadow-sm backdrop-blur-xl sm:max-w-none">
                       {categoryName}
                     </span>
                   )}
                   {productBadges.slice(0, 2).map((badge) => (
                     <span
                       key={badge.label}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-black shadow-[0_12px_28px_rgba(0,0,0,0.16)] backdrop-blur-xl ${badge.className}`}
+                      className={`inline-flex max-w-[72vw] items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-black shadow-sm backdrop-blur-xl sm:max-w-none ${badge.className}`}
                     >
                       {badge.icon}
-                      {badge.label}
+                      <span className="truncate">{badge.label}</span>
                     </span>
                   ))}
                 </div>
@@ -210,7 +211,7 @@ export function ProductModal({
                     )}
                   </div>
 
-                  <div className="w-fit rounded-3xl border border-white/24 bg-white/92 px-5 py-3 shadow-[0_18px_46px_rgba(0,0,0,0.2)] backdrop-blur-xl">
+                  <div className="w-fit rounded-3xl border border-white/24 bg-white/92 px-5 py-3 shadow-sm backdrop-blur-xl">
                     <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-400">
                       {t.basePrice}
                     </p>
@@ -228,7 +229,7 @@ export function ProductModal({
           </div>
 
           <div className="space-y-6 p-5 pt-2 sm:p-7 sm:pt-2">
-            <section className="rounded-[2rem] border border-white bg-white/92 p-5 shadow-[0_18px_54px_rgba(15,23,42,0.08)] backdrop-blur-xl sm:p-6">
+            <section className="rounded-[2rem] border border-white bg-white/92 p-5 shadow-sm backdrop-blur-xl sm:p-6">
               <div className="mb-5 flex flex-wrap items-center gap-2">
                 <span
                   className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black ${
@@ -313,9 +314,9 @@ export function ProductModal({
 
               {customization.extraGroups.length > 0 && (
                 <div className="pt-2">
-                  <div className="mb-4 overflow-hidden rounded-[2rem] border border-[#D7B65A]/40 bg-[#FFF9E8] p-5 shadow-[0_16px_46px_rgba(122,90,0,0.08)]">
+                  <div className="mb-4 overflow-hidden rounded-[2rem] border border-[#D7B65A]/40 bg-[#FFF9E8] p-5">
                     <div className="flex items-start gap-3">
-                      <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[#D7B65A] shadow-[0_0_0_6px_rgba(215,182,90,0.18)]" />
+                      <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[#D7B65A]" />
                       <div>
                         <h4 className="text-2xl font-black tracking-tight text-[#7A5A00]">
                           {t.extras}
@@ -354,7 +355,7 @@ export function ProductModal({
               )}
             </section>
 
-            <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-slate-200/80 bg-white/92 p-5 shadow-[0_-22px_60px_rgba(15,23,42,0.12)] backdrop-blur-2xl sm:-mx-7 sm:-mb-7 sm:p-7">
+            <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-slate-200/80 bg-white/92 p-5 shadow-sm backdrop-blur-xl sm:-mx-7 sm:-mb-7 sm:p-7">
               <div className="mb-5 grid gap-3 rounded-[1.6rem] border border-slate-100 bg-[#F8FAFC] p-4 text-sm font-bold text-slate-600 shadow-inner">
                 <PriceRow
                   label={t.basePrice}
@@ -381,7 +382,7 @@ export function ProductModal({
                 onClick={handleConfirm}
                 disabled={!customization.isValid || !product.isAvailable}
                 aria-label={t.addToCart}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#0A4F39] px-6 text-base font-black text-white shadow-[0_18px_38px_rgba(10,79,57,0.24)] transition hover:-translate-y-0.5 hover:bg-[#083D2E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#0A4F39] px-6 text-base font-black text-white shadow-sm transition-colors duration-150 hover:bg-[#083D2E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
               >
                 <ShoppingBag size={19} />
                 {t.addToCart}
@@ -429,8 +430,8 @@ function ProductHeroImage({
           aria-hidden="true"
         >
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.42),transparent_52%)]" />
-          <div className="relative grid h-24 w-24 place-items-center rounded-[2rem] border border-white/40 bg-white/18 text-white shadow-[0_24px_60px_rgba(15,23,42,0.22)] backdrop-blur-xl">
-            <ShoppingBag size={48} className="drop-shadow-lg" />
+          <div className="relative grid h-24 w-24 place-items-center rounded-[2rem] border border-white/40 bg-white/18 text-white shadow-sm backdrop-blur-xl">
+            <ShoppingBag size={48} />
           </div>
         </div>
       )}
@@ -521,7 +522,7 @@ function ExtraGroupCard({
 
   return (
     <fieldset
-      className={`rounded-[2rem] border p-4 shadow-[0_18px_54px_rgba(122,90,0,0.08)] transition sm:p-5 ${
+      className={`rounded-[2rem] border p-4 shadow-sm transition-colors duration-150 sm:p-5 ${
         isValid
           ? "border-[#F3D98B]/80 bg-[#FFFCF2]"
           : "border-amber-400 bg-[#FFF7E0] ring-2 ring-amber-200/70"
@@ -536,7 +537,7 @@ function ExtraGroupCard({
             <button
               type="button"
               onClick={() => onClear(group.id)}
-              className="rounded-full bg-white px-3 py-1.5 text-[#7A5A00] ring-1 ring-[#D7B65A]/50 transition hover:bg-[#7A5A00] hover:text-white"
+              className="rounded-full bg-white px-3 py-1.5 text-[#7A5A00] ring-1 ring-[#D7B65A]/50 transition-colors duration-150 hover:bg-[#7A5A00] hover:text-white"
             >
               {t.clear}
             </button>
@@ -570,17 +571,17 @@ function ExtraGroupCard({
           return (
             <label
               key={value.id}
-              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#B88700] focus-within:ring-offset-2 ${
+              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition-colors duration-150 focus-within:ring-2 focus-within:ring-[#B88700] focus-within:ring-offset-2 ${
                 selected
-                  ? "border-[#B88700] bg-white shadow-[0_16px_36px_rgba(184,135,0,0.16)]"
+                  ? "border-[#B88700] bg-white shadow-sm"
                   : disabled
                     ? "cursor-not-allowed border-[#F3D98B] bg-[#FFF9E8] opacity-60"
-                    : "border-[#F3D98B] bg-white/70 hover:border-[#B88700]/60 hover:bg-white hover:shadow-[0_12px_30px_rgba(122,90,0,0.08)]"
+                    : "border-[#F3D98B] bg-white/70 hover:border-[#B88700]/60 hover:bg-white"
               }`}
             >
-              <span className="flex min-w-0 items-center gap-3">
+              <span className="flex min-w-0 flex-1 items-center gap-3">
                 <span
-                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border transition ${
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border transition-colors duration-150 ${
                     selected
                       ? "border-[#B88700] bg-[#B88700] text-white"
                       : "border-[#D7B65A] bg-white text-transparent"
@@ -611,7 +612,7 @@ function ExtraGroupCard({
               </span>
 
               <span
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black sm:text-sm ${
                   extraPrice > 0
                     ? "bg-[#7A5A00] text-white"
                     : "bg-[#FFF4CC] text-[#7A5A00]"
@@ -669,7 +670,7 @@ function OptionGroupCard({
 
   return (
     <fieldset
-      className={`rounded-[2rem] border bg-white/92 p-4 shadow-[0_18px_54px_rgba(15,23,42,0.07)] transition sm:p-5 ${
+      className={`rounded-[2rem] border bg-white/92 p-4 shadow-sm transition-colors duration-150 sm:p-5 ${
         isValid ? "border-white" : "border-amber-300 ring-2 ring-amber-100"
       }`}
     >
@@ -682,7 +683,7 @@ function OptionGroupCard({
             <button
               type="button"
               onClick={() => onClear(group.id)}
-              className="rounded-full bg-white px-3 py-1.5 text-[#0A4F39] ring-1 ring-[#0A4F39]/20 transition hover:bg-[#0A4F39] hover:text-white"
+              className="rounded-full bg-white px-3 py-1.5 text-[#0A4F39] ring-1 ring-[#0A4F39]/20 transition-colors duration-150 hover:bg-[#0A4F39] hover:text-white"
             >
               {t.clear}
             </button>
@@ -717,17 +718,17 @@ function OptionGroupCard({
           return (
             <label
               key={value.id}
-              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#0A4F39] focus-within:ring-offset-2 ${
+              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition-colors duration-150 focus-within:ring-2 focus-within:ring-[#0A4F39] focus-within:ring-offset-2 ${
                 selected
-                  ? "border-[#0A4F39] bg-[#0A4F39]/5 shadow-[0_16px_36px_rgba(10,79,57,0.12)]"
+                  ? "border-[#0A4F39] bg-[#0A4F39]/5 shadow-sm"
                   : disabled
                     ? "cursor-not-allowed border-slate-100 bg-slate-50 opacity-60"
-                    : "border-slate-200 bg-white hover:border-[#0A4F39]/40 hover:bg-[#F8FAFC] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)]"
+                    : "border-slate-200 bg-white hover:border-[#0A4F39]/40 hover:bg-[#F8FAFC]"
               }`}
             >
-              <span className="flex min-w-0 items-center gap-3">
+              <span className="flex min-w-0 flex-1 items-center gap-3">
                 <span
-                  className={`grid h-7 w-7 shrink-0 place-items-center border transition ${
+                  className={`grid h-7 w-7 shrink-0 place-items-center border transition-colors duration-150 ${
                     multiple ? "rounded-lg" : "rounded-full"
                   } ${
                     selected
@@ -764,7 +765,7 @@ function OptionGroupCard({
               </span>
 
               <span
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-black ${
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black sm:text-sm ${
                   optionPrice > 0
                     ? "bg-[#FFF4CC] text-[#7A5A00]"
                     : "bg-slate-100 text-slate-500"

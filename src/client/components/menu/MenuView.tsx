@@ -12,16 +12,13 @@ import type { ReactNode } from "react";
 import { ConfigProvider } from "antd";
 import arEG from "antd/locale/ar_EG";
 import enUS from "antd/locale/en_US";
-import { motion } from "framer-motion";
 import {
-  Armchair,
   Bell,
   Droplets,
   Globe2,
   Grid2X2,
   ReceiptText,
   Search,
-  UserRound,
   Utensils,
   X,
 } from "lucide-react";
@@ -32,7 +29,6 @@ import type {
   PublicProduct,
   SelectedProduct,
 } from "@/client/types/menu";
-import { staggerContainer } from "@/client/lib/animations";
 import type { TabCategory } from "./CategoryTabs";
 import { EmptyState } from "./EmptyState";
 import { ProductCard } from "./ProductCard";
@@ -207,7 +203,7 @@ export function MenuView({ data }: MenuViewProps) {
             onLangToggle={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
           />
 
-          <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-[0_18px_46px_rgba(15,23,42,0.08)] backdrop-blur-2xl">
+          <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-xl">
             <div className="hidden items-center justify-between gap-5 px-7 py-5 md:flex">
               <div className="flex items-center gap-4">
                 <SearchField
@@ -286,19 +282,13 @@ export function MenuView({ data }: MenuViewProps) {
           {tabCategories.length > 0 && (
             <nav
               aria-label={isRtl ? "تصنيفات القائمة" : "Menu categories"}
-              className="sticky top-[180px] z-40 border-b border-slate-200/70 bg-white/92 px-0 py-3 shadow-[0_14px_38px_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-all duration-300 md:top-[93px]"
+              className="sticky top-[180px] z-40 border-b border-slate-200/70 bg-white/92 px-0 py-3 shadow-sm backdrop-blur-xl md:top-[93px]"
             >
               <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white via-white/85 to-transparent" />
               <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white via-white/85 to-transparent" />
 
               {isSearching ? (
-                <motion.div
-                  key="search-filter-state"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1 md:px-7"
-                >
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1 md:px-7">
                   <div className="min-w-0">
                     <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">
                       {isRtl ? "البحث في القائمة" : "Searching menu"}
@@ -310,12 +300,9 @@ export function MenuView({ data }: MenuViewProps) {
                   <span className="shrink-0 rounded-full border border-[#0A4F39]/15 bg-[#0A4F39]/5 px-4 py-2 text-xs font-black text-[#0A4F39]">
                     {isRtl ? "كل الأقسام" : "All categories"}
                   </span>
-                </motion.div>
+                </div>
               ) : (
-                <motion.div
-                  key="category-filter-state"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
+                <div
                   className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                   ref={categoryNavRef}
                 >
@@ -331,21 +318,18 @@ export function MenuView({ data }: MenuViewProps) {
                           data-cat-id={cat.id}
                           onClick={() => scrollToCategory(cat.id)}
                           aria-current={isActive ? "true" : undefined}
-                          className={`relative shrink-0 snap-center overflow-hidden rounded-full border px-5 py-3 text-sm font-black outline-none transition-all duration-300 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:px-6 ${
+                          className={`shrink-0 snap-center rounded-full border px-5 py-3 text-sm font-black outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:px-6 ${
                             isActive
-                              ? "scale-[1.04] border-[#0A4F39] bg-[#0A4F39] text-white shadow-[0_16px_36px_rgba(10,79,57,0.26)]"
-                              : "border-slate-200 bg-[#F6F8FB] text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-[#0A4F39]/25 hover:bg-white hover:text-[#0A4F39] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)]"
+                              ? "border-[#0A4F39] bg-[#0A4F39] text-white shadow-sm"
+                              : "border-slate-200 bg-[#F6F8FB] text-slate-700 hover:border-[#0A4F39]/25 hover:bg-white hover:text-[#0A4F39]"
                           }`}
                         >
-                          {isActive && (
-                            <span className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.28),transparent_58%)]" />
-                          )}
-                          <span className="relative">{label}</span>
+                          {label}
                         </button>
                       );
                     })}
                   </div>
-                </motion.div>
+                </div>
               )}
             </nav>
           )}
@@ -354,14 +338,7 @@ export function MenuView({ data }: MenuViewProps) {
             {allEmpty ? (
               <EmptyState lang={lang} />
             ) : isSearching ? (
-              <motion.section
-                key="search-results"
-                id="section-all"
-                className="scroll-mt-36"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24 }}
-              >
+              <section id="section-all" className="scroll-mt-36">
                 <SectionTitle
                   title={
                     searchResults.length > 0
@@ -393,17 +370,12 @@ export function MenuView({ data }: MenuViewProps) {
                     query={activeSearchQuery || searchQuery}
                   />
                 )}
-              </motion.section>
+              </section>
             ) : (
-              <motion.div
-                key="browse-sections"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24 }}
-              >
+              <div>
                 <section
                   id="section-all"
-                  className="scroll-mt-36 rounded-[2rem] border border-white/80 bg-white/60 p-4 shadow-[0_18px_54px_rgba(15,23,42,0.07)] backdrop-blur-xl md:p-6"
+                  className="scroll-mt-36 rounded-[2rem] border border-white/80 bg-white/60 p-4 shadow-sm backdrop-blur-xl md:p-6"
                 >
                   <SectionTitle
                     title={isRtl ? "الأطباق الأكثر طلباً" : "Most Ordered"}
@@ -479,11 +451,11 @@ export function MenuView({ data }: MenuViewProps) {
                     )}
                   </section>
                 ))}
-              </motion.div>
+              </div>
             )}
           </main>
 
-          <RestaurantFooter lang={lang} />
+          <RestaurantFooter restaurant={restaurant} lang={lang} />
         </div>
 
         <ProductModal
@@ -512,9 +484,8 @@ function SearchField({
 }) {
   return (
     <label className={`group relative block ${className}`}>
-      <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0A4F39]/12 via-white to-[#FFD85C]/24 opacity-80 blur-lg transition duration-300 group-focus-within:opacity-100" />
       <span
-        className={`pointer-events-none absolute top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[#0A4F39] text-[#FFD85C] shadow-[0_12px_28px_rgba(10,79,57,0.22)] transition duration-300 group-focus-within:scale-105 ${
+        className={`pointer-events-none absolute top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[#0A4F39] text-[#FFD85C] ${
           isRtl ? "right-1.5" : "left-1.5"
         }`}
       >
@@ -531,7 +502,7 @@ function SearchField({
         }
         dir={isRtl ? "rtl" : "ltr"}
         aria-label={isRtl ? "البحث في القائمة" : "Search menu"}
-        className={`relative h-[52px] w-full rounded-full border border-white bg-white/92 py-3 text-sm font-black text-[#10231D] shadow-[0_18px_50px_rgba(15,23,42,0.08)] outline-none transition duration-300 placeholder:text-slate-400 focus:border-[#0A4F39]/40 focus:bg-white focus:shadow-[0_22px_60px_rgba(10,79,57,0.14)] ${
+        className={`relative h-[52px] w-full rounded-full border border-slate-200 bg-white py-3 text-sm font-black text-[#10231D] outline-none transition-colors duration-150 placeholder:text-slate-400 focus:border-[#0A4F39]/40 ${
           isRtl ? "pl-14 pr-14 text-right" : "pl-14 pr-14 text-left"
         }`}
       />
@@ -539,7 +510,7 @@ function SearchField({
         <button
           type="button"
           onClick={() => onChange("")}
-          className={`absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-slate-100 text-slate-500 shadow-sm transition hover:bg-[#0A4F39] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 ${
+          className={`absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-slate-100 text-slate-500 transition-colors duration-150 hover:bg-[#0A4F39] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 ${
             isRtl ? "left-2" : "right-2"
           }`}
           aria-label={isRtl ? "مسح البحث" : "Clear search"}
@@ -555,9 +526,8 @@ function SearchEmptyState({ lang, query }: { lang: MenuLang; query: string }) {
   const isRtl = lang === "ar";
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] border border-white bg-white/88 p-8 text-center shadow-[0_22px_70px_rgba(15,23,42,0.1)] backdrop-blur-xl">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-72 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(10,79,57,0.12)_0%,rgba(10,79,57,0)_70%)]" />
-      <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-[#0A4F39] text-[#FFD85C] shadow-[0_18px_42px_rgba(10,79,57,0.22)]">
+    <div className="relative overflow-hidden rounded-[2rem] border border-white bg-white/88 p-8 text-center shadow-sm backdrop-blur-xl">
+      <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-[#0A4F39] text-[#FFD85C]">
         <Search size={28} />
       </div>
       <h3 className="relative mt-5 text-2xl font-black text-[#083D2E]">
@@ -574,7 +544,10 @@ function SearchEmptyState({ lang, query }: { lang: MenuLang; query: string }) {
 
 function QuickAction({ icon, label }: { icon: ReactNode; label: string }) {
   return (
-    <button className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[#0A4F39]/20 bg-white text-sm font-bold text-[#0A4F39] shadow-sm first:bg-[#FFD85C] first:text-[#4B3B00]">
+    <button
+      type="button"
+      className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#0A4F39]/20 bg-white text-sm font-bold text-[#0A4F39] shadow-sm transition-colors duration-150 first:bg-[#FFD85C] first:text-[#4B3B00] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2"
+    >
       {icon}
       <span className="truncate">{label}</span>
     </button>
@@ -591,7 +564,7 @@ function SectionTitle({
   return (
     <div className="mb-5 text-start md:mb-7">
       <div className="mb-3 flex items-center gap-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#FFD85C] shadow-[0_0_0_6px_rgba(255,216,92,0.22)]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#FFD85C]" />
         <span className="h-px w-14 bg-gradient-to-r from-[#FFD85C] to-transparent" />
       </div>
       <h2 className="text-3xl font-black leading-tight tracking-tight text-[#083D2E] md:text-[2.65rem]">
@@ -630,12 +603,7 @@ function ProductGrid({
   }
 
   return (
-    <motion.div
-      variants={staggerContainer}
-      initial="hidden"
-      animate="visible"
-      className="grid grid-cols-2 items-stretch gap-4 sm:gap-5 md:grid-cols-2 md:gap-6 min-[992px]:grid-cols-3 min-[1200px]:grid-cols-4 xl:gap-7 2xl:gap-8"
-    >
+    <div className="grid grid-cols-2 items-stretch gap-4 sm:gap-5 md:grid-cols-4 md:gap-5 xl:gap-7 2xl:gap-8">
       {products.map((product) => {
         const cat = findCategoryForProduct(product.id);
         return (
@@ -649,6 +617,6 @@ function ProductGrid({
           />
         );
       })}
-    </motion.div>
+    </div>
   );
 }

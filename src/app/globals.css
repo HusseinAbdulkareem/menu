@@ -60,6 +60,16 @@ a {
   border-radius: 16px !important;
 }
 
+.premium-product-modal .ant-modal-content {
+  overflow: hidden;
+  border-radius: 34px;
+}
+
+.premium-product-modal .ant-modal-close {
+  top: 18px;
+  inset-inline-end: 18px;
+}
+
 .trusted-track {
   animation: trusted-scroll 28s linear infinite;
 }

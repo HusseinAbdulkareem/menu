@@ -3,10 +3,16 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
-import { ChefHat, Flame, Leaf, Plus, ShoppingBag, Sparkles, XCircle } from "lucide-react";
+import {
+  ChefHat,
+  Flame,
+  Leaf,
+  Plus,
+  ShoppingBag,
+  Sparkles,
+  XCircle,
+} from "lucide-react";
 import type { MenuLang, PublicProduct } from "@/client/types/menu";
-import { slideUp } from "@/client/lib/animations";
 import { getProductGradient } from "@/client/lib/gradient";
 
 interface ProductCardProps {
@@ -33,37 +39,22 @@ export function ProductCard({
   const formattedPrice = formatPrice(product.price, currency);
 
   return (
-    <motion.button
+    <button
       type="button"
-      variants={slideUp}
-      whileHover={{
-        y: -8,
-        scale: 1.012,
-        transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] },
-      }}
-      whileTap={{
-        scale: 0.985,
-        transition: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
-      }}
-      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[1.65rem] border border-white bg-white text-start shadow-[0_14px_40px_rgba(15,23,42,0.08)] transition hover:border-[#0A4F39]/25 hover:shadow-[0_28px_70px_rgba(15,23,42,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2"
+      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[1.45rem] border border-white bg-white text-start shadow-sm transition-colors duration-150 hover:border-[#0A4F39]/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:rounded-[1.65rem]"
       onClick={onClick}
       aria-label={isRtl ? `عرض تفاصيل ${name}` : `View details for ${name}`}
     >
       <div className="flex h-full flex-col">
         <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-          <ProductImage
-            product={product}
-            name={name}
-            gradient={gradient}
-            className="transition duration-700 group-hover:scale-105"
-          />
+          <ProductImage product={product} name={name} gradient={gradient} />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/28 via-transparent to-white/5" />
           {badges.length > 0 && (
             <div className="absolute inset-x-2 top-2 flex flex-wrap gap-1.5 sm:inset-x-3 sm:top-3 md:inset-x-4 md:top-4 md:gap-2">
               {badges.slice(0, 2).map((badge) => (
                 <span
                   key={badge.label}
-                  className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-black shadow-[0_12px_26px_rgba(15,23,42,0.16)] backdrop-blur-xl sm:text-[10px] md:gap-1.5 md:px-3 md:py-1.5 md:text-[11px] ${badge.className}`}
+                  className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-black shadow-sm backdrop-blur-xl sm:text-[10px] md:gap-1.5 md:px-3 md:py-1.5 md:text-[11px] ${badge.className}`}
                 >
                   {badge.icon}
                   <span className="truncate">{badge.label}</span>
@@ -73,31 +64,35 @@ export function ProductCard({
           )}
         </div>
 
-        <div className="flex flex-1 flex-col p-3 sm:p-4 md:p-5">
-          <div className="min-h-[82px] md:min-h-[92px]">
-            <h3 className="line-clamp-2 text-base font-black leading-tight tracking-tight text-[#13201D] sm:text-lg md:text-2xl">
+        <div className="flex flex-1 flex-col p-3 sm:p-4 xl:p-5">
+          <div className="min-h-[82px] md:min-h-[88px] xl:min-h-[92px]">
+            <h3 className="line-clamp-2 text-base font-black leading-tight tracking-tight text-[#13201D] sm:text-lg md:text-xl xl:text-2xl">
               {name}
             </h3>
 
             {description && (
-              <p className="mt-2 line-clamp-2 text-xs font-semibold leading-5 text-slate-500 sm:text-sm md:mt-3 md:leading-6">
+              <p className="mt-2 line-clamp-2 text-xs font-semibold leading-5 text-slate-500 sm:text-sm xl:mt-3 xl:leading-6">
                 {description}
               </p>
             )}
           </div>
 
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 md:items-end md:gap-4 md:pt-5">
-            <p className="shrink-0 text-base font-black leading-none sm:text-lg md:text-2xl" dir="ltr" style={{ color: primaryColor }}>
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 md:items-end xl:gap-4 xl:pt-5">
+            <p
+              className="shrink-0 text-base font-black leading-none sm:text-lg md:text-xl xl:text-2xl"
+              dir="ltr"
+              style={{ color: primaryColor }}
+            >
               {formattedPrice}
             </p>
-            <span className="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full bg-[#0A4F39] px-2.5 text-xs font-black text-white shadow-[0_14px_30px_rgba(10,79,57,0.22)] transition group-hover:bg-[#083D2E] sm:h-10 sm:min-w-10 md:h-11 md:px-4">
+            <span className="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full bg-[#0A4F39] px-2.5 text-xs font-black text-white shadow-sm transition-colors duration-150 group-hover:bg-[#083D2E] sm:h-10 sm:min-w-10 xl:h-11 xl:px-4">
               <Plus size={15} />
-              <span className="sr-only md:not-sr-only">{addToCartLabel}</span>
+              <span className="sr-only xl:not-sr-only">{addToCartLabel}</span>
             </span>
           </div>
         </div>
       </div>
-    </motion.button>
+    </button>
   );
 }
 
@@ -105,12 +100,10 @@ function ProductImage({
   product,
   name,
   gradient,
-  className = "",
 }: {
   product: PublicProduct;
   name: string;
   gradient: string;
-  className?: string;
 }) {
   const [loaded, setLoaded] = useState(false);
 
@@ -124,9 +117,9 @@ function ProductImage({
           fill
           unoptimized
           loading="lazy"
-          sizes="(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 38vw"
+          sizes="(min-width: 1200px) 25vw, (min-width: 768px) 25vw, 50vw"
           onLoad={() => setLoaded(true)}
-          className={`object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"} ${product.isAvailable ? "" : "grayscale"} ${className}`}
+          className={`object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"} ${product.isAvailable ? "" : "grayscale"}`}
         />
       </>
     );
@@ -138,8 +131,8 @@ function ProductImage({
       aria-hidden="true"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.42),transparent_52%)]" />
-      <div className="relative grid h-16 w-16 place-items-center rounded-3xl border border-white/40 bg-white/18 text-white shadow-[0_18px_42px_rgba(15,23,42,0.18)] backdrop-blur-xl">
-        <ShoppingBag size={32} className="drop-shadow-lg" />
+      <div className="relative grid h-16 w-16 place-items-center rounded-3xl border border-white/40 bg-white/18 text-white shadow-sm backdrop-blur-xl">
+        <ShoppingBag size={32} />
       </div>
     </div>
   );
@@ -157,7 +150,8 @@ function formatPrice(price: string, currency: string) {
 }
 
 function getProductBadges(product: PublicProduct, isRtl: boolean) {
-  const searchable = `${product.nameAr} ${product.nameEn} ${product.descriptionAr ?? ""} ${product.descriptionEn ?? ""}`.toLowerCase();
+  const searchable =
+    `${product.nameAr} ${product.nameEn} ${product.descriptionAr ?? ""} ${product.descriptionEn ?? ""}`.toLowerCase();
   const badges: {
     label: string;
     icon: ReactNode;
@@ -188,7 +182,11 @@ function getProductBadges(product: PublicProduct, isRtl: boolean) {
     });
   }
 
-  if (searchable.includes("vegetarian") || searchable.includes("vegan") || searchable.includes("نباتي")) {
+  if (
+    searchable.includes("vegetarian") ||
+    searchable.includes("vegan") ||
+    searchable.includes("نباتي")
+  ) {
     badges.push({
       label: isRtl ? "نباتي" : "Vegetarian",
       icon: <Leaf size={13} />,
@@ -196,7 +194,11 @@ function getProductBadges(product: PublicProduct, isRtl: boolean) {
     });
   }
 
-  if (searchable.includes("spicy") || searchable.includes("hot") || searchable.includes("حار")) {
+  if (
+    searchable.includes("spicy") ||
+    searchable.includes("hot") ||
+    searchable.includes("حار")
+  ) {
     badges.push({
       label: isRtl ? "حار" : "Spicy",
       icon: <Flame size={13} />,
