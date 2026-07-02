@@ -3,6 +3,7 @@
 import { ProductCardSkeleton } from "@/client/components/menu/ProductCard";
 import { RestaurantFooterSkeleton } from "@/client/components/menu/RestaurantFooter";
 import { RestaurantHeroSkeleton } from "@/client/components/menu/RestaurantHero";
+import { RestaurantStatusBarSkeleton } from "@/client/components/menu/RestaurantStatusBar";
 
 function SectionTitleSkeleton() {
   return (
@@ -36,6 +37,8 @@ export default function RestaurantMenuLoading() {
 
       <div aria-hidden="true">
         <RestaurantHeroSkeleton />
+
+        <RestaurantStatusBarSkeleton />
 
         {/* Search bar — mirrors MenuView's sticky header exactly so nothing
             shifts once the real header (with search + language toggle) mounts. */}

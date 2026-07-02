@@ -70,6 +70,8 @@ export interface PublicCategory {
   products: PublicProduct[];
 }
 
+export type RestaurantStatusValue = "OPEN" | "CLOSED" | "CLOSED_TODAY";
+
 export interface PublicRestaurant {
   id: string;
   slug: string;
@@ -91,6 +93,12 @@ export interface PublicRestaurant {
   tiktok: string | null;
   website: string | null;
   selectedTemplateId: string | null;
+  // Live status computed server-side from openingTime/closingTime/closedDays
+  // — never recompute this on the client.
+  isOpen: boolean;
+  status: RestaurantStatusValue;
+  nextOpen: string | null;
+  nextClose: string | null;
 }
 
 export interface PublicMenuData {

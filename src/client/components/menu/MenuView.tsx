@@ -38,6 +38,7 @@ import { ProductCard } from "./ProductCard";
 import { ProductModal } from "./ProductModal";
 import { RestaurantFooter } from "./RestaurantFooter";
 import { RestaurantHero } from "./RestaurantHero";
+import { RestaurantStatusBar } from "./RestaurantStatusBar";
 
 const FEATURED_ID = "__featured__";
 const DARK_GREEN = "#064B35";
@@ -202,6 +203,8 @@ export function MenuView({ data }: MenuViewProps) {
             lang={lang}
             onLangToggle={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
           />
+
+          <RestaurantStatusBar restaurant={restaurant} lang={lang} />
 
           <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-xl">
             <div className="hidden items-center justify-between gap-5 px-7 py-5 md:flex">

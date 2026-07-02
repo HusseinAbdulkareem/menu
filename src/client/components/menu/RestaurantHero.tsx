@@ -41,7 +41,13 @@ export function RestaurantHero({
   const fallbackDescription = isRtl
     ? restaurant.descriptionEn
     : restaurant.descriptionAr;
-  const status = getRestaurantStatus(restaurant, isRtl);
+  const statusLabel = restaurant.isOpen
+    ? isRtl
+      ? "مفتوح"
+      : "Open"
+    : isRtl
+      ? "مغلق"
+      : "Closed";
   const actions = getRestaurantActions(restaurant, isRtl);
   const heroLabel = isRtl ? "مقدمة المطعم" : "Restaurant hero";
   const details = [
@@ -115,18 +121,18 @@ export function RestaurantHero({
 
           <div
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black shadow-sm backdrop-blur-xl ${
-              status.isOpen
+              restaurant.isOpen
                 ? "border-emerald-300/40 bg-emerald-400/18 text-emerald-50"
                 : "border-rose-300/40 bg-rose-400/18 text-rose-50"
             }`}
           >
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                status.isOpen ? "bg-emerald-300" : "bg-rose-300"
+                restaurant.isOpen ? "bg-emerald-300" : "bg-rose-300"
               }`}
               aria-hidden="true"
             />
-            {status.label}
+            {statusLabel}
           </div>
         </div>
 
@@ -327,42 +333,6 @@ export function RestaurantHeroSkeleton() {
       </div>
     </section>
   );
-}
-
-function getRestaurantStatus(restaurant: PublicRestaurant, isRtl: boolean) {
-  const statusSource = restaurant as PublicRestaurant & {
-    isOpen?: boolean;
-    is_open?: boolean;
-    status?: string | null;
-  };
-  const explicitOpen = statusSource.isOpen ?? statusSource.is_open;
-
-  if (typeof explicitOpen === "boolean") {
-    return {
-      isOpen: explicitOpen,
-      label: explicitOpen
-        ? isRtl
-          ? "مفتوح"
-          : "Open"
-        : isRtl
-          ? "مغلق"
-          : "Closed",
-    };
-  }
-
-  const rawStatus =
-    `${statusSource.status ?? ""} ${restaurant.workingHours ?? ""}`.toLowerCase();
-  const isClosed =
-    rawStatus.includes("closed") ||
-    rawStatus.includes("close") ||
-    rawStatus.includes("مغلق") ||
-    rawStatus.includes("inactive") ||
-    rawStatus.includes("maintenance");
-
-  return {
-    isOpen: !isClosed,
-    label: !isClosed ? (isRtl ? "مفتوح" : "Open") : isRtl ? "مغلق" : "Closed",
-  };
 }
 
 function getRestaurantActions(restaurant: PublicRestaurant, isRtl: boolean) {
