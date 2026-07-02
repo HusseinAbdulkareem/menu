@@ -110,10 +110,4 @@ export interface PublicMenuData {
   categories: PublicCategory[];
 }
 
-export interface SelectedProduct {
-  product: PublicProduct;
-  categoryNameAr?: string;
-  categoryNameEn?: string;
-}
-
 export type MenuLang = "ar" | "en";

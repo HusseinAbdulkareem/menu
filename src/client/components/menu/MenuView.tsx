@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ConfigProvider } from "antd";
 import arEG from "antd/locale/ar_EG";
@@ -24,17 +17,11 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import type {
-  MenuLang,
-  PublicMenuData,
-  PublicProduct,
-  SelectedProduct,
-} from "@/client/types/menu";
+import type { MenuLang, PublicMenuData, PublicProduct } from "@/client/types/menu";
 import { trackMenuVisit } from "@/client/services/analytics.service";
 import type { TabCategory } from "./CategoryTabs";
 import { EmptyState } from "./EmptyState";
 import { ProductCard } from "./ProductCard";
-import { ProductModal } from "./ProductModal";
 import { RestaurantFooter } from "./RestaurantFooter";
 import { RestaurantHero } from "./RestaurantHero";
 import { RestaurantStatusBar } from "./RestaurantStatusBar";
@@ -53,7 +40,6 @@ export function MenuView({ data }: MenuViewProps) {
   const [lang, setLang] = useState<MenuLang>(defaultLang);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
-  const [selected, setSelected] = useState<SelectedProduct | null>(null);
   const categoryNavRef = useRef<HTMLDivElement>(null);
   const hasTrackedVisitRef = useRef(false);
   const deferredSearchQuery = useDeferredValue(searchQuery);
@@ -130,23 +116,6 @@ export function MenuView({ data }: MenuViewProps) {
         (p.descriptionEn ?? "").toLowerCase().includes(q),
     );
   }, [activeSearchQuery, searchScopeProducts]);
-
-  const findCategoryForProduct = useCallback(
-    (productId: string) =>
-      categories.find((c) => c.products.some((p) => p.id === productId)),
-    [categories],
-  );
-
-  const openProduct = useCallback(
-    (product: PublicProduct, catNameAr?: string, catNameEn?: string) => {
-      setSelected({
-        product,
-        categoryNameAr: catNameAr,
-        categoryNameEn: catNameEn,
-      });
-    },
-    [],
-  );
 
   // Register exactly one visit per page load, once the menu has actually
   // rendered (i.e. the restaurant was found and data loaded successfully).
@@ -348,8 +317,6 @@ export function MenuView({ data }: MenuViewProps) {
                     currency={restaurant.currency}
                     lang={lang}
                     primaryColor={restaurant.primaryColor || DARK_GREEN}
-                    findCategoryForProduct={findCategoryForProduct}
-                    openProduct={openProduct}
                   />
                 ) : (
                   <EmptyState
@@ -378,8 +345,6 @@ export function MenuView({ data }: MenuViewProps) {
                     currency={restaurant.currency}
                     lang={lang}
                     primaryColor={restaurant.primaryColor || DARK_GREEN}
-                    findCategoryForProduct={findCategoryForProduct}
-                    openProduct={openProduct}
                   />
                 ) : (
                   <EmptyState
@@ -413,8 +378,6 @@ export function MenuView({ data }: MenuViewProps) {
                     currency={restaurant.currency}
                     lang={lang}
                     primaryColor={restaurant.primaryColor || DARK_GREEN}
-                    findCategoryForProduct={findCategoryForProduct}
-                    openProduct={openProduct}
                   />
                 </section>
 
@@ -436,8 +399,6 @@ export function MenuView({ data }: MenuViewProps) {
                       currency={restaurant.currency}
                       lang={lang}
                       primaryColor={restaurant.primaryColor || DARK_GREEN}
-                      findCategoryForProduct={findCategoryForProduct}
-                      openProduct={openProduct}
                     />
                   </section>
                 )}
@@ -462,10 +423,6 @@ export function MenuView({ data }: MenuViewProps) {
                         currency={restaurant.currency}
                         lang={lang}
                         primaryColor={restaurant.primaryColor || DARK_GREEN}
-                        findCategoryForProduct={findCategoryForProduct}
-                        openProduct={(product) =>
-                          openProduct(product, cat.nameAr, cat.nameEn)
-                        }
                       />
                     ) : (
                       <EmptyState
@@ -488,14 +445,6 @@ export function MenuView({ data }: MenuViewProps) {
 
           <RestaurantFooter restaurant={restaurant} lang={lang} />
         </div>
-
-        <ProductModal
-          selected={selected}
-          currency={restaurant.currency}
-          lang={lang}
-          primaryColor={restaurant.primaryColor || DARK_GREEN}
-          onClose={() => setSelected(null)}
-        />
       </div>
     </ConfigProvider>
   );
@@ -595,21 +544,11 @@ function ProductGrid({
   currency,
   lang,
   primaryColor,
-  findCategoryForProduct,
-  openProduct,
 }: {
   products: PublicProduct[];
   currency: string;
   lang: MenuLang;
   primaryColor: string;
-  findCategoryForProduct: (
-    productId: string,
-  ) => { nameAr: string; nameEn: string } | undefined;
-  openProduct: (
-    product: PublicProduct,
-    catNameAr?: string,
-    catNameEn?: string,
-  ) => void;
 }) {
   if (products.length === 0) {
     const isRtl = lang === "ar";
@@ -627,20 +566,16 @@ function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 items-stretch gap-4 sm:gap-5 md:grid-cols-4 md:gap-5 xl:gap-7 2xl:gap-8">
-      {products.map((product) => {
-        const cat = findCategoryForProduct(product.id);
-        return (
-          <ProductCard
-            key={product.id}
-            product={product}
-            currency={currency}
-            lang={lang}
-            primaryColor={primaryColor}
-            onClick={() => openProduct(product, cat?.nameAr, cat?.nameEn)}
-          />
-        );
-      })}
+    <div className="grid grid-cols-2 items-start gap-4 sm:gap-5 md:grid-cols-4 md:gap-5 xl:gap-7 2xl:gap-8">
+      {products.map((product) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          currency={currency}
+          lang={lang}
+          primaryColor={primaryColor}
+        />
+      ))}
     </div>
   );
 }
