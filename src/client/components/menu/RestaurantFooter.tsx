@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
 import {
   AtSign,
   Clock,
@@ -13,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { MenuLang, PublicRestaurant } from "@/client/types/menu";
+import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
 
 interface RestaurantFooterProps {
   restaurant: PublicRestaurant;
@@ -20,6 +22,7 @@ interface RestaurantFooterProps {
 }
 
 export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
+  const [logoError, setLogoError] = useState(false);
   const isRtl = lang === "ar";
   const year = new Date().getFullYear();
   const name = isRtl ? restaurant.nameAr : restaurant.nameEn;
@@ -95,13 +98,17 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-[1.8rem] border border-[#E8C36A]/38 bg-white/10 p-1 shadow-sm">
                 <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-[#121816]">
-                  {restaurant.logo ? (
+                  {restaurant.logo && !logoError ? (
                     <Image
                       src={restaurant.logo}
                       alt={isRtl ? `شعار ${name}` : `${name} logo`}
                       fill
                       unoptimized
+                      loading="lazy"
+                      placeholder="blur"
+                      blurDataURL={IMAGE_BLUR_DATA_URL}
                       sizes="96px"
+                      onError={() => setLogoError(true)}
                       className="object-cover"
                     />
                   ) : (
@@ -247,6 +254,45 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
               ? `© ${year} MenuFlow. جميع الحقوق محفوظة.`
               : `© ${year} MenuFlow. All rights reserved.`}
           </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// Lightweight stand-in for the footer's overall shape so the loading page
+// keeps roughly the same height as the final page (no trailing blank gap).
+export function RestaurantFooterSkeleton() {
+  return (
+    <footer
+      aria-hidden="true"
+      className="mt-20 overflow-hidden rounded-t-[2.5rem] bg-[#0F1612]"
+    >
+      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-7 lg:px-10 lg:py-16">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
+          <div className="animate-pulse rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 sm:p-7">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="h-24 w-24 shrink-0 rounded-[1.8rem] bg-white/10" />
+              <div className="min-w-0 flex-1 space-y-3">
+                <div className="h-7 w-2/3 rounded-full bg-white/12" />
+                <div className="h-4 w-1/2 rounded-full bg-white/10" />
+                <div className="h-4 w-3/4 rounded-full bg-white/8" />
+              </div>
+            </div>
+          </div>
+          <div className="animate-pulse rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 sm:p-6">
+            <div className="h-5 w-1/3 rounded-full bg-white/12" />
+            <div className="mt-5 grid gap-3">
+              {[1, 2].map((item) => (
+                <div key={item} className="h-14 rounded-2xl bg-white/[0.06]" />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 flex items-center justify-between gap-5 border-t border-white/10 pt-7">
+          <div className="h-9 w-36 animate-pulse rounded-full bg-white/[0.06]" />
+          <div className="h-3 w-40 animate-pulse rounded-full bg-white/10" />
         </div>
       </div>
     </footer>

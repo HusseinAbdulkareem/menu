@@ -1,29 +1,33 @@
-import Link from "next/link";
-import { Button } from "antd";
-import { ChefHat, Home } from "lucide-react";
+import { ChefHat } from "lucide-react";
+import { EmptyState } from "@/client/components/menu/EmptyState";
 
 export default function RestaurantNotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
-      <div className="mb-8 grid h-24 w-24 place-items-center rounded-3xl bg-gradient-to-br from-brand-orange to-brand-amber text-white shadow-glow">
-        <ChefHat size={42} />
-      </div>
-
-      <h1 className="text-4xl font-black text-brand-ink">المطعم غير موجود</h1>
-      <p className="mt-1 text-xl font-bold text-slate-400">Restaurant Not Found</p>
-      <p className="mt-4 max-w-sm leading-7 text-slate-500">
-        لم نعثر على هذا المطعم. ربما تغيّر الرابط أو انتهت صلاحية هذه القائمة.
-      </p>
-      <p className="mt-1 max-w-sm text-sm text-slate-400">
-        This restaurant could not be found. The link may have changed or expired.
-      </p>
-
-      <div className="mt-8">
-        <Link href="/">
-          <Button type="primary" icon={<Home size={18} />} size="large">
-            العودة للرئيسية · Go Home
-          </Button>
-        </Link>
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F9FC] px-4 py-16">
+      <div className="w-full max-w-lg">
+        <EmptyState
+          icon={ChefHat}
+          title={
+            <>
+              المطعم غير موجود
+              <span className="mt-1 block text-base font-bold text-slate-400">
+                Restaurant Not Found
+              </span>
+            </>
+          }
+          description={
+            <>
+              لم نعثر على هذا المطعم. ربما تغيّر الرابط أو انتهت صلاحية هذه
+              القائمة.
+              <span className="mt-2 block text-slate-400">
+                This restaurant could not be found — the link may have
+                changed or the menu is no longer available.
+              </span>
+            </>
+          }
+          action={{ label: "العودة للرئيسية · Go Home", href: "/" }}
+          className="sm:p-12"
+        />
       </div>
     </div>
   );

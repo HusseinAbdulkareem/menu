@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { MenuLang, PublicProduct } from "@/client/types/menu";
 import { getProductGradient } from "@/client/lib/gradient";
+import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
 
 interface ProductCardProps {
   product: PublicProduct;
@@ -96,6 +97,30 @@ export function ProductCard({
   );
 }
 
+// Mirrors ProductCard's exact markup (aspect ratio, padding, min-heights) so
+// swapping this for the real card never shifts layout once data arrives.
+export function ProductCardSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-full w-full flex-col overflow-hidden rounded-[1.45rem] border border-white bg-white shadow-sm sm:rounded-[1.65rem]"
+    >
+      <div className="aspect-[4/3] animate-pulse bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200" />
+      <div className="flex flex-1 flex-col p-3 sm:p-4 xl:p-5">
+        <div className="min-h-[82px] space-y-2.5 md:min-h-[88px] xl:min-h-[92px]">
+          <div className="h-5 w-4/5 animate-pulse rounded-full bg-slate-200 sm:h-6" />
+          <div className="h-4 w-full animate-pulse rounded-full bg-slate-100" />
+          <div className="h-4 w-2/3 animate-pulse rounded-full bg-slate-100" />
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 md:items-end xl:pt-5">
+          <div className="h-5 w-14 animate-pulse rounded-full bg-slate-200 sm:h-6 sm:w-16" />
+          <div className="h-9 w-9 animate-pulse rounded-full bg-[#0A4F39]/12 sm:h-10 sm:w-10 xl:h-11 xl:w-16" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProductImage({
   product,
   name,
@@ -106,19 +131,25 @@ function ProductImage({
   gradient: string;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
-  if (product.image) {
+  if (product.image && !hasError) {
     return (
       <>
-        <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200" />
+        {!loaded && (
+          <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200" />
+        )}
         <Image
           src={product.image}
           alt={name}
           fill
           unoptimized
           loading="lazy"
+          placeholder="blur"
+          blurDataURL={IMAGE_BLUR_DATA_URL}
           sizes="(min-width: 1200px) 25vw, (min-width: 768px) 25vw, 50vw"
           onLoad={() => setLoaded(true)}
+          onError={() => setHasError(true)}
           className={`object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"} ${product.isAvailable ? "" : "grayscale"}`}
         />
       </>

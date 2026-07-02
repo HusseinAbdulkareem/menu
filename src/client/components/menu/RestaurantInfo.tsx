@@ -16,7 +16,9 @@ interface RestaurantInfoProps {
 
 export function RestaurantInfo({ restaurant, lang }: RestaurantInfoProps) {
   const isRtl = lang === "ar";
-  const description = isRtl ? restaurant.descriptionAr : restaurant.descriptionEn;
+  const description = isRtl
+    ? restaurant.descriptionAr
+    : restaurant.descriptionEn;
   const labels = {
     info: isRtl ? "معلومات المطعم" : "Restaurant Info",
     phone: isRtl ? "الهاتف" : "Phone",
@@ -66,10 +68,7 @@ export function RestaurantInfo({ restaurant, lang }: RestaurantInfoProps) {
         {hasContact && (
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {restaurant.phone && (
-              <a
-                href={`tel:${restaurant.phone}`}
-                className={chipClass}
-              >
+              <a href={`tel:${restaurant.phone}`} className={chipClass}>
                 <span className={iconClass}>
                   <Phone size={19} />
                 </span>
@@ -93,7 +92,9 @@ export function RestaurantInfo({ restaurant, lang }: RestaurantInfoProps) {
                   <span className="block text-[11px] uppercase tracking-[0.2em] text-slate-400">
                     {labels.address}
                   </span>
-                  <span className="mt-1 block truncate">{restaurant.address}</span>
+                  <span className="mt-1 block truncate">
+                    {restaurant.address}
+                  </span>
                 </span>
               </span>
             )}
@@ -191,7 +192,9 @@ export function RestaurantInfo({ restaurant, lang }: RestaurantInfoProps) {
                   <span className="block text-[11px] uppercase tracking-[0.2em] text-slate-400">
                     {labels.hours}
                   </span>
-                  <span className="mt-1 block truncate">{restaurant.workingHours}</span>
+                  <span className="mt-1 block truncate">
+                    {restaurant.workingHours}
+                  </span>
                 </span>
               </span>
             )}

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import {
   AtSign,
@@ -14,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { MenuLang, PublicRestaurant } from "@/client/types/menu";
+import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
 
 interface RestaurantHeroProps {
   restaurant: PublicRestaurant;
@@ -26,6 +28,10 @@ export function RestaurantHero({
   lang,
   onLangToggle,
 }: RestaurantHeroProps) {
+  const [coverLoaded, setCoverLoaded] = useState(false);
+  const [coverError, setCoverError] = useState(false);
+  const [logoError, setLogoError] = useState(false);
+
   const isRtl = lang === "ar";
   const name = isRtl ? restaurant.nameAr : restaurant.nameEn;
   const subtitle = restaurant.nameEn !== name ? restaurant.nameEn : null;
@@ -74,14 +80,19 @@ export function RestaurantHero({
       className="relative isolate min-h-[620px] overflow-hidden bg-[#101410] text-white sm:min-h-[680px]"
     >
       <div className="absolute inset-0 bg-[linear-gradient(135deg,#111611_0%,#1B1F18_48%,#312414_100%)]" />
-      {restaurant.coverImage ? (
+      {restaurant.coverImage && !coverError ? (
         <Image
           src={restaurant.coverImage}
           alt={isRtl ? `صورة غلاف ${name}` : `${name} cover image`}
           fill
           unoptimized
+          priority
+          placeholder="blur"
+          blurDataURL={IMAGE_BLUR_DATA_URL}
           sizes="100vw"
-          className="object-cover opacity-78"
+          onLoad={() => setCoverLoaded(true)}
+          onError={() => setCoverError(true)}
+          className={`object-cover transition-opacity duration-500 ${coverLoaded ? "opacity-[0.78]" : "opacity-0"}`}
         />
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,rgba(232,195,106,0.34),transparent_32%),radial-gradient(circle_at_78%_14%,rgba(255,255,255,0.12),transparent_28%),linear-gradient(135deg,#101410,#302312)]" />
@@ -123,13 +134,17 @@ export function RestaurantHero({
           <div className="max-w-4xl text-center lg:text-start">
             <div className="mx-auto mb-7 flex h-32 w-32 items-center justify-center rounded-[2.2rem] border border-white/24 bg-white/14 p-2 shadow-lg backdrop-blur-xl lg:mx-0 lg:h-40 lg:w-40">
               <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] bg-[#181818]">
-                {restaurant.logo ? (
+                {restaurant.logo && !logoError ? (
                   <Image
                     src={restaurant.logo}
                     alt={isRtl ? `شعار ${name}` : `${name} logo`}
                     fill
                     unoptimized
+                    priority
+                    placeholder="blur"
+                    blurDataURL={IMAGE_BLUR_DATA_URL}
                     sizes="160px"
+                    onError={() => setLogoError(true)}
                     className="object-cover"
                   />
                 ) : (
@@ -183,7 +198,7 @@ export function RestaurantHero({
               </nav>
             )}
           </div>
-
+          {/* 
           {details.length > 0 && (
             <div className="lg:justify-self-end">
               <div className="rounded-[2rem] border border-white/18 bg-white/[0.14] p-4 shadow-lg backdrop-blur-xl sm:p-5">
@@ -221,7 +236,7 @@ export function RestaurantHero({
                 </div>
               </div>
             </div>
-          )}
+          )} */}
         </div>
 
         {details.length > 0 && (
@@ -259,6 +274,61 @@ export function RestaurantHero({
   );
 }
 
+// Mirrors RestaurantHero's real structure (cover, logo, name, description,
+// contact-info card) at the same dimensions so nothing shifts once data loads.
+export function RestaurantHeroSkeleton() {
+  return (
+    <section
+      aria-hidden="true"
+      className="relative isolate min-h-[620px] overflow-hidden bg-[#101410] sm:min-h-[680px]"
+    >
+      <div className="absolute inset-0 animate-pulse bg-[linear-gradient(135deg,#111611_0%,#1B1F18_48%,#312414_100%)]" />
+
+      <div className="relative mx-auto flex min-h-[620px] w-full max-w-7xl flex-col px-4 py-5 sm:min-h-[680px] sm:px-8 lg:px-10">
+        <div className="flex items-center justify-between gap-3">
+          <div className="h-9 w-24 rounded-full bg-white/12" />
+          <div className="h-9 w-20 rounded-full bg-white/12" />
+        </div>
+
+        <div className="flex flex-1 flex-col items-center justify-center gap-10 py-14 text-center lg:items-start lg:text-start">
+          <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-[2.2rem] border border-white/24 bg-white/14 p-2 lg:mx-0 lg:h-40 lg:w-40">
+            <div className="h-full w-full rounded-[1.75rem] bg-white/10" />
+          </div>
+
+          <div className="mx-auto h-8 w-40 rounded-full bg-white/10 lg:mx-0" />
+
+          <div className="mx-auto h-12 w-3/4 max-w-2xl rounded-2xl bg-white/18 sm:h-16 lg:mx-0" />
+          <div className="mx-auto -mt-6 h-5 w-1/2 max-w-md rounded-full bg-white/10 lg:mx-0" />
+          <div className="mx-auto -mt-4 h-5 w-2/3 max-w-xl rounded-full bg-white/12 lg:mx-0" />
+
+          <div className="-mt-4 flex justify-center gap-3 lg:justify-start">
+            {[1, 2, 3].map((item) => (
+              <div key={item} className="h-12 w-12 rounded-2xl bg-white/14" />
+            ))}
+          </div>
+        </div>
+
+        <div className="relative z-10 mx-auto w-full max-w-5xl translate-y-10 rounded-[2rem] border border-white/70 bg-white/78 p-3">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="flex min-w-0 items-center gap-3 rounded-[1.4rem] bg-white/74 px-4 py-4"
+              >
+                <div className="h-11 w-11 shrink-0 rounded-2xl bg-[#0A4F39]/20" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="h-2.5 w-1/2 rounded-full bg-slate-300/70" />
+                  <div className="h-3.5 w-3/4 rounded-full bg-slate-300/50" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function getRestaurantStatus(restaurant: PublicRestaurant, isRtl: boolean) {
   const statusSource = restaurant as PublicRestaurant & {
     isOpen?: boolean;
@@ -280,7 +350,8 @@ function getRestaurantStatus(restaurant: PublicRestaurant, isRtl: boolean) {
     };
   }
 
-  const rawStatus = `${statusSource.status ?? ""} ${restaurant.workingHours ?? ""}`.toLowerCase();
+  const rawStatus =
+    `${statusSource.status ?? ""} ${restaurant.workingHours ?? ""}`.toLowerCase();
   const isClosed =
     rawStatus.includes("closed") ||
     rawStatus.includes("close") ||
@@ -299,7 +370,9 @@ function getRestaurantActions(restaurant: PublicRestaurant, isRtl: boolean) {
     restaurant.phone
       ? {
           label: isRtl ? "اتصال" : "Phone",
-          ariaLabel: isRtl ? `اتصل بـ ${restaurant.phone}` : `Call ${restaurant.phone}`,
+          ariaLabel: isRtl
+            ? `اتصل بـ ${restaurant.phone}`
+            : `Call ${restaurant.phone}`,
           href: `tel:${restaurant.phone.replace(/\s/g, "")}`,
           icon: <Phone size={20} />,
         }

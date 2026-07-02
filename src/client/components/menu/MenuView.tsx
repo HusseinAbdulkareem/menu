@@ -17,9 +17,11 @@ import {
   Droplets,
   Globe2,
   Grid2X2,
+  PackageOpen,
   ReceiptText,
   Search,
   Utensils,
+  UtensilsCrossed,
   X,
 } from "lucide-react";
 import type {
@@ -306,7 +308,15 @@ export function MenuView({ data }: MenuViewProps) {
 
           <main className="px-4 py-5 md:px-7 md:py-7">
             {allEmpty ? (
-              <EmptyState lang={lang} />
+              <EmptyState
+                icon={UtensilsCrossed}
+                title={isRtl ? "لا توجد أطباق بعد" : "No dishes yet"}
+                description={
+                  isRtl
+                    ? "لم يقم هذا المطعم بإضافة أي أصناف إلى القائمة حتى الآن. يرجى العودة لاحقاً."
+                    : "This restaurant hasn't added any dishes to the menu yet. Please check back soon."
+                }
+              />
             ) : isSearching ? (
               <section>
                 <SectionTitle
@@ -339,9 +349,17 @@ export function MenuView({ data }: MenuViewProps) {
                     openProduct={openProduct}
                   />
                 ) : (
-                  <SearchEmptyState
-                    lang={lang}
-                    query={activeSearchQuery || searchQuery}
+                  <EmptyState
+                    title={isRtl ? "ما لقينا نتائج" : "No matching dishes"}
+                    description={
+                      isRtl
+                        ? `لم نجد أطباقاً تطابق "${activeSearchQuery || searchQuery}". جرّب كلمة أخرى أو امسح البحث.`
+                        : `We couldn't find dishes matching "${activeSearchQuery || searchQuery}". Try another word or clear the search.`
+                    }
+                    action={{
+                      label: isRtl ? "مسح البحث" : "Clear search",
+                      onClick: () => setSearchQuery(""),
+                    }}
                   />
                 )}
               </section>
@@ -361,7 +379,19 @@ export function MenuView({ data }: MenuViewProps) {
                     openProduct={openProduct}
                   />
                 ) : (
-                  <EmptyState lang={lang} />
+                  <EmptyState
+                    icon={PackageOpen}
+                    title={isRtl ? "هذا القسم فارغ حالياً" : "This category is empty"}
+                    description={
+                      isRtl
+                        ? "لا توجد أطباق في هذا القسم في الوقت الحالي. جرّب قسماً آخر."
+                        : "There are no dishes in this category right now. Try another category."
+                    }
+                    action={{
+                      label: isRtl ? "عرض كل الأصناف" : "Browse all categories",
+                      onClick: () => selectCategory("all"),
+                    }}
+                  />
                 )}
               </section>
             ) : (
@@ -435,7 +465,17 @@ export function MenuView({ data }: MenuViewProps) {
                         }
                       />
                     ) : (
-                      <EmptyState lang={lang} />
+                      <EmptyState
+                        icon={PackageOpen}
+                        title={
+                          isRtl ? "هذا القسم فارغ حالياً" : "This category is empty"
+                        }
+                        description={
+                          isRtl
+                            ? "لم تتم إضافة أطباق إلى هذا القسم بعد."
+                            : "No dishes have been added to this category yet."
+                        }
+                      />
                     )}
                   </section>
                 ))}
@@ -510,26 +550,6 @@ function SearchField({
   );
 }
 
-function SearchEmptyState({ lang, query }: { lang: MenuLang; query: string }) {
-  const isRtl = lang === "ar";
-
-  return (
-    <div className="relative overflow-hidden rounded-[2rem] border border-white bg-white/88 p-8 text-center shadow-sm backdrop-blur-xl">
-      <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-[#0A4F39] text-[#FFD85C]">
-        <Search size={28} />
-      </div>
-      <h3 className="relative mt-5 text-2xl font-black text-[#083D2E]">
-        {isRtl ? "ما لقينا نتائج" : "No matching dishes"}
-      </h3>
-      <p className="relative mx-auto mt-3 max-w-md text-sm font-semibold leading-7 text-slate-600">
-        {isRtl
-          ? `جرّب كلمة ثانية أو امسح البحث للرجوع إلى كل الأصناف. بحثك: "${query}".`
-          : `Try another keyword or clear search to return to all categories. Search: "${query}".`}
-      </p>
-    </div>
-  );
-}
-
 function QuickAction({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <button
@@ -590,7 +610,18 @@ function ProductGrid({
   ) => void;
 }) {
   if (products.length === 0) {
-    return <EmptyState lang={lang} />;
+    const isRtl = lang === "ar";
+    return (
+      <EmptyState
+        icon={UtensilsCrossed}
+        title={isRtl ? "لا توجد أطباق بعد" : "No dishes yet"}
+        description={
+          isRtl
+            ? "لا توجد أطباق متاحة هنا حالياً."
+            : "There are no dishes available here right now."
+        }
+      />
+    );
   }
 
   return (

@@ -1,12 +1,12 @@
+// MenuFlow-brand tones (dark green + gold) so the "no image" placeholder
+// always reads as premium/on-brand instead of an arbitrary rainbow color.
 const GRADIENTS = [
-  "from-orange-400 to-amber-300",
-  "from-emerald-400 to-teal-300",
-  "from-violet-400 to-purple-300",
-  "from-rose-400 to-pink-300",
-  "from-blue-400 to-cyan-300",
-  "from-amber-500 to-orange-300",
-  "from-lime-400 to-green-300",
-  "from-indigo-400 to-blue-300",
+  "from-[#0A4F39] to-[#116349]",
+  "from-[#083D2E] to-[#0F5C42]",
+  "from-[#7A5A00] to-[#B88700]",
+  "from-[#0F5C42] to-[#1B7A57]",
+  "from-[#8A6B1F] to-[#D7B65A]",
+  "from-[#0A4F39] to-[#7A5A00]",
 ];
 
 export function getProductGradient(id: string): string {

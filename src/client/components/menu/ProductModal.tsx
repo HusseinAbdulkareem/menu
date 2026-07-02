@@ -28,6 +28,7 @@ import type {
   SelectedProduct,
 } from "@/client/types/menu";
 import { getProductGradient } from "@/client/lib/gradient";
+import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
 import {
   formatMoney,
   getExtraMaxSelections,
@@ -106,9 +107,14 @@ export function ProductModal({
   const customization = useProductCustomization(product);
   const { reset } = customization;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Skeleton covers the modal's own open transition (a real, measured
+  // lifecycle event via antd's afterOpenChange) rather than a fake delay —
+  // content is already loaded, this just avoids text popping in mid-motion.
+  const [contentReady, setContentReady] = useState(false);
 
   useEffect(() => {
     reset(product);
+    if (!product) setContentReady(false);
   }, [product, reset]);
 
   const primaryName = product ? (isRtl ? product.nameAr : product.nameEn) : "";
@@ -139,7 +145,12 @@ export function ProductModal({
       open={!!product}
       onCancel={onClose}
       afterOpenChange={(open) => {
-        if (open) window.setTimeout(() => headingRef.current?.focus(), 80);
+        if (open) {
+          setContentReady(true);
+          window.setTimeout(() => headingRef.current?.focus(), 80);
+        } else {
+          setContentReady(false);
+        }
       }}
       footer={null}
       centered
@@ -159,7 +170,8 @@ export function ProductModal({
       className="overflow-hidden rounded-[34px]"
       rootClassName="premium-product-modal"
     >
-      {product && (
+      {product && !contentReady && <ProductModalSkeleton />}
+      {product && contentReady && (
         <div
           dir={isRtl ? "rtl" : "ltr"}
           className="max-h-[90vh] overflow-y-auto bg-[#F7F9FC]"
@@ -405,20 +417,26 @@ function ProductHeroImage({
   gradient: string;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   return (
     <div className="relative aspect-[16/11] min-h-[300px] w-full overflow-hidden sm:aspect-[16/9] sm:min-h-[420px]">
-      {product.image ? (
+      {product.image && !hasError ? (
         <>
-          <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200" />
+          {!loaded && (
+            <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200" />
+          )}
           <Image
             src={product.image}
             alt={name}
             fill
             unoptimized
             loading="lazy"
+            placeholder="blur"
+            blurDataURL={IMAGE_BLUR_DATA_URL}
             sizes="(min-width: 1024px) 940px, 100vw"
             onLoad={() => setLoaded(true)}
+            onError={() => setHasError(true)}
             className={`object-cover transition-opacity duration-700 ${
               loaded ? "opacity-100" : "opacity-0"
             } ${product.isAvailable ? "" : "grayscale"}`}
@@ -435,6 +453,112 @@ function ProductHeroImage({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Mirrors the modal's real sections (hero image, name/price, description,
+// option groups, extras, sticky footer) at roughly the same proportions.
+function ProductModalSkeleton() {
+  return (
+    <div aria-hidden="true" className="max-h-[90vh] overflow-y-auto bg-[#F7F9FC]">
+      <div className="p-3 sm:p-5">
+        <div className="relative aspect-[16/11] min-h-[300px] w-full overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-200 via-slate-100 to-slate-300 sm:aspect-[16/9] sm:min-h-[420px]">
+          <div className="absolute inset-x-4 top-4 flex gap-2 sm:inset-x-6 sm:top-6">
+            <div className="h-8 w-24 animate-pulse rounded-full bg-white/24" />
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7">
+            <div className="min-w-0 flex-1 space-y-3">
+              <div className="h-9 w-2/3 max-w-md animate-pulse rounded-2xl bg-white/28 sm:h-12" />
+              <div className="h-4 w-1/3 max-w-xs animate-pulse rounded-full bg-white/18" />
+            </div>
+            <div className="h-16 w-40 shrink-0 animate-pulse rounded-3xl bg-white/32" />
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-6 p-5 pt-2 sm:p-7 sm:pt-2">
+        <section className="rounded-[2rem] border border-white bg-white/92 p-5 shadow-sm sm:p-6">
+          <div className="mb-5 flex flex-wrap gap-2">
+            <div className="h-8 w-28 animate-pulse rounded-full bg-slate-100" />
+            <div className="h-8 w-24 animate-pulse rounded-full bg-slate-100" />
+          </div>
+          <div className="max-w-3xl space-y-2.5">
+            <div className="h-4 w-full animate-pulse rounded-full bg-slate-100" />
+            <div className="h-4 w-5/6 animate-pulse rounded-full bg-slate-100" />
+            <div className="h-4 w-2/3 animate-pulse rounded-full bg-slate-100" />
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="border-b border-slate-200/80 pb-4">
+            <div className="mb-3 h-2 w-12 animate-pulse rounded-full bg-slate-200" />
+            <div className="h-7 w-56 animate-pulse rounded-full bg-slate-200" />
+          </div>
+
+          {[1, 2].map((group) => (
+            <fieldset
+              key={group}
+              className="rounded-[2rem] border border-white bg-white/92 p-4 shadow-sm sm:p-5"
+            >
+              <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="h-5 w-32 animate-pulse rounded-full bg-slate-200" />
+                <div className="h-6 w-20 animate-pulse rounded-full bg-slate-100" />
+              </div>
+              <div className="grid gap-3">
+                {[1, 2, 3].map((row) => (
+                  <div
+                    key={row}
+                    className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 p-4"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <div className="h-7 w-7 shrink-0 animate-pulse rounded-lg bg-slate-100" />
+                      <div className="h-4 w-2/5 animate-pulse rounded-full bg-slate-200" />
+                    </div>
+                    <div className="h-6 w-14 shrink-0 animate-pulse rounded-full bg-slate-100" />
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+
+          <div className="pt-2">
+            <div className="mb-4 h-20 animate-pulse rounded-[2rem] bg-[#FFF9E8]" />
+            <fieldset className="rounded-[2rem] border border-[#F3D98B]/80 bg-[#FFFCF2] p-4 shadow-sm sm:p-5">
+              <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#F3D98B]/70 pb-4">
+                <div className="h-5 w-28 animate-pulse rounded-full bg-[#F3D98B]/70" />
+                <div className="h-6 w-20 animate-pulse rounded-full bg-[#F3D98B]/50" />
+              </div>
+              <div className="grid gap-3">
+                {[1, 2].map((row) => (
+                  <div
+                    key={row}
+                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#F3D98B] p-4"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <div className="h-7 w-7 shrink-0 animate-pulse rounded-lg bg-[#F3D98B]/50" />
+                      <div className="h-4 w-1/3 animate-pulse rounded-full bg-[#F3D98B]/70" />
+                    </div>
+                    <div className="h-6 w-14 shrink-0 animate-pulse rounded-full bg-[#F3D98B]/50" />
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <div className="-mx-5 -mb-5 border-t border-slate-200/80 bg-white/92 p-5 sm:-mx-7 sm:-mb-7 sm:p-7">
+          <div className="mb-5 space-y-3 rounded-[1.6rem] border border-slate-100 bg-[#F8FAFC] p-4">
+            {[1, 2, 3, 4].map((row) => (
+              <div key={row} className="flex items-center justify-between gap-4">
+                <div className="h-3.5 w-24 animate-pulse rounded-full bg-slate-200" />
+                <div className="h-3.5 w-16 animate-pulse rounded-full bg-slate-200" />
+              </div>
+            ))}
+          </div>
+          <div className="h-14 w-full animate-pulse rounded-2xl bg-slate-200" />
+        </div>
+      </div>
     </div>
   );
 }
