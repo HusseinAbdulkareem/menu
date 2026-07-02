@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { validate } from "../../middlewares/validate.middleware";
 import { publicController } from "./public.controller";
-import { publicMenuParamSchema } from "./public.schemas";
+import { publicMenuParamSchema, trackMenuVisitSchema } from "./public.schemas";
 
 /**
  * @swagger
@@ -22,7 +22,12 @@ const router = Router();
  *       and their available products (featured first, then newest). Each
  *       product includes its customization option groups (with values) and
  *       its extra groups (with extras) for optional add-ons.
- *       Categories with zero available products are excluded.
+ *       Categories with zero available products are excluded. Categories with
+ *       availabilityMode "scheduled" are also excluded unless the current
+ *       server time falls within [availableFrom, availableTo) — including
+ *       overnight windows such as 18:00 -> 02:00. The availabilityMode,
+ *       availableFrom, and availableTo fields are internal scheduling data
+ *       and are not included in the response.
  *       No authentication required.
  *     tags: [Public]
  *     parameters:
@@ -283,6 +288,62 @@ router.get(
   "/menu/:restaurantSlug",
   validate(publicMenuParamSchema),
   publicController.getMenu,
+);
+
+/**
+ * @swagger
+ * /public/menu/{restaurantSlug}/visit:
+ *   post:
+ *     summary: Record a public menu visit (page load) — no authentication required
+ *     description: >
+ *       Fire-and-forget analytics beacon. Looks up the restaurant by slug,
+ *       records a MenuVisit with the detected device type, user agent, referrer,
+ *       and a one-way hash of the caller's IP (never the raw address). Does not
+ *       affect or block the public menu endpoint.
+ *     tags: [Public]
+ *     parameters:
+ *       - in: path
+ *         name: restaurantSlug
+ *         required: true
+ *         schema:
+ *           type: string
+ *           pattern: "^[a-z0-9-]+$"
+ *           example: my-restaurant
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               referrer:
+ *                 type: string
+ *                 nullable: true
+ *                 example: "https://instagram.com/"
+ *     responses:
+ *       200:
+ *         description: Visit recorded
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     success:
+ *                       type: boolean
+ *                       example: true
+ *       404:
+ *         description: Restaurant not found
+ */
+router.post(
+  "/menu/:restaurantSlug/visit",
+  validate(trackMenuVisitSchema),
+  publicController.trackVisit,
 );
 
 export default router;

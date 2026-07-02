@@ -1,4 +1,11 @@
+import type { AvailabilityMode } from "@prisma/client";
 import { prisma } from "../../database";
+
+type CategoryAvailabilityData = {
+  availabilityMode?: AvailabilityMode;
+  availableFrom?: string | null;
+  availableTo?: string | null;
+};
 
 export const categoriesRepository = {
   findAllByRestaurant: (restaurantId: string) =>
@@ -25,11 +32,14 @@ export const categoriesRepository = {
       select: { id: true, nameAr: true, nameEn: true },
     }),
 
-  create: (data: { nameAr: string; nameEn: string; sortOrder?: number; restaurantId: string }) =>
-    prisma.category.create({ data }),
+  create: (
+    data: { nameAr: string; nameEn: string; sortOrder?: number; restaurantId: string } & CategoryAvailabilityData,
+  ) => prisma.category.create({ data }),
 
-  update: (id: string, data: { nameAr?: string; nameEn?: string; sortOrder?: number }) =>
-    prisma.category.update({ where: { id }, data }),
+  update: (
+    id: string,
+    data: { nameAr?: string; nameEn?: string; sortOrder?: number } & CategoryAvailabilityData,
+  ) => prisma.category.update({ where: { id }, data }),
 
   delete: (id: string) =>
     prisma.category.delete({ where: { id } }),

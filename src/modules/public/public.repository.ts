@@ -5,7 +5,9 @@ import { prisma } from "../../database";
  *
  * - Only available products are included (isAvailable = true).
  * - Products ordered: featured first, then newest.
- * - Categories ordered: by sortOrder ASC, then createdAt ASC.
+ * - Categories ordered: by sortOrder ASC, then createdAt ASC. Each category's
+ *   availabilityMode/availableFrom/availableTo are selected so the service
+ *   layer can filter out categories outside their scheduled time window.
  * - Each product includes its option groups (sortOrder ASC), each with its
  *   available values (sortOrder ASC) — used to render product customization.
  * - Each product also includes its extra groups (sortOrder ASC), each with its
@@ -44,6 +46,9 @@ export const publicRepository = {
             nameAr: true,
             nameEn: true,
             sortOrder: true,
+            availabilityMode: true,
+            availableFrom: true,
+            availableTo: true,
             products: {
               where: { isAvailable: true },
               orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],

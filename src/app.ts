@@ -15,6 +15,10 @@ import apiRoutes from "./routes";
 
 const app = express();
 
+// Trust the first proxy hop so req.ip reflects the real client address
+// (used for analytics IP hashing) instead of the proxy's own address.
+app.set("trust proxy", 1);
+
 // Security
 app.use(helmet());
 

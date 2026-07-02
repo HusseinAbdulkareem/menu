@@ -69,6 +69,7 @@ model Restaurant {
   categories Category[]
   products   Product[]
   tables     Table[]
+  menuVisits MenuVisit[]
 
   @@index([userId])
   @@index([slug])
@@ -77,14 +78,22 @@ model Restaurant {
 
 // ─── Category ─────────────────────────────────────────────────────────────────
 
+enum AvailabilityMode {
+  always
+  scheduled
+}
+
 model Category {
-  id           String   @id @default(uuid())
-  restaurantId String
-  nameAr       String
-  nameEn       String
-  sortOrder    Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id               String           @id @default(uuid())
+  restaurantId     String
+  nameAr           String
+  nameEn           String
+  sortOrder        Int              @default(0)
+  availabilityMode AvailabilityMode @default(always)
+  availableFrom    String?
+  availableTo      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   products   Product[]
@@ -227,4 +236,33 @@ model Table {
   @@index([restaurantId])
   @@index([restaurantId, isActive])
   @@map("tables")
+}
+
+// ─── Menu Analytics ───────────────────────────────────────────────────────────
+
+enum DeviceType {
+  mobile
+  tablet
+  desktop
+  unknown
+}
+
+model MenuVisit {
+  id             String     @id @default(uuid())
+  restaurantId   String
+  restaurantSlug String
+  visitedAt      DateTime   @default(now())
+  dateKey        String
+  deviceType     DeviceType @default(unknown)
+  userAgent      String?
+  ipHash         String?
+  referrer       String?
+  createdAt      DateTime   @default(now())
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+  @@index([restaurantId, dateKey])
+  @@index([restaurantId, visitedAt])
+  @@map("menu_visits")
 }

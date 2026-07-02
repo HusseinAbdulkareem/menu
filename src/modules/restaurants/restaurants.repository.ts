@@ -5,6 +5,9 @@ export const restaurantsRepository = {
   findByUserId: (userId: string) =>
     prisma.restaurant.findUnique({ where: { userId } }),
 
+  findBySlug: (slug: string) =>
+    prisma.restaurant.findUnique({ where: { slug }, select: { id: true, slug: true } }),
+
   isSlugTaken: async (slug: string, excludeRestaurantId?: string): Promise<boolean> => {
     const row = await prisma.restaurant.findFirst({
       where: {

@@ -37,6 +37,9 @@ const router = Router();
  *                   nameAr: "مشويات"
  *                   nameEn: "Grills"
  *                   sortOrder: 1
+ *                   availabilityMode: scheduled
+ *                   availableFrom: "17:00"
+ *                   availableTo: "23:00"
  *       401:
  *         description: Missing or invalid token
  */
@@ -70,6 +73,28 @@ router.get("/", authGuard, categoriesController.getAll);
  *                 type: integer
  *                 minimum: 0
  *                 example: 1
+ *               availabilityMode:
+ *                 type: string
+ *                 enum: [always, scheduled]
+ *                 default: always
+ *                 description: >
+ *                   "always" shows the category at all times. "scheduled" requires
+ *                   both availableFrom and availableTo.
+ *               availableFrom:
+ *                 type: string
+ *                 nullable: true
+ *                 pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+ *                 example: "17:00"
+ *                 description: Required (HH:mm) when availabilityMode is "scheduled".
+ *               availableTo:
+ *                 type: string
+ *                 nullable: true
+ *                 pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+ *                 example: "23:00"
+ *                 description: >
+ *                   Required (HH:mm) when availabilityMode is "scheduled". May be
+ *                   numerically earlier than availableFrom for an overnight window
+ *                   (e.g. 18:00 -> 02:00).
  *     responses:
  *       201:
  *         description: Category created
@@ -116,6 +141,23 @@ router.post("/", authGuard, validate(createCategorySchema), categoriesController
  *                 type: integer
  *                 minimum: 0
  *                 example: 2
+ *               availabilityMode:
+ *                 type: string
+ *                 enum: [always, scheduled]
+ *                 description: >
+ *                   "always" shows the category at all times. "scheduled" requires
+ *                   both availableFrom and availableTo in the same request.
+ *               availableFrom:
+ *                 type: string
+ *                 nullable: true
+ *                 pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+ *                 example: "11:00"
+ *               availableTo:
+ *                 type: string
+ *                 nullable: true
+ *                 pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+ *                 example: "17:00"
+ *                 description: May be numerically earlier than availableFrom for an overnight window.
  *     responses:
  *       200:
  *         description: Category updated

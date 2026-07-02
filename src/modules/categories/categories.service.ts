@@ -3,6 +3,20 @@ import { restaurantsRepository } from "../restaurants/restaurants.repository";
 import { categoriesRepository } from "./categories.repository";
 import type { CreateCategoryInput, UpdateCategoryInput } from "./categories.schemas";
 
+/**
+ * A category explicitly set to "always" has no use for a schedule — clearing
+ * availableFrom/availableTo keeps stored data consistent with the mode
+ * instead of leaving stale times behind from a previous "scheduled" state.
+ */
+function normalizeAvailability<T extends { availabilityMode?: "always" | "scheduled" }>(
+  data: T,
+): T {
+  if (data.availabilityMode === "always") {
+    return { ...data, availableFrom: null, availableTo: null };
+  }
+  return data;
+}
+
 async function resolveRestaurant(userId: string) {
   const restaurant = await restaurantsRepository.findByUserId(userId);
   if (!restaurant) throw ApiError.notFound("Restaurant not found");
@@ -33,7 +47,10 @@ export const categoriesService = {
     );
     if (duplicate) throw ApiError.conflict("A category with this Arabic or English name already exists");
 
-    return categoriesRepository.create({ ...data, restaurantId: restaurant.id });
+    return categoriesRepository.create({
+      ...normalizeAvailability(data),
+      restaurantId: restaurant.id,
+    });
   },
 
   update: async (userId: string, categoryId: string, data: UpdateCategoryInput) => {
@@ -52,7 +69,7 @@ export const categoriesService = {
       if (duplicate) throw ApiError.conflict("A category with this Arabic or English name already exists");
     }
 
-    return categoriesRepository.update(categoryId, data);
+    return categoriesRepository.update(categoryId, normalizeAvailability(data));
   },
 
   delete: async (userId: string, categoryId: string) => {
