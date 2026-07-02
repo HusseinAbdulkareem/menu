@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Button,
-  Collapse,
   Drawer,
   Form,
   Input,
   InputNumber,
   Modal,
-  Select,
   Skeleton,
   Space,
   Switch,
@@ -22,26 +20,12 @@ import { EmptyState } from "@/components/EmptyState";
 import { useTranslation } from "@/lib/i18n";
 import { useProductOptionsStore } from "@/store/useProductOptionsStore";
 import type { ProductData } from "@/services/products.service";
-import type {
-  OptionGroupData,
-  OptionValueData,
-  SelectionType,
-} from "@/services/productOptions.service";
+import type { OptionValueData } from "@/services/productOptions.service";
 
-interface GroupFormValues {
+interface SizeFormValues {
   nameAr: string;
   nameEn: string;
-  selectionType: SelectionType;
-  isRequired: boolean;
-  minSelections: number;
-  maxSelections: number;
-  sortOrder: number;
-}
-
-interface ValueFormValues {
-  nameAr: string;
-  nameEn: string;
-  priceAdjustment: number;
+  price: number;
   sortOrder: number;
   isAvailable: boolean;
 }
@@ -60,6 +44,9 @@ interface ProductOptionsDrawerProps {
   onClose: () => void;
 }
 
+// The backend still models sizes as option values inside an option group.
+// The dashboard hides that grouping entirely and presents a single flat
+// list of sizes per product, auto-creating one hidden group behind the scenes.
 export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsDrawerProps) {
   const { t } = useTranslation();
   const po = t.productOptions;
@@ -70,23 +57,14 @@ export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsD
   const isSavingValue = useProductOptionsStore((s) => s.isSavingValue);
   const fetchGroups = useProductOptionsStore((s) => s.fetchGroups);
   const createGroup = useProductOptionsStore((s) => s.createGroup);
-  const updateGroup = useProductOptionsStore((s) => s.updateGroup);
-  const deleteGroup = useProductOptionsStore((s) => s.deleteGroup);
   const createValue = useProductOptionsStore((s) => s.createValue);
   const updateValue = useProductOptionsStore((s) => s.updateValue);
   const deleteValue = useProductOptionsStore((s) => s.deleteValue);
   const reset = useProductOptionsStore((s) => s.reset);
 
-  const [activeKeys, setActiveKeys] = useState<string[]>([]);
-
-  const [groupModalOpen, setGroupModalOpen] = useState(false);
-  const [editingGroup, setEditingGroup] = useState<OptionGroupData | null>(null);
-  const [groupForm] = Form.useForm<GroupFormValues>();
-
-  const [valueModalOpen, setValueModalOpen] = useState(false);
-  const [editingValue, setEditingValue] = useState<OptionValueData | null>(null);
-  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
-  const [valueForm] = Form.useForm<ValueFormValues>();
+  const [sizeModalOpen, setSizeModalOpen] = useState(false);
+  const [editingSize, setEditingSize] = useState<OptionValueData | null>(null);
+  const [sizeForm] = Form.useForm<SizeFormValues>();
 
   useEffect(() => {
     if (open && product) {
@@ -94,15 +72,16 @@ export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsD
     }
   }, [open, product, fetchGroups]);
 
-  useEffect(() => {
-    setActiveKeys((prev) => {
-      const groupIds = groups.map((g) => g.id);
-      const groupIdSet = new Set(groupIds);
-      const kept = prev.filter((k) => groupIdSet.has(k));
-      const newIds = groupIds.filter((id) => !prev.includes(id));
-      return [...kept, ...newIds];
-    });
-  }, [groups]);
+  const sizes = useMemo(
+    () =>
+      groups
+        .flatMap((g) => g.values)
+        .slice()
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+    [groups],
+  );
+
+  const isBusy = isSavingGroup || isSavingValue;
 
   function handleApiError(err: unknown, form: FormInstance) {
     if (axios.isAxiosError(err)) {
@@ -124,125 +103,77 @@ export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsD
     }
   }
 
-  const openAddGroup = () => {
-    setEditingGroup(null);
-    groupForm.resetFields();
-    groupForm.setFieldsValue({
-      selectionType: "single",
-      isRequired: false,
-      minSelections: 0,
-      maxSelections: 1,
-      sortOrder: groups.length,
-    });
-    setGroupModalOpen(true);
-  };
-
-  const openEditGroup = (group: OptionGroupData) => {
-    setEditingGroup(group);
-    groupForm.setFieldsValue({
-      nameAr: group.nameAr,
-      nameEn: group.nameEn,
-      selectionType: group.selectionType,
-      isRequired: group.isRequired,
-      minSelections: group.minSelections,
-      maxSelections: group.maxSelections,
-      sortOrder: group.sortOrder,
-    });
-    setGroupModalOpen(true);
-  };
-
-  const handleGroupSubmit = async (values: GroupFormValues) => {
-    if (values.minSelections > values.maxSelections) {
-      groupForm.setFields([
-        { name: "minSelections", errors: [po.groups.validation.minMaxInvalid] },
-      ]);
-      return;
-    }
-    try {
-      if (editingGroup) {
-        await updateGroup(editingGroup.id, values);
-        void message.success(po.groups.toast.updated);
-      } else {
-        await createGroup(values);
-        void message.success(po.groups.toast.created);
-      }
-      setGroupModalOpen(false);
-    } catch (err) {
-      handleApiError(err, groupForm);
-    }
-  };
-
-  const confirmDeleteGroup = (group: OptionGroupData) => {
-    Modal.confirm({
-      title: po.groups.delete.title,
-      content: po.groups.delete.content(`${group.nameAr} / ${group.nameEn}`),
-      okText: po.groups.delete.ok,
-      cancelText: po.groups.delete.cancel,
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          await deleteGroup(group.id);
-          void message.success(po.groups.toast.deleted);
-        } catch {
-          void message.error(t.errors.generic);
-        }
-      },
-    });
-  };
-
-  const openAddValue = (groupId: string) => {
-    const group = groups.find((g) => g.id === groupId);
-    setActiveGroupId(groupId);
-    setEditingValue(null);
-    valueForm.resetFields();
-    valueForm.setFieldsValue({
-      priceAdjustment: 0,
-      sortOrder: group?.values.length ?? 0,
+  const openAddSize = () => {
+    setEditingSize(null);
+    sizeForm.resetFields();
+    sizeForm.setFieldsValue({
+      price: 0,
+      sortOrder: sizes.length,
       isAvailable: true,
     });
-    setValueModalOpen(true);
+    setSizeModalOpen(true);
   };
 
-  const openEditValue = (groupId: string, value: OptionValueData) => {
-    setActiveGroupId(groupId);
-    setEditingValue(value);
-    valueForm.setFieldsValue({
-      nameAr: value.nameAr,
-      nameEn: value.nameEn,
-      priceAdjustment: value.priceAdjustment,
-      sortOrder: value.sortOrder,
-      isAvailable: value.isAvailable,
+  const openEditSize = (size: OptionValueData) => {
+    setEditingSize(size);
+    sizeForm.setFieldsValue({
+      nameAr: size.nameAr,
+      nameEn: size.nameEn,
+      price: size.priceAdjustment,
+      sortOrder: size.sortOrder,
+      isAvailable: size.isAvailable,
     });
-    setValueModalOpen(true);
+    setSizeModalOpen(true);
   };
 
-  const handleValueSubmit = async (values: ValueFormValues) => {
-    if (!activeGroupId) return;
+  const handleSizeSubmit = async (values: SizeFormValues) => {
+    const payload = {
+      nameAr: values.nameAr,
+      nameEn: values.nameEn,
+      priceAdjustment: values.price,
+      sortOrder: values.sortOrder,
+      isAvailable: values.isAvailable,
+    };
+
     try {
-      if (editingValue) {
-        await updateValue(editingValue.id, activeGroupId, values);
-        void message.success(po.values.toast.updated);
+      if (editingSize) {
+        await updateValue(editingSize.id, editingSize.groupId, payload);
+        void message.success(po.toast.updated);
       } else {
-        await createValue(activeGroupId, values);
-        void message.success(po.values.toast.created);
+        let groupId = groups[0]?.id;
+        if (!groupId) {
+          await createGroup({
+            nameAr: "الأحجام",
+            nameEn: "Sizes",
+            selectionType: "single",
+            isRequired: false,
+            minSelections: 0,
+            maxSelections: 1,
+            sortOrder: 0,
+          });
+          groupId = useProductOptionsStore.getState().groups[0]?.id;
+        }
+        if (!groupId) return;
+        await createValue(groupId, payload);
+        void message.success(po.toast.created);
       }
-      setValueModalOpen(false);
+      setSizeModalOpen(false);
     } catch (err) {
-      handleApiError(err, valueForm);
+      handleApiError(err, sizeForm);
     }
   };
 
-  const confirmDeleteValue = (groupId: string, value: OptionValueData) => {
+  const confirmDeleteSize = (size: OptionValueData) => {
     Modal.confirm({
-      title: po.values.delete.title,
-      content: po.values.delete.content(`${value.nameAr} / ${value.nameEn}`),
-      okText: po.values.delete.ok,
-      cancelText: po.values.delete.cancel,
+      title: po.delete.title,
+      content: po.delete.content(`${size.nameAr} / ${size.nameEn}`),
+      okText: po.delete.ok,
+      cancelText: po.delete.cancel,
       okButtonProps: { danger: true },
       onOk: async () => {
         try {
-          await deleteValue(value.id, groupId);
-          void message.success(po.values.toast.deleted);
+          await deleteValue(size.id, size.groupId);
+          void message.success(po.toast.deleted);
         } catch {
           void message.error(t.errors.generic);
         }
@@ -250,53 +181,48 @@ export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsD
     });
   };
 
-  const valueColumns = (groupId: string): TableColumnsType<OptionValueData> => [
+  const columns: TableColumnsType<OptionValueData> = [
     {
-      title: po.values.columns.nameAr,
-      dataIndex: "nameAr",
-      key: "nameAr",
-      render: (value: string) => <span className="font-black text-brand-ink">{value}</span>,
-    },
-    {
-      title: po.values.columns.nameEn,
-      dataIndex: "nameEn",
-      key: "nameEn",
-      render: (value: string) => (
-        <span className="font-bold text-slate-600" dir="ltr">
-          {value}
-        </span>
-      ),
-    },
-    {
-      title: po.values.columns.priceAdjustment,
-      dataIndex: "priceAdjustment",
-      key: "priceAdjustment",
-      render: (value: number) => (
-        <span className="font-mono text-sm font-bold text-brand-ink" dir="ltr">
-          {value > 0 ? "+" : ""}
-          {value.toFixed(2)}
-        </span>
-      ),
-    },
-    {
-      title: po.values.columns.sortOrder,
+      title: po.columns.sortOrder,
       dataIndex: "sortOrder",
       key: "sortOrder",
       width: 70,
       render: (value: number) => <span className="text-sm text-slate-500">{value}</span>,
     },
     {
-      title: po.values.columns.isAvailable,
+      title: po.columns.name,
+      key: "name",
+      render: (_, record) => (
+        <div className="flex flex-col">
+          <span className="font-black text-brand-ink">{record.nameAr}</span>
+          <span className="text-sm font-bold text-slate-500" dir="ltr">
+            {record.nameEn}
+          </span>
+        </div>
+      ),
+    },
+    {
+      title: po.columns.price,
+      dataIndex: "priceAdjustment",
+      key: "price",
+      render: (value: number) => (
+        <span className="font-mono text-sm font-bold text-brand-ink" dir="ltr">
+          {value.toLocaleString()} {po.currencySuffix}
+        </span>
+      ),
+    },
+    {
+      title: po.columns.status,
       dataIndex: "isAvailable",
-      key: "isAvailable",
+      key: "status",
       render: (value: boolean) => (
-        <Tag color={value ? "success" : "warning"}>
-          {value ? po.values.available : po.values.unavailable}
+        <Tag color={value ? "success" : "default"}>
+          {value ? po.available : po.unavailable}
         </Tag>
       ),
     },
     {
-      title: po.values.columns.actions,
+      title: po.columns.actions,
       key: "actions",
       width: 100,
       render: (_, record) => (
@@ -304,91 +230,20 @@ export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsD
           <Button
             size="small"
             icon={<Edit3 size={14} />}
-            onClick={() => openEditValue(groupId, record)}
-            disabled={isSavingValue}
+            onClick={() => openEditSize(record)}
+            disabled={isBusy}
           />
           <Button
             size="small"
             danger
             icon={<Trash2 size={14} />}
-            onClick={() => confirmDeleteValue(groupId, record)}
-            disabled={isSavingValue}
+            onClick={() => confirmDeleteSize(record)}
+            disabled={isBusy}
           />
         </Space>
       ),
     },
   ];
-
-  const collapseItems = groups.map((group) => ({
-    key: group.id,
-    label: (
-      <div className="flex flex-wrap items-center gap-2 py-1">
-        <span className="font-black text-brand-ink">{group.nameAr}</span>
-        <span className="text-sm font-bold text-slate-500" dir="ltr">
-          / {group.nameEn}
-        </span>
-        <Tag color={group.isRequired ? "orange" : "default"}>
-          {group.isRequired ? po.groups.required : po.groups.optional}
-        </Tag>
-        <Tag color="blue">
-          {group.selectionType === "single"
-            ? po.groups.selectionSingle
-            : po.groups.selectionMultiple}
-        </Tag>
-        <span className="text-xs text-slate-400">
-          {po.groups.minMax(group.minSelections, group.maxSelections)}
-        </span>
-      </div>
-    ),
-    extra: (
-      <Space onClick={(e) => e.stopPropagation()}>
-        <Button
-          size="small"
-          icon={<Edit3 size={14} />}
-          onClick={() => openEditGroup(group)}
-          disabled={isSavingGroup}
-        >
-          {po.actions.edit}
-        </Button>
-        <Button
-          size="small"
-          danger
-          icon={<Trash2 size={14} />}
-          onClick={() => confirmDeleteGroup(group)}
-          disabled={isSavingGroup}
-        >
-          {po.actions.delete}
-        </Button>
-      </Space>
-    ),
-    children: (
-      <div className="space-y-3">
-        <div className="flex justify-end">
-          <Button
-            size="small"
-            type="dashed"
-            icon={<Plus size={14} />}
-            onClick={() => openAddValue(group.id)}
-          >
-            {po.values.addButton}
-          </Button>
-        </div>
-        {group.values.length === 0 ? (
-          <EmptyState title={po.values.empty.title} description={po.values.empty.description} />
-        ) : (
-          <Table
-            rowKey="id"
-            size="small"
-            pagination={false}
-            dataSource={group.values}
-            columns={valueColumns(group.id)}
-          />
-        )}
-      </div>
-    ),
-  }));
-
-  const isBusy = isSavingGroup || isSavingValue;
 
   return (
     <Drawer
@@ -402,9 +257,7 @@ export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsD
       afterOpenChange={(isOpen) => {
         if (!isOpen) {
           reset();
-          setActiveKeys([]);
-          setGroupModalOpen(false);
-          setValueModalOpen(false);
+          setSizeModalOpen(false);
         }
       }}
     >
@@ -414,15 +267,14 @@ export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsD
         </p>
       )}
 
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h4 className="text-base font-black text-brand-ink">{po.groups.title}</h4>
+      <div className="mb-4 flex items-center justify-end">
         <Button
           type="primary"
           icon={<Plus size={16} />}
-          onClick={openAddGroup}
+          onClick={openAddSize}
           disabled={isLoading}
         >
-          {po.groups.addButton}
+          {po.addButton}
         </Button>
       </div>
 
@@ -432,147 +284,83 @@ export function ProductOptionsDrawer({ open, product, onClose }: ProductOptionsD
             <Skeleton key={i} active paragraph={{ rows: 2 }} />
           ))}
         </div>
-      ) : groups.length === 0 ? (
+      ) : sizes.length === 0 ? (
         <EmptyState
-          title={po.groups.empty.title}
-          description={po.groups.empty.description}
-          action={{ label: po.groups.addButton, onClick: openAddGroup, icon: <Plus size={16} /> }}
+          title={po.empty.title}
+          description={po.empty.description}
+          action={{ label: po.empty.action, onClick: openAddSize, icon: <Plus size={16} /> }}
         />
       ) : (
-        <div className="rounded-2xl border border-slate-950/5 bg-white p-2 shadow-sm">
-          <Collapse
-            activeKey={activeKeys}
-            onChange={(keys) => setActiveKeys(Array.isArray(keys) ? keys : [keys])}
-            items={collapseItems}
-          />
-        </div>
+        <Table rowKey="id" pagination={false} dataSource={sizes} columns={columns} />
       )}
 
       <Modal
-        title={editingGroup ? po.groups.modal.editTitle : po.groups.modal.addTitle}
-        open={groupModalOpen}
+        title={editingSize ? po.modal.editTitle : po.modal.addTitle}
+        open={sizeModalOpen}
         onCancel={() => {
-          if (!isSavingGroup) setGroupModalOpen(false);
+          if (!isBusy) setSizeModalOpen(false);
         }}
-        onOk={() => groupForm.submit()}
-        okText={editingGroup ? po.groups.modal.okEdit : po.groups.modal.ok}
-        cancelText={po.groups.modal.cancel}
-        okButtonProps={{ loading: isSavingGroup }}
-        cancelButtonProps={{ disabled: isSavingGroup }}
+        onOk={() => sizeForm.submit()}
+        okText={editingSize ? po.modal.okEdit : po.modal.ok}
+        cancelText={po.modal.cancel}
+        okButtonProps={{ loading: isBusy }}
+        cancelButtonProps={{ disabled: isBusy }}
         centered
         destroyOnHidden
       >
         <Form
-          form={groupForm}
+          form={sizeForm}
           layout="vertical"
           requiredMark={false}
-          onFinish={handleGroupSubmit}
+          onFinish={handleSizeSubmit}
         >
           <div className="grid grid-cols-2 gap-4">
             <Form.Item
-              label={po.groups.modal.nameAr}
+              label={po.modal.nameAr}
               name="nameAr"
-              rules={[{ required: true, message: po.groups.validation.nameArRequired }]}
+              rules={[{ required: true, message: po.validation.nameArRequired }]}
             >
-              <Input size="large" placeholder={po.groups.modal.nameArPlaceholder} />
+              <Input size="large" placeholder={po.modal.nameArPlaceholder} />
             </Form.Item>
             <Form.Item
-              label={po.groups.modal.nameEn}
+              label={po.modal.nameEn}
               name="nameEn"
-              rules={[{ required: true, message: po.groups.validation.nameEnRequired }]}
+              rules={[{ required: true, message: po.validation.nameEnRequired }]}
             >
-              <Input size="large" placeholder={po.groups.modal.nameEnPlaceholder} dir="ltr" />
+              <Input size="large" placeholder={po.modal.nameEnPlaceholder} dir="ltr" />
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <Form.Item label={po.groups.modal.selectionType} name="selectionType">
-              <Select
-                size="large"
-                options={[
-                  { label: po.groups.selectionSingle, value: "single" },
-                  { label: po.groups.selectionMultiple, value: "multiple" },
-                ]}
-              />
-            </Form.Item>
-            <Form.Item
-              label={po.groups.modal.isRequired}
-              name="isRequired"
-              valuePropName="checked"
-            >
-              <Switch />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Form.Item label={po.groups.modal.minSelections} name="minSelections">
-              <InputNumber size="large" min={0} className="w-full" />
-            </Form.Item>
-            <Form.Item label={po.groups.modal.maxSelections} name="maxSelections">
-              <InputNumber size="large" min={1} className="w-full" />
-            </Form.Item>
-          </div>
-
-          <Form.Item label={po.groups.modal.sortOrder} name="sortOrder">
-            <InputNumber size="large" min={0} className="w-full" />
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Modal
-        title={editingValue ? po.values.modal.editTitle : po.values.modal.addTitle}
-        open={valueModalOpen}
-        onCancel={() => {
-          if (!isSavingValue) setValueModalOpen(false);
-        }}
-        onOk={() => valueForm.submit()}
-        okText={editingValue ? po.values.modal.okEdit : po.values.modal.ok}
-        cancelText={po.values.modal.cancel}
-        okButtonProps={{ loading: isSavingValue }}
-        cancelButtonProps={{ disabled: isSavingValue }}
-        centered
-        destroyOnHidden
-      >
-        <Form
-          form={valueForm}
-          layout="vertical"
-          requiredMark={false}
-          onFinish={handleValueSubmit}
-        >
           <div className="grid grid-cols-2 gap-4">
             <Form.Item
-              label={po.values.modal.nameAr}
-              name="nameAr"
-              rules={[{ required: true, message: po.values.validation.nameArRequired }]}
+              label={po.modal.price}
+              name="price"
+              rules={[
+                { required: true, message: po.validation.priceRequired },
+                {
+                  validator: (_, value) =>
+                    value != null && value > 0
+                      ? Promise.resolve()
+                      : Promise.reject(new Error(po.validation.pricePositive)),
+                },
+              ]}
             >
-              <Input size="large" placeholder={po.values.modal.nameArPlaceholder} />
-            </Form.Item>
-            <Form.Item
-              label={po.values.modal.nameEn}
-              name="nameEn"
-              rules={[{ required: true, message: po.values.validation.nameEnRequired }]}
-            >
-              <Input size="large" placeholder={po.values.modal.nameEnPlaceholder} dir="ltr" />
-            </Form.Item>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Form.Item label={po.values.modal.priceAdjustment} name="priceAdjustment">
               <InputNumber
                 size="large"
                 className="w-full"
+                min={0}
                 step={0.01}
                 precision={2}
-                placeholder={po.values.modal.priceAdjustmentPlaceholder}
+                placeholder={po.modal.pricePlaceholder}
               />
             </Form.Item>
-            <Form.Item label={po.values.modal.sortOrder} name="sortOrder">
+            <Form.Item label={po.modal.sortOrder} name="sortOrder">
               <InputNumber size="large" min={0} className="w-full" />
             </Form.Item>
           </div>
 
           <Form.Item
-            label={po.values.modal.isAvailable}
+            label={po.modal.isAvailable}
             name="isAvailable"
             valuePropName="checked"
           >

@@ -18,7 +18,20 @@ import {
 import type { TableColumnsType } from "antd";
 import axios from "axios";
 import { motion } from "framer-motion";
-import { CheckCircle2, Edit3, ImagePlus, ListTree, Package, Plus, PlusCircle, Search, Star, Trash2, TrendingUp, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Edit3,
+  ImagePlus,
+  ListTree,
+  Package,
+  Plus,
+  PlusCircle,
+  Search,
+  Star,
+  Trash2,
+  TrendingUp,
+  XCircle,
+} from "lucide-react";
 import { StatCard } from "@/components/DashboardCards";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { EmptyState } from "@/components/EmptyState";
@@ -69,13 +82,17 @@ export function ProductsPage() {
 
   const [searchValue, setSearchValue] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<ProductData | null>(null);
+  const [editingProduct, setEditingProduct] = useState<ProductData | null>(
+    null,
+  );
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [form] = Form.useForm<ProductFormValues>();
 
   const [optionsDrawerOpen, setOptionsDrawerOpen] = useState(false);
-  const [optionsProduct, setOptionsProduct] = useState<ProductData | null>(null);
+  const [optionsProduct, setOptionsProduct] = useState<ProductData | null>(
+    null,
+  );
 
   const [extrasDrawerOpen, setExtrasDrawerOpen] = useState(false);
   const [extrasProduct, setExtrasProduct] = useState<ProductData | null>(null);
@@ -152,7 +169,10 @@ export function ProductsPage() {
           const fieldErrors = mapBackendErrors(apiErrors);
           if (fieldErrors.length) {
             form.setFields(
-              fieldErrors as Array<{ name: keyof ProductFormValues; errors: string[] }>,
+              fieldErrors as Array<{
+                name: keyof ProductFormValues;
+                errors: string[];
+              }>,
             );
           } else {
             void message.error(apiErrors.map((e) => e.message).join(" | "));
@@ -220,7 +240,10 @@ export function ProductsPage() {
         <div className="flex items-center gap-2">
           <span className="font-black text-brand-ink">{value}</span>
           {record.isFeatured && (
-            <Star size={14} className="shrink-0 fill-brand-amber text-brand-amber" />
+            <Star
+              size={14}
+              className="shrink-0 fill-brand-amber text-brand-amber"
+            />
           )}
         </div>
       ),
@@ -242,7 +265,9 @@ export function ProductsPage() {
       key: "categoryId",
       render: (value: string | null) => (
         <span className="text-sm text-slate-500">
-          {value ? (categoryById.get(value) ?? p.uncategorized) : p.uncategorized}
+          {value
+            ? (categoryById.get(value) ?? p.uncategorized)
+            : p.uncategorized}
         </span>
       ),
     },
@@ -310,18 +335,41 @@ export function ProductsPage() {
 
   const hasActiveFilters =
     !!filters.categoryId || !!filters.featured || !!filters.available;
-  const availableCount = products.filter((product) => product.isAvailable).length;
+  const availableCount = products.filter(
+    (product) => product.isAvailable,
+  ).length;
   const unavailableCount = products.length - availableCount;
   const avgPrice =
     products.length > 0
-      ? products.reduce((sum, product) => sum + product.price, 0) / products.length
+      ? products.reduce((sum, product) => sum + product.price, 0) /
+        products.length
       : 0;
 
   const stats = [
-    { title: p.stats.total, value: products.length.toLocaleString(), icon: Package, tone: "bg-orange-50 text-brand-rust" },
-    { title: p.stats.available, value: availableCount.toLocaleString(), icon: CheckCircle2, tone: "bg-slate-100 text-brand-tertiary" },
-    { title: p.stats.unavailable, value: unavailableCount.toLocaleString(), icon: XCircle, tone: "bg-red-50 text-red-600" },
-    { title: p.stats.averagePrice, value: avgPrice.toFixed(2), icon: TrendingUp, tone: "bg-slate-100 text-brand-tertiary" },
+    {
+      title: p.stats.total,
+      value: products.length.toLocaleString(),
+      icon: Package,
+      tone: "bg-orange-50 text-brand-rust",
+    },
+    {
+      title: p.stats.available,
+      value: availableCount.toLocaleString(),
+      icon: CheckCircle2,
+      tone: "bg-slate-100 text-brand-tertiary",
+    },
+    {
+      title: p.stats.unavailable,
+      value: unavailableCount.toLocaleString(),
+      icon: XCircle,
+      tone: "bg-red-50 text-red-600",
+    },
+    {
+      title: p.stats.averagePrice,
+      value: avgPrice.toFixed(2),
+      icon: TrendingUp,
+      tone: "bg-slate-100 text-brand-tertiary",
+    },
   ];
 
   return (
@@ -463,7 +511,10 @@ export function ProductsPage() {
         centered
         destroyOnHidden
       >
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
           <Form
             form={form}
             layout="vertical"
@@ -484,7 +535,9 @@ export function ProductsPage() {
                     void (async () => {
                       setIsUploading(true);
                       try {
-                        const url = await productsService.uploadImage(file as File);
+                        const url = await productsService.uploadImage(
+                          file as File,
+                        );
                         setImageUrl(url);
                         onSuccess?.("ok");
                       } catch {
@@ -514,7 +567,9 @@ export function ProductsPage() {
                   )}
                 </Upload>
                 <div className="flex flex-col gap-2">
-                  <p className="text-xs leading-5 text-slate-400">{p.modal.imageHint}</p>
+                  <p className="text-xs leading-5 text-slate-400">
+                    {p.modal.imageHint}
+                  </p>
                   {imageUrl && (
                     <Button
                       size="small"
@@ -534,14 +589,18 @@ export function ProductsPage() {
               <Form.Item
                 label={p.modal.nameAr}
                 name="nameAr"
-                rules={[{ required: true, message: p.validation.nameArRequired }]}
+                rules={[
+                  { required: true, message: p.validation.nameArRequired },
+                ]}
               >
                 <Input size="large" placeholder={p.modal.nameArPlaceholder} />
               </Form.Item>
               <Form.Item
                 label={p.modal.nameEn}
                 name="nameEn"
-                rules={[{ required: true, message: p.validation.nameEnRequired }]}
+                rules={[
+                  { required: true, message: p.validation.nameEnRequired },
+                ]}
               >
                 <Input
                   size="large"
