@@ -31,6 +31,7 @@ import type {
   PublicProduct,
   SelectedProduct,
 } from "@/client/types/menu";
+import { trackMenuVisit } from "@/client/services/analytics.service";
 import type { TabCategory } from "./CategoryTabs";
 import { EmptyState } from "./EmptyState";
 import { ProductCard } from "./ProductCard";
@@ -57,6 +58,7 @@ export function MenuView({ data }: MenuViewProps) {
     null,
   );
   const categoryNavRef = useRef<HTMLDivElement>(null);
+  const hasTrackedVisitRef = useRef(false);
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const isRtl = lang === "ar";
@@ -156,6 +158,16 @@ export function MenuView({ data }: MenuViewProps) {
     },
     [],
   );
+
+  // Register exactly one visit per page load, once the menu has actually
+  // rendered (i.e. the restaurant was found and data loaded successfully).
+  // The ref guard stops React Strict Mode's mount->cleanup->mount cycle
+  // (and any other re-render) from firing a second request.
+  useEffect(() => {
+    if (hasTrackedVisitRef.current) return;
+    hasTrackedVisitRef.current = true;
+    trackMenuVisit(restaurant.slug);
+  }, [restaurant.slug]);
 
   useEffect(() => {
     const activeEl = categoryNavRef.current?.querySelector(
