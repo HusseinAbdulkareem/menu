@@ -183,9 +183,13 @@ export function DashboardShell() {
       </motion.div>
 
       <Layout
-        className={`min-h-screen transition-all duration-300 ${collapsed ? "lg:ms-[92px]" : "lg:ms-[276px]"}`}
+        className={`min-h-screen min-w-0 transition-all duration-300 ${
+          collapsed
+            ? "lg:ms-[92px] lg:w-[calc(100%-92px)]"
+            : "lg:ms-[276px] lg:w-[calc(100%-276px)]"
+        }`}
       >
-        <Header className="sticky top-0 z-30 flex h-[66px] items-center justify-between border-b border-brand-line !bg-white/95 px-4 backdrop-blur-2xl sm:px-7">
+        <Header className="sticky top-0 z-30 flex h-[66px] min-w-0 items-center justify-between border-b border-brand-line !bg-white/95 px-4 backdrop-blur-2xl sm:px-7">
           <div className="flex items-center gap-2">
             <Button
               className="lg:hidden"
@@ -215,18 +219,12 @@ export function DashboardShell() {
           <div className="mx-3 hidden max-w-md flex-1 lg:block">
             <div className="flex h-11 items-center gap-3 rounded-full border border-transparent bg-brand-surface px-5 text-sm font-bold text-brand-tertiary">
               <Search size={18} />
-              <span>
-                {lang === "ar"
-                  ? "البحث عن منتج أو طاولة..."
-                  : "Search for a product or table..."}
-              </span>
+              <span>{t.shell.searchPlaceholder}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <Tooltip
-              title={lang === "ar" ? "Switch to English" : "التبديل للعربية"}
-            >
+            <Tooltip title={t.shell.switchLanguage}>
               <Button
                 type="default"
                 size="small"
@@ -234,7 +232,7 @@ export function DashboardShell() {
                 onClick={() => setLang(lang === "ar" ? "en" : "ar")}
                 className="rounded-full border-brand-line font-black"
               >
-                {lang === "ar" ? "English" : "العربية"}
+                {t.shell.languageToggle}
               </Button>
             </Tooltip>
             <Tooltip title={t.shell.notifications}>
@@ -266,12 +264,12 @@ export function DashboardShell() {
           </div>
         </Header>
 
-        <Content className="p-4 sm:p-7">
+        <Content className="min-w-0 p-4 sm:p-7">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: "easeOut" }}
-            className="mx-auto max-w-[1180px]"
+            className="mx-auto w-full max-w-[1180px] min-w-0"
           >
             <Outlet />
           </motion.div>

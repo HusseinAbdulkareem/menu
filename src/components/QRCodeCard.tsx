@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Button, message } from "antd";
 import { Copy, Download, QrCode } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
+import { useTranslation } from "@/lib/i18n";
 
 interface QRCodeCardProps {
   title: string;
@@ -9,6 +10,8 @@ interface QRCodeCardProps {
 }
 
 export function QRCodeCard({ title, url }: QRCodeCardProps) {
+  const { t } = useTranslation();
+  const q = t.qr;
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const downloadQr = () => {
@@ -23,7 +26,7 @@ export function QRCodeCard({ title, url }: QRCodeCardProps) {
 
   const copyUrl = async () => {
     await navigator.clipboard.writeText(url);
-    message.success("تم نسخ الرابط");
+    message.success(q.toast.copied);
   };
 
   return (
@@ -40,10 +43,10 @@ export function QRCodeCard({ title, url }: QRCodeCardProps) {
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button icon={<Download size={16} />} onClick={downloadQr}>
-          Download QR
+          {q.downloadQr}
         </Button>
         <Button icon={<Copy size={16} />} onClick={copyUrl}>
-          Copy Link
+          {q.copyLink}
         </Button>
       </div>
     </div>

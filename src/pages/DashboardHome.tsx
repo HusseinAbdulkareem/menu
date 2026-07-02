@@ -13,7 +13,9 @@ import {
   Table2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { StatCard } from "@/components/DashboardCards";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
+import { MenuAnalyticsSection } from "@/components/MenuAnalyticsSection";
 import {
   cardHover,
   slideUp,
@@ -45,6 +47,17 @@ export function DashboardHome() {
   }, [fetchCategories, fetchProducts, fetchTables]);
 
   const restaurantName = restaurant?.nameAr ?? restaurant?.nameEn ?? "MenuFlow";
+  const formatCurrency = (value: number) => {
+    try {
+      return new Intl.NumberFormat(lang === "ar" ? "ar-IQ" : "en-US", {
+        style: "currency",
+        currency: restaurant?.currency || "USD",
+        maximumFractionDigits: 0,
+      }).format(value);
+    } catch {
+      return value.toLocaleString();
+    }
+  };
   const totalScans = tables.reduce((sum, tb) => sum + tb.scanCount, 0);
   const activeTables = tables.filter((table) => table.isActive).length;
   const activeProducts = products.filter(
@@ -58,7 +71,6 @@ export function DashboardHome() {
     {
       title: h.stats.categories,
       value: categories.length,
-      meta: lang === "ar" ? "8 فئات" : "8 categories",
       icon: Grid3X3,
       tone: "bg-orange-50 text-brand-rust",
       link: "/categories",
@@ -66,7 +78,6 @@ export function DashboardHome() {
     {
       title: h.stats.products,
       value: activeProducts,
-      meta: lang === "ar" ? "+4 جديد" : "+4 new",
       icon: ClipboardCheck,
       tone: "bg-blue-50 text-blue-600",
       link: "/products",
@@ -74,7 +85,6 @@ export function DashboardHome() {
     {
       title: h.stats.tables,
       value: activeTables,
-      meta: lang === "ar" ? "ثابت" : "Stable",
       icon: Table2,
       tone: "bg-slate-100 text-brand-tertiary",
       link: "/tables",
@@ -82,7 +92,6 @@ export function DashboardHome() {
     {
       title: h.stats.qrScans,
       value: totalScans,
-      meta: "+12%",
       icon: ScanLine,
       tone: "bg-orange-50 text-brand-orange",
       link: "/qr",
@@ -113,30 +122,19 @@ export function DashboardHome() {
               whileHover={cardHover}
             >
               <Link to={stat.link}>
-                <Card className="border-brand-line shadow-sm transition hover:shadow-premium">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="mt-7 text-sm font-bold text-brand-tertiary">
-                        {stat.title}
-                      </p>
-                      <p className="mt-1 text-3xl font-black tabular-nums leading-none text-brand-ink">
-                        {stat.value.toLocaleString()}
-                      </p>
-                    </div>
-                    <span
-                      className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${stat.tone}`}
-                    >
-                      <Icon size={22} />
-                    </span>
-                  </div>
-                </Card>
+                <StatCard
+                  title={stat.title}
+                  value={stat.value.toLocaleString()}
+                  icon={Icon}
+                  tone={stat.tone}
+                />
               </Link>
             </motion.div>
           );
         })}
       </motion.div>
 
-      <div className="mt-7 grid gap-6 xl:grid-cols-[0.85fr_1.65fr]">
+      <div className="mt-7 grid min-w-0 gap-6 xl:grid-cols-[0.85fr_1.15fr]">
         <motion.div
           variants={slideUp}
           initial="hidden"
@@ -184,7 +182,7 @@ export function DashboardHome() {
                       </p>
                     </div>
                     <span className="font-black tabular-nums text-brand-ink">
-                      {product.price.toFixed(0)} ر.س
+                      {formatCurrency(product.price)}
                     </span>
                   </div>
                 ))}
@@ -193,46 +191,9 @@ export function DashboardHome() {
           </Card>
         </motion.div>
 
-        <motion.div
-          variants={slideUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewport}
-        >
-          <Card
-            title={<span className="font-black">{h.overviewTitle}</span>}
-            className="min-h-[360px] border-brand-line shadow-sm"
-          >
-            <div className="mb-4 flex items-center justify-center gap-4 text-xs font-black text-brand-tertiary">
-              <span className="inline-flex items-center gap-2">
-                <i className="h-2 w-2 rounded-full bg-brand-rust" /> الأسبوع
-                الحالي
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <i className="h-2 w-2 rounded-full bg-slate-200" /> الأسبوع
-                الماضي
-              </span>
-            </div>
-            <div className="mt-4 grid h-56 grid-rows-4 border-b border-brand-line">
-              {[0, 1, 2, 3].map((line) => (
-                <div key={line} className="border-t border-brand-line/60" />
-              ))}
-            </div>
-            <div className="mt-4 grid grid-cols-7 text-center text-xs font-bold text-brand-tertiary">
-              {(lang === "ar"
-                ? ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]
-                : ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"]
-              ).map((day, index) => (
-                <span
-                  key={day}
-                  className={index === 3 ? "text-brand-rust" : ""}
-                >
-                  {day}
-                </span>
-              ))}
-            </div>
-          </Card>
-        </motion.div>
+        <div className="min-w-0">
+          <MenuAnalyticsSection compact />
+        </div>
       </div>
 
       <div className="mt-7 grid gap-6 xl:grid-cols-2">
@@ -246,12 +207,10 @@ export function DashboardHome() {
             <div className="flex items-center justify-between gap-5">
               <div>
                 <h3 className="text-xl font-black text-brand-rust">
-                  {lang === "ar" ? "تحديث بيانات الطعام" : "Update Food Data"}
+                  {h.foodUpdate.title}
                 </h3>
                 <p className="mt-2 text-sm font-semibold leading-7 text-brand-tertiary">
-                  {lang === "ar"
-                    ? "قم بتعديل الأسعار أو إضافة تصنيفات جديدة بلمسة واحدة."
-                    : "Edit prices or add new categories with one quick action."}
+                  {h.foodUpdate.description}
                 </p>
               </div>
               <Link to="/menu-builder">

@@ -13,7 +13,7 @@ interface LoginForm {
 }
 
 export function LoginPage() {
-  const { t, dir, lang, setLang, isRTL } = useTranslation();
+  const { t, dir, setLang, isRTL } = useTranslation();
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isLoading = useAuthStore((s) => s.isLoading);
@@ -139,7 +139,7 @@ export function LoginPage() {
             onClick={() => setLang(isRTL ? "en" : "ar")}
             className="text-xs font-bold text-slate-400 hover:text-slate-600"
           >
-            {lang === "ar" ? "English" : "عربي"}
+            {t.shell.languageToggle}
           </button>
         </div>
       </motion.div>

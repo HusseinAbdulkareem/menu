@@ -33,7 +33,11 @@ const DEVICE_BAR_COLORS: Record<DeviceType, string> = {
   unknown: "#94a3b8",
 };
 
-export function MenuAnalyticsSection() {
+interface MenuAnalyticsSectionProps {
+  compact?: boolean;
+}
+
+export function MenuAnalyticsSection({ compact = false }: MenuAnalyticsSectionProps) {
   const { t } = useTranslation();
   const a = t.analytics;
 
@@ -65,7 +69,7 @@ export function MenuAnalyticsSection() {
   const isEmpty = summary?.total === 0;
 
   return (
-    <div className="mt-6">
+    <div className={compact ? "min-w-0" : "mt-6"}>
       <DashboardPageHeader
         title={a.sectionTitle}
         description={a.sectionDescription}
@@ -107,7 +111,7 @@ export function MenuAnalyticsSection() {
             variants={staggerContainer}
             initial="hidden"
             animate="visible"
-            className="grid gap-4 md:grid-cols-2 xl:grid-cols-4"
+            className={`grid gap-4 md:grid-cols-2 ${compact ? "" : "xl:grid-cols-4"}`}
           >
             {summaryCards.map((stat) => (
               <motion.div key={stat.title} variants={slideUp}>
@@ -141,7 +145,7 @@ export function MenuAnalyticsSection() {
               </Card>
             </motion.div>
           ) : (
-            <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+            <div className={`mt-6 grid gap-6 ${compact ? "" : "xl:grid-cols-[1.6fr_1fr]"}`}>
               <motion.div
                 variants={slideUp}
                 initial="hidden"

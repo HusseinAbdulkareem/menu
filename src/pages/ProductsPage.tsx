@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
-  Card,
   Form,
   Input,
   InputNumber,
@@ -20,6 +19,7 @@ import type { TableColumnsType } from "antd";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { CheckCircle2, Edit3, ImagePlus, ListTree, Package, Plus, PlusCircle, Search, Star, Trash2, TrendingUp, XCircle } from "lucide-react";
+import { StatCard } from "@/components/DashboardCards";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ProductOptionsDrawer } from "@/components/ProductOptionsDrawer";
@@ -51,7 +51,7 @@ function mapBackendErrors(
 }
 
 export function ProductsPage() {
-  const { t, lang } = useTranslation();
+  const { t } = useTranslation();
   const p = t.products;
 
   const products = useProductsStore((s) => s.products);
@@ -318,10 +318,10 @@ export function ProductsPage() {
       : 0;
 
   const stats = [
-    { title: lang === "ar" ? "إجمالي المنتجات" : "Total Products", value: products.length.toLocaleString(), hint: "+12%", icon: Package, tone: "bg-orange-50 text-brand-rust" },
-    { title: lang === "ar" ? "منتجات متوفرة" : "Available Products", value: availableCount.toLocaleString(), hint: lang === "ar" ? "نشط" : "Active", icon: CheckCircle2, tone: "bg-slate-100 text-brand-tertiary" },
-    { title: lang === "ar" ? "غير متوفرة" : "Unavailable", value: unavailableCount.toLocaleString(), hint: lang === "ar" ? "منتهي" : "Ended", icon: XCircle, tone: "bg-red-50 text-red-600" },
-    { title: lang === "ar" ? "متوسط السعر" : "Average Price", value: avgPrice.toFixed(2), hint: lang === "ar" ? "الأعلى مبيعاً" : "Top Selling", icon: TrendingUp, tone: "bg-slate-100 text-brand-tertiary" },
+    { title: p.stats.total, value: products.length.toLocaleString(), icon: Package, tone: "bg-orange-50 text-brand-rust" },
+    { title: p.stats.available, value: availableCount.toLocaleString(), icon: CheckCircle2, tone: "bg-slate-100 text-brand-tertiary" },
+    { title: p.stats.unavailable, value: unavailableCount.toLocaleString(), icon: XCircle, tone: "bg-red-50 text-red-600" },
+    { title: p.stats.averagePrice, value: avgPrice.toFixed(2), icon: TrendingUp, tone: "bg-slate-100 text-brand-tertiary" },
   ];
 
   return (
@@ -343,18 +343,14 @@ export function ProductsPage() {
 
       <div className="mb-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
-          const Icon = stat.icon;
           return (
-            <Card key={stat.title} className="border-brand-line shadow-sm">
-              <div className="flex items-start justify-between gap-4">
-                <span className="text-xs font-black text-brand-rust">{stat.hint}</span>
-                <span className={`grid h-12 w-12 place-items-center rounded-xl ${stat.tone}`}>
-                  <Icon size={21} />
-                </span>
-              </div>
-              <p className="mt-5 text-sm font-bold text-brand-tertiary">{stat.title}</p>
-              <p className="mt-1 text-2xl font-black tabular-nums text-brand-ink">{stat.value}</p>
-            </Card>
+            <StatCard
+              key={stat.title}
+              title={stat.title}
+              value={stat.value}
+              icon={stat.icon}
+              tone={stat.tone}
+            />
           );
         })}
       </div>
@@ -445,9 +441,7 @@ export function ProductsPage() {
             locale={{
               emptyText:
                 searchValue || hasActiveFilters
-                  ? lang === "ar"
-                    ? "لا توجد منتجات تطابق هذه الفلاتر"
-                    : "No products match these filters"
+                  ? p.stats.noFilterResults
                   : p.empty.title,
             }}
           />
@@ -528,7 +522,7 @@ export function ProductsPage() {
                       onClick={() => setImageUrl(null)}
                       disabled={isUploading || isSaving}
                     >
-                      حذف الصورة
+                      {p.modal.imageRemove}
                     </Button>
                   )}
                 </div>

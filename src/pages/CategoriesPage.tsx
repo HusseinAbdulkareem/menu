@@ -287,7 +287,7 @@ export function CategoriesPage() {
             dataSource={filtered}
             scroll={{ x: 860 }}
             pagination={{ pageSize: 10, showSizeChanger: false }}
-            locale={{ emptyText: query ? `لا نتائج لـ "${query}"` : c.empty.title }}
+            locale={{ emptyText: query ? c.empty.noResults(query) : c.empty.title }}
           />
         )}
       </motion.div>

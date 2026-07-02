@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   Button,
-  Card,
   Form,
   Input,
   InputNumber,
@@ -18,6 +17,7 @@ import type { TableColumnsType } from "antd";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { CheckCircle2, Copy, Edit3, Plus, QrCode, Table2, Trash2, UsersRound } from "lucide-react";
+import { StatCard } from "@/components/DashboardCards";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { QRCodeCard } from "@/components/QRCodeCard";
@@ -41,7 +41,7 @@ function mapBackendErrors(
 }
 
 export function TablesPage() {
-  const { t, lang } = useTranslation();
+  const { t } = useTranslation();
   const tb = t.tables;
 
   const tables = useTablesStore((s) => s.tables);
@@ -149,10 +149,10 @@ export function TablesPage() {
   const totalScans = tables.reduce((sum, table) => sum + table.scanCount, 0);
   const capacityTotal = tables.reduce((sum, table) => sum + (table.capacity ?? 0), 0);
   const stats = [
-    { key: "total", title: lang === "ar" ? "إجمالي الطاولات" : "Total Tables", value: tables.length.toLocaleString(), icon: Table2, tone: "bg-orange-50 text-brand-rust" },
-    { key: "active", title: lang === "ar" ? "نشط الآن" : "Active Now", value: activeCount.toLocaleString(), icon: CheckCircle2, tone: "bg-green-50 text-green-600" },
-    { key: "occupancy", title: lang === "ar" ? "نسبة الإشغال" : "Occupancy Rate", value: tables.length ? `${Math.round((activeCount / tables.length) * 100)}%` : "0%", icon: UsersRound, tone: "bg-blue-50 text-blue-600" },
-    { key: "scans", title: lang === "ar" ? "رموز QR ممسوحة" : "QR Scans", value: totalScans.toLocaleString(), icon: QrCode, tone: "bg-orange-50 text-brand-orange" },
+    { key: "total", title: tb.stats.total, value: tables.length.toLocaleString(), icon: Table2, tone: "bg-orange-50 text-brand-rust" },
+    { key: "active", title: tb.stats.active, value: activeCount.toLocaleString(), icon: CheckCircle2, tone: "bg-green-50 text-green-600" },
+    { key: "occupancy", title: tb.stats.occupancy, value: tables.length ? `${Math.round((activeCount / tables.length) * 100)}%` : "0%", icon: UsersRound, tone: "bg-blue-50 text-blue-600" },
+    { key: "scans", title: tb.stats.qrScans, value: totalScans.toLocaleString(), icon: QrCode, tone: "bg-orange-50 text-brand-orange" },
   ];
 
   const columns: TableColumnsType<TableData> = [
@@ -269,20 +269,15 @@ export function TablesPage() {
 
       <div className="mb-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
-          const Icon = stat.icon;
           return (
-            <Card key={stat.title} className="border-brand-line shadow-sm">
-              <div className="flex items-start justify-between gap-4">
-                <span className="text-xs font-black text-brand-tertiary">
-                  {stat.key === "total" ? `${capacityTotal} ${lang === "ar" ? "مقعد" : "seats"}` : ""}
-                </span>
-                <span className={`grid h-12 w-12 place-items-center rounded-xl ${stat.tone}`}>
-                  <Icon size={21} />
-                </span>
-              </div>
-              <p className="mt-5 text-sm font-bold text-brand-tertiary">{stat.title}</p>
-              <p className="mt-1 text-2xl font-black tabular-nums text-brand-ink">{stat.value}</p>
-            </Card>
+            <StatCard
+              key={stat.title}
+              title={stat.title}
+              value={stat.value}
+              icon={stat.icon}
+              tone={stat.tone}
+              detail={stat.key === "total" ? `${capacityTotal} ${tb.stats.seats}` : undefined}
+            />
           );
         })}
       </div>
