@@ -30,6 +30,10 @@ const router = Router();
  *       18:00 -> 02:00). Categories are ordered: currently-active scheduled
  *       categories first, then always-available categories, then inactive
  *       scheduled categories — sortOrder is preserved within each group.
+ *       The restaurant object additionally includes openingTime, closingTime,
+ *       closedDays, and timezone (raw stored values), plus a live isOpen,
+ *       status (OPEN | CLOSED | CLOSED_TODAY), nextOpen, and nextClose
+ *       computed from them — supporting overnight hours (e.g. 18:00 -> 02:00).
  *       No authentication required.
  *     tags: [Public]
  *     parameters:
@@ -109,6 +113,42 @@ const router = Router();
  *                         workingHours:
  *                           type: string
  *                           nullable: true
+ *                         openingTime:
+ *                           type: string
+ *                           nullable: true
+ *                           example: "08:00"
+ *                         closingTime:
+ *                           type: string
+ *                           nullable: true
+ *                           example: "23:00"
+ *                         closedDays:
+ *                           type: array
+ *                           nullable: true
+ *                           items:
+ *                             type: string
+ *                             enum: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+ *                           example: ["Friday"]
+ *                         timezone:
+ *                           type: string
+ *                           nullable: true
+ *                           example: "Asia/Baghdad"
+ *                         isOpen:
+ *                           type: boolean
+ *                           example: true
+ *                         status:
+ *                           type: string
+ *                           enum: [OPEN, CLOSED, CLOSED_TODAY]
+ *                           example: OPEN
+ *                         nextOpen:
+ *                           type: string
+ *                           nullable: true
+ *                           description: HH:mm of the next opening time, present only while closed.
+ *                           example: null
+ *                         nextClose:
+ *                           type: string
+ *                           nullable: true
+ *                           description: HH:mm of the next closing time, present only while open.
+ *                           example: "23:00"
  *                         instagram:
  *                           type: string
  *                           nullable: true

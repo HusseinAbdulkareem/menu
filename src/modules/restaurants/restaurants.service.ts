@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { ApiError } from "../../utils/ApiError";
 import { buildUniqueSlug } from "../../utils/slug";
 import { restaurantsRepository } from "./restaurants.repository";
@@ -22,9 +23,16 @@ export const restaurantsService = {
       );
     }
 
+    // Prisma's Json columns need the Prisma.JsonNull sentinel (not a plain
+    // `null`) to write an explicit SQL NULL, so closedDays is normalized here.
+    const { closedDays, ...rest } = data;
+
     return restaurantsRepository.updateByUserId(userId, {
-      ...data,
+      ...rest,
       ...(slug !== undefined ? { slug } : {}),
+      ...(closedDays !== undefined
+        ? { closedDays: closedDays === null ? Prisma.JsonNull : closedDays }
+        : {}),
     });
   },
 };

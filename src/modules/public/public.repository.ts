@@ -8,6 +8,8 @@ import { prisma } from "../../database";
  * - Categories ordered: by sortOrder ASC, then createdAt ASC. Each category's
  *   availabilityMode/availableFrom/availableTo are selected so the service
  *   layer can filter out categories outside their scheduled time window.
+ * - The restaurant's openingTime/closingTime/closedDays/timezone are selected
+ *   so the service layer can compute a live isOpen/status/nextOpen/nextClose.
  * - Each product includes its option groups (sortOrder ASC), each with its
  *   available values (sortOrder ASC) — used to render product customization.
  * - Each product also includes its extra groups (sortOrder ASC), each with its
@@ -39,6 +41,10 @@ export const publicRepository = {
         tiktok: true,
         website: true,
         selectedTemplateId: true,
+        openingTime: true,
+        closingTime: true,
+        closedDays: true,
+        timezone: true,
         categories: {
           orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
           select: {

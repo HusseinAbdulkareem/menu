@@ -1,5 +1,6 @@
 import type { AvailabilityMode } from "@prisma/client";
 import { ApiError } from "../../utils/ApiError";
+import { getRestaurantStatus, parseClosedDays } from "../../utils/restaurantStatus";
 import { isNowWithinTimeWindow } from "../../utils/timeWindow";
 import { publicRepository } from "./public.repository";
 
@@ -42,7 +43,7 @@ export const publicService = {
       throw ApiError.notFound("Restaurant not found");
     }
 
-    const { categories: rawCategories, ...restaurant } = data;
+    const { categories: rawCategories, ...restaurantData } = data;
 
     // Every category with at least one available product is returned — none
     // are hidden by schedule. Currently-active categories are just surfaced
@@ -51,6 +52,17 @@ export const publicService = {
       .filter((c) => c.products.length > 0)
       .map((c) => ({ ...c, isCurrentlyActive: computeIsCurrentlyActive(c) }))
       .sort((a, b) => groupRank(a) - groupRank(b));
+
+    // Additive fields: raw openingTime/closingTime/closedDays/timezone stay
+    // on the restaurant object, alongside the live status computed from them.
+    const restaurant = {
+      ...restaurantData,
+      ...getRestaurantStatus({
+        openingTime: restaurantData.openingTime,
+        closingTime: restaurantData.closingTime,
+        closedDays: parseClosedDays(restaurantData.closedDays),
+      }),
+    };
 
     return { restaurant, categories };
   },

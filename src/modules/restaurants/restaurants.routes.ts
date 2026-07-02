@@ -18,6 +18,10 @@ const router = Router();
  * /restaurants/me:
  *   get:
  *     summary: Get the authenticated user's restaurant
+ *     description: >
+ *       Includes openingTime, closingTime, closedDays, and timezone (raw
+ *       stored values — the computed isOpen/status/nextOpen/nextClose fields
+ *       are only exposed on the public menu endpoint).
  *     tags: [Restaurants]
  *     security:
  *       - bearerAuth: []
@@ -82,6 +86,34 @@ router.get("/me", authGuard, restaurantsController.getMe);
  *                 type: string
  *                 nullable: true
  *                 example: "Sat-Thu 10am-11pm"
+ *               openingTime:
+ *                 type: string
+ *                 nullable: true
+ *                 pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+ *                 example: "08:00"
+ *                 description: >
+ *                   HH:mm. Must be provided together with closingTime (both set,
+ *                   or both null to clear). Omit both to leave hours unchanged.
+ *               closingTime:
+ *                 type: string
+ *                 nullable: true
+ *                 pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+ *                 example: "23:00"
+ *                 description: >
+ *                   HH:mm. May be numerically earlier than openingTime for an
+ *                   overnight schedule (e.g. 18:00 -> 02:00).
+ *               closedDays:
+ *                 type: array
+ *                 nullable: true
+ *                 items:
+ *                   type: string
+ *                   enum: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+ *                 example: ["Friday"]
+ *               timezone:
+ *                 type: string
+ *                 nullable: true
+ *                 example: "Asia/Baghdad"
+ *                 description: Stored for future use — not yet applied to status calculations.
  *               instagram:
  *                 type: string
  *                 format: uri

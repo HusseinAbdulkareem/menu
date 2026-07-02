@@ -61,6 +61,10 @@ model Restaurant {
   primaryColor       String   @default("#F97316")
   secondaryColor     String   @default("#FBBF24")
   selectedTemplateId String?
+  openingTime        String?
+  closingTime        String?
+  closedDays         Json?
+  timezone           String?  @default("Asia/Baghdad")
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 

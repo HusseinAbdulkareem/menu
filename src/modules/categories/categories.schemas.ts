@@ -1,19 +1,12 @@
 import { z } from "zod";
-
-const HHMM_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+import { timeStringSchema } from "../../validators";
 
 export const availabilityModeSchema = z.enum(["always", "scheduled"]);
 
 const availabilityShape = {
   availabilityMode: availabilityModeSchema.optional(),
-  availableFrom: z
-    .string()
-    .regex(HHMM_PATTERN, "availableFrom must be in HH:mm format (e.g. 06:00)")
-    .nullish(),
-  availableTo: z
-    .string()
-    .regex(HHMM_PATTERN, "availableTo must be in HH:mm format (e.g. 23:00)")
-    .nullish(),
+  availableFrom: timeStringSchema("availableFrom").nullish(),
+  availableTo: timeStringSchema("availableTo").nullish(),
 };
 
 type AvailabilityShape = {
