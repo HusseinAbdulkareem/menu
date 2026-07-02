@@ -255,7 +255,7 @@ export function CategoriesPage() {
         variants={slideUp}
         initial="hidden"
         animate="visible"
-        className="rounded-[28px] border border-slate-950/5 bg-white p-4 shadow-sm"
+        className="rounded-xl border border-brand-line bg-white p-5 shadow-sm"
       >
         <div className="mb-4">
           <Input

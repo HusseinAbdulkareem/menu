@@ -17,8 +17,8 @@ export function DashboardPageHeader({ title, description, action }: DashboardPag
       className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
     >
       <div>
-        <h2 className="text-3xl font-black text-brand-ink sm:text-4xl">{title}</h2>
-        <p className="mt-2 max-w-2xl leading-7 text-slate-600">{description}</p>
+        <h2 className="text-3xl font-black tracking-tight text-brand-ink sm:text-[34px]">{title}</h2>
+        <p className="mt-1.5 max-w-2xl text-sm font-semibold leading-7 text-brand-tertiary">{description}</p>
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </motion.div>

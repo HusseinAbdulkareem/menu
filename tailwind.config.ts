@@ -6,17 +6,21 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          orange: "#F97316",
+          orange: "#F47521",
           amber: "#FBBF24",
-          ink: "#111827",
+          rust: "#B04A00",
+          ink: "#1A1C1E",
+          tertiary: "#6B7280",
+          surface: "#F9FAFB",
+          line: "#EFD7CA",
         },
       },
       boxShadow: {
-        premium: "0 24px 70px rgba(17, 24, 39, 0.14)",
-        glow: "0 24px 80px rgba(249, 115, 22, 0.28)",
+        premium: "0 18px 45px rgba(176, 74, 0, 0.1)",
+        glow: "0 20px 60px rgba(244, 117, 33, 0.22)",
       },
       fontFamily: {
-        sans: ["Inter", "Arial", "sans-serif"],
+        sans: ["Work Sans", "Manrope", "Inter", "Arial", "sans-serif"],
       },
     },
   },

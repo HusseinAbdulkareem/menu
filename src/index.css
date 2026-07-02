@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #111827;
+  --background: #f9fafb;
+  --foreground: #1a1c1e;
 }
 
 * {
@@ -20,7 +20,7 @@ body {
   margin: 0;
   color: var(--foreground);
   background: var(--background);
-  font-family: "Inter", Arial, sans-serif;
+  font-family: "Work Sans", "Manrope", "Inter", Arial, sans-serif;
 }
 
 a {
@@ -30,7 +30,7 @@ a {
 
 ::selection {
   color: #ffffff;
-  background: #f97316;
+  background: #f47521;
 }
 
 .ant-card {
@@ -39,4 +39,94 @@ a {
 
 .ant-btn {
   font-weight: 700;
+}
+
+.ant-layout {
+  background: #f9fafb;
+}
+
+.ant-card,
+.ant-table-wrapper .ant-table,
+.ant-modal-content,
+.ant-drawer-content {
+  border-color: #efd7ca;
+}
+
+.ant-card {
+  box-shadow: 0 10px 28px rgba(176, 74, 0, 0.05);
+}
+
+.ant-table-wrapper .ant-table {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ant-table-thead > tr > th {
+  font-weight: 800;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom-color: #f4e5dc;
+}
+
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-input,
+.ant-input-number,
+.ant-picker {
+  background-color: #fbfbfc !important;
+}
+
+.ant-input-affix-wrapper:focus,
+.ant-input-affix-wrapper-focused,
+.ant-select-focused .ant-select-selector,
+.ant-input:focus,
+.ant-input-number-focused,
+.ant-picker-focused {
+  border-color: #f47521 !important;
+  box-shadow: 0 0 0 3px rgba(244, 117, 33, 0.12) !important;
+}
+
+.ant-btn-primary {
+  background: #b04a00;
+}
+
+.ant-btn-primary:hover {
+  background: #963f00 !important;
+}
+
+.ant-tag-success {
+  color: #188345;
+  background: #e9faef;
+  border-color: transparent;
+}
+
+.ant-tag-warning {
+  color: #c81e1e;
+  background: #fff1f1;
+  border-color: transparent;
+}
+
+.dashboard-sider .ant-layout-sider-children {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.dashboard-menu .ant-menu-item {
+  color: #5f6877;
+  font-weight: 700;
+}
+
+.dashboard-menu .ant-menu-item .ant-menu-title-content {
+  letter-spacing: 0;
+}
+
+.dashboard-menu .ant-menu-item-selected {
+  border-inline-end: 4px solid #b04a00;
+  color: #b04a00;
+}
+
+.dashboard-menu .ant-menu-item-selected svg {
+  color: #b04a00;
 }

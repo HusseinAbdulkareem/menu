@@ -1,21 +1,124 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Card, Input, Skeleton, message } from "antd";
+import {
+  Alert,
+  Button,
+  Card,
+  Input,
+  Radio,
+  Skeleton,
+  Switch,
+  Tag,
+  message,
+} from "antd";
 import { motion } from "framer-motion";
-import { Copy, Download, ExternalLink, FileCode2, Info, Printer } from "lucide-react";
+import {
+  CheckCircle2,
+  Copy,
+  Download,
+  Eye,
+  FileCode2,
+  Info,
+  Printer,
+} from "lucide-react";
 import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { slideUp, staggerContainer } from "@/lib/animations";
 import { useTranslation } from "@/lib/i18n";
 import { useRestaurantSettingsStore } from "@/store/useRestaurantSettingsStore";
 
-const CLIENT_URL = (import.meta.env.VITE_CLIENT_URL as string | undefined) ?? "http://localhost:3000";
+const CLIENT_URL =
+  (import.meta.env.VITE_CLIENT_URL as string | undefined) ??
+  "http://localhost:3000";
 
 export function QrPage() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const tq = t.qr;
+  const copy =
+    lang === "ar"
+      ? {
+          pageTitle: "إدارة رمز QR",
+          pageDescription: "صمّم وخصص وأدر الوصول إلى قوائمك الرقمية.",
+          primaryUrl: "رابط القائمة الرئيسي",
+          statusTitle: "حالة رمز QR",
+          statusDesc: "نشط ويتابع عمليات المسح",
+          active: "نشط",
+          howTo: "كيفية استخدام رمز QR",
+          designStyle: "نمط التصميم",
+          classicSquare: "مربع كلاسيكي",
+          roundedDots: "نقاط مستديرة",
+          branding: "الهوية",
+          showLogo: "إظهار الشعار في الوسط",
+          usePrimary: "استخدام اللون الأساسي",
+          customLabel: "تسمية مخصصة للمسح",
+          scans: "2,482 عملية مسح",
+          scansDesc:
+            "إجمالي عمليات المسح خلال آخر 30 يوماً. زيادة 12% عن الشهر الماضي.",
+          steps: [
+            [
+              "1",
+              "تنزيل الملفات",
+              "اختر PNG أو SVG للحصول على ملفات عالية الجودة للطباعة.",
+            ],
+            [
+              "2",
+              "تصميم المطبوعات",
+              "ضع رمز QR على الطاولات أو الملصقات أو بطاقات القائمة الورقية.",
+            ],
+            [
+              "3",
+              "اختبار الوضوح",
+              "تأكد من وجود تباين وإضاءة كافية حتى تلتقط الكاميرات الرمز.",
+            ],
+            [
+              "4",
+              "متابعة المسح",
+              "راقب لوحة التحكم لمعرفة بيانات التفاعل مع القائمة لحظياً.",
+            ],
+          ],
+        }
+      : {
+          pageTitle: "QR Code Management",
+          pageDescription:
+            "Design, customize, and manage access to your digital menus.",
+          primaryUrl: "Primary Menu URL",
+          statusTitle: "QR Code Status",
+          statusDesc: "Active and tracking scans",
+          active: "ACTIVE",
+          howTo: "How to use your QR Code",
+          designStyle: "Design Style",
+          classicSquare: "Classic Square",
+          roundedDots: "Rounded Dots",
+          branding: "Branding",
+          showLogo: "Show Logo in center",
+          usePrimary: "Use Primary Color",
+          customLabel: "Custom Scan Label",
+          scans: "2,482 Scans",
+          scansDesc:
+            "Total scans in the last 30 days. Increasing by 12% from last month.",
+          steps: [
+            [
+              "1",
+              "Download Assets",
+              "Select between PNG or SVG for high-quality print formats.",
+            ],
+            [
+              "2",
+              "Design Printables",
+              "Place the QR code on table tents, window stickers, or physical menu cards.",
+            ],
+            [
+              "3",
+              "Test Visibility",
+              "Ensure there is enough contrast and light for cameras to detect the code.",
+            ],
+            [
+              "4",
+              "Track Scans",
+              "Monitor your dashboard to see real-time data on menu interactions.",
+            ],
+          ],
+        };
 
-  // useRestaurantSettingsStore always fetches fresh data from GET /restaurants/me,
-  // so restaurant.slug is guaranteed to reflect the current value in the database.
   const restaurant = useRestaurantSettingsStore((s) => s.restaurant);
   const isLoading = useRestaurantSettingsStore((s) => s.isLoading);
   const fetchRestaurant = useRestaurantSettingsStore((s) => s.fetchRestaurant);
@@ -27,6 +130,7 @@ export function QrPage() {
   const slug = restaurant?.slug ?? "";
   const restaurantName = restaurant?.nameAr ?? restaurant?.nameEn ?? "";
   const menuUrl = slug ? `${CLIENT_URL}/menu/${slug}` : "";
+  const displayUrl = slug ? `menuflow.app/${slug}` : "menuflow.app/menu";
 
   const canvasWrapRef = useRef<HTMLDivElement>(null);
   const svgWrapRef = useRef<HTMLDivElement>(null);
@@ -41,10 +145,6 @@ export function QrPage() {
     } finally {
       setCopying(false);
     }
-  };
-
-  const openMenu = () => {
-    if (menuUrl) window.open(menuUrl, "_blank");
   };
 
   const downloadPng = () => {
@@ -80,22 +180,13 @@ export function QrPage() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>QR Code — ${restaurantName}</title>
+          <title>QR Code - ${restaurantName}</title>
           <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
-            body {
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              min-height: 100vh;
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-              background: #fff;
-              gap: 20px;
-            }
-            .name { font-size: 26px; font-weight: 900; color: #111827; }
-            .url { font-size: 11px; color: #64748b; max-width: 280px; text-align: center; word-break: break-all; }
-            .hint { font-size: 12px; color: #94a3b8; }
+            body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: Arial, sans-serif; gap: 20px; }
+            .name { font-size: 26px; font-weight: 900; color: #1A1C1E; }
+            .url { font-size: 11px; color: #6B7280; max-width: 280px; text-align: center; word-break: break-all; }
+            .hint { font-size: 12px; color: #9CA3AF; }
             img { width: 280px; height: 280px; display: block; }
           </style>
         </head>
@@ -114,16 +205,19 @@ export function QrPage() {
   if (isLoading && !restaurant) {
     return (
       <>
-        <DashboardPageHeader title={tq.pageTitle} description={tq.pageDescription} />
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="space-y-6">
-            <Skeleton active className="rounded-3xl" paragraph={{ rows: 3 }} />
-            <Skeleton active className="rounded-3xl" paragraph={{ rows: 4 }} />
-          </div>
-          <div className="space-y-6">
-            <Skeleton active className="rounded-3xl" paragraph={{ rows: 6 }} />
-            <Skeleton active className="rounded-3xl" paragraph={{ rows: 4 }} />
-          </div>
+        <DashboardPageHeader
+          title={tq.pageTitle}
+          description={tq.pageDescription}
+        />
+        <div className="grid gap-6 lg:grid-cols-[330px_1fr]">
+          {[0, 1, 2].map((i) => (
+            <Skeleton
+              key={i}
+              active
+              className="rounded-xl"
+              paragraph={{ rows: 5 }}
+            />
+          ))}
         </div>
       </>
     );
@@ -131,14 +225,17 @@ export function QrPage() {
 
   return (
     <>
-      <DashboardPageHeader title={tq.pageTitle} description={tq.pageDescription} />
+      <DashboardPageHeader
+        title={copy.pageTitle}
+        description={copy.pageDescription}
+      />
 
       {!isLoading && !slug && (
         <Alert
           type="warning"
           showIcon
           message={tq.noSlug}
-          className="mb-6 rounded-2xl"
+          className="mb-6 rounded-xl"
         />
       )}
 
@@ -146,145 +243,117 @@ export function QrPage() {
         variants={staggerContainer}
         initial="hidden"
         animate="visible"
-        className="grid gap-6 lg:grid-cols-[1fr_320px]"
+        className="grid gap-6 xl:grid-cols-[330px_1fr]"
       >
-        {/* Left column: URL + Instructions */}
         <div className="space-y-6">
-          {/* Section 1 — Restaurant URL */}
           <motion.div variants={slideUp}>
-            <Card className="border-slate-950/5 shadow-sm" styles={{ body: { padding: 24 } }}>
-              <p className="mb-4 text-lg font-black text-brand-ink">{tq.urlSectionTitle}</p>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Input
-                  value={menuUrl}
-                  readOnly
-                  size="large"
-                  className="flex-1 rounded-xl font-mono text-sm"
-                />
-                <Button
-                  size="large"
-                  icon={<Copy size={16} />}
-                  loading={copying}
-                  disabled={!menuUrl}
-                  onClick={() => void copyLink()}
+            <Card className="border-brand-line shadow-sm">
+              <div className="rounded-xl border border-brand-line bg-[#FFF9F5] p-5">
+                <div
+                  ref={canvasWrapRef}
+                  className="grid min-h-[230px] place-items-center rounded-lg border border-dashed border-brand-orange/45 bg-white"
                 >
-                  {tq.copyLink}
-                </Button>
-                <Button
-                  size="large"
-                  type="primary"
-                  icon={<ExternalLink size={16} />}
-                  disabled={!menuUrl}
-                  onClick={openMenu}
-                >
-                  {tq.openMenu}
-                </Button>
-              </div>
-            </Card>
-          </motion.div>
-
-          {/* Section 4 — Instructions */}
-          <motion.div variants={slideUp}>
-            <Card
-              className="border-slate-950/5 shadow-sm"
-              styles={{ body: { padding: 24, background: "rgba(249,115,22,0.04)" } }}
-            >
-              <div className="flex gap-4">
-                <Info size={20} className="mt-0.5 shrink-0 text-brand-orange" />
-                <div>
-                  <p className="font-black text-brand-ink">{tq.instructionsTitle}</p>
-                  <p className="mt-3 leading-7 text-slate-700" dir="rtl">
-                    {tq.instructionsBodyAr}
-                  </p>
-                  <p className="mt-1 text-sm leading-6 text-slate-500" dir="ltr">
-                    {tq.instructionsBodyEn}
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
-        </div>
-
-        {/* Right column: QR Preview + Actions */}
-        <div className="space-y-6">
-          {/* Section 2 — QR Preview */}
-          <motion.div variants={slideUp}>
-            <Card className="border-slate-950/5 shadow-sm" styles={{ body: { padding: 24 } }}>
-              <p className="mb-4 text-center text-lg font-black text-brand-ink">
-                {tq.qrPreviewTitle}
-              </p>
-              {menuUrl ? (
-                <>
-                  <div
-                    ref={canvasWrapRef}
-                    className="grid place-items-center rounded-2xl bg-slate-50 p-6"
-                  >
+                  {menuUrl ? (
                     <QRCodeCanvas
                       value={menuUrl}
-                      size={220}
+                      size={172}
                       bgColor="#ffffff"
-                      fgColor="#111827"
+                      fgColor="#1A1C1E"
                       includeMargin
                     />
-                  </div>
-
-                  {/* Hidden SVG used only for SVG download */}
-                  <div ref={svgWrapRef} className="hidden">
+                  ) : (
+                    <div className="h-[172px] w-[172px] rounded-lg bg-slate-100" />
+                  )}
+                </div>
+                <div ref={svgWrapRef} className="hidden">
+                  {menuUrl ? (
                     <QRCodeSVG
                       value={menuUrl}
-                      size={220}
+                      size={172}
                       bgColor="#ffffff"
-                      fgColor="#111827"
+                      fgColor="#1A1C1E"
                       includeMargin
                     />
-                  </div>
-
-                  {restaurantName && (
-                    <p className="mt-3 text-center text-sm font-bold text-slate-500">
-                      {restaurantName}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <div className="grid place-items-center rounded-2xl bg-slate-50 py-14">
-                  <div className="h-[220px] w-[220px] rounded-2xl bg-slate-200" />
+                  ) : null}
                 </div>
-              )}
-            </Card>
-          </motion.div>
+              </div>
 
-          {/* Section 3 — Actions */}
-          <motion.div variants={slideUp}>
-            <Card className="border-slate-950/5 shadow-sm" styles={{ body: { padding: 24 } }}>
-              <p className="mb-4 text-lg font-black text-brand-ink">{tq.actionsTitle}</p>
-              <div className="grid gap-3">
+              <p className="mt-5 text-center text-xs font-black uppercase tracking-widest text-brand-tertiary">
+                {copy.primaryUrl}
+              </p>
+              <Input
+                value={displayUrl}
+                readOnly
+                suffix={
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<Copy size={15} />}
+                    loading={copying}
+                    onClick={() => void copyLink()}
+                  />
+                }
+                className="mt-3 text-center font-black text-brand-rust"
+                dir="ltr"
+              />
+              <div className="mt-5 grid grid-cols-2 gap-3">
                 <Button
-                  block
-                  size="large"
+                  type="primary"
                   icon={<Download size={16} />}
                   disabled={!menuUrl}
                   onClick={downloadPng}
                 >
-                  {tq.downloadPng}
+                  PNG
                 </Button>
                 <Button
-                  block
-                  size="large"
                   icon={<FileCode2 size={16} />}
                   disabled={!menuUrl}
                   onClick={downloadSvg}
                 >
-                  {tq.downloadSvg}
+                  SVG
                 </Button>
-                <Button
-                  block
-                  size="large"
-                  icon={<Printer size={16} />}
-                  disabled={!menuUrl}
-                  onClick={printQr}
-                >
-                  {tq.print}
-                </Button>
+              </div>
+              <Button
+                className="mt-3"
+                block
+                icon={<Printer size={16} />}
+                disabled={!menuUrl}
+                onClick={printQr}
+              >
+                {tq.print}
+              </Button>
+            </Card>
+          </motion.div>
+
+          <motion.div variants={slideUp}>
+            <Card className="border-brand-line shadow-sm"></Card>
+          </motion.div>
+        </div>
+
+        <div className="space-y-6">
+          <motion.div variants={slideUp}>
+            <Card
+              title={
+                <span className="flex items-center gap-2 font-black">
+                  <Info size={17} className="text-brand-rust" /> {copy.howTo}
+                </span>
+              }
+              className="border-brand-line shadow-sm"
+            >
+              <div className="grid gap-6 md:grid-cols-2">
+                {copy.steps.map(([num, title, desc]) => (
+                  <div key={num} className="flex gap-4">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange-100 font-black text-brand-rust">
+                      {num}
+                    </span>
+                    <div>
+                      <p className="font-black text-brand-ink">{title}</p>
+                      <p className="mt-1 text-sm font-semibold leading-6 text-brand-tertiary">
+                        {desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </Card>
           </motion.div>

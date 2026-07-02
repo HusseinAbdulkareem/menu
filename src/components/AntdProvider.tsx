@@ -19,30 +19,53 @@ export function AntdProvider({ children }: AntdProviderProps) {
       locale={locale}
       theme={{
         token: {
-          colorPrimary: "#F97316",
-          colorInfo: "#F97316",
-          colorText: "#111827",
-          colorBorder: "rgba(17, 24, 39, 0.1)",
-          borderRadius: 16,
-          fontFamily: "Inter, Arial, sans-serif",
+          colorPrimary: "#B04A00",
+          colorInfo: "#F47521",
+          colorText: "#1A1C1E",
+          colorTextSecondary: "#6B7280",
+          colorBorder: "#EFD7CA",
+          colorBgLayout: "#F9FAFB",
+          colorBgContainer: "#FFFFFF",
+          borderRadius: 10,
+          fontFamily: "Work Sans, Manrope, Inter, Arial, sans-serif",
         },
         components: {
           Button: {
-            borderRadius: 999,
+            borderRadius: 8,
             controlHeight: 44,
             paddingInline: 22,
+            primaryShadow: "0 8px 18px rgba(176, 74, 0, 0.18)",
           },
           Card: {
-            borderRadiusLG: 24,
+            borderRadiusLG: 12,
             paddingLG: 24,
           },
           Menu: {
-            itemSelectedBg: "#fff7ed",
-            itemSelectedColor: "#c2410c",
-            itemHoverBg: "#fafafa",
-            itemHoverColor: "#ea580c",
-            itemBorderRadius: 12,
-            itemMarginBlock: 2,
+            itemSelectedBg: "#FFF8F3",
+            itemSelectedColor: "#B04A00",
+            itemHoverBg: "#FFF8F3",
+            itemHoverColor: "#B04A00",
+            itemBorderRadius: 8,
+            itemMarginBlock: 5,
+            itemHeight: 44,
+            iconSize: 18,
+          },
+          Input: {
+            borderRadius: 10,
+            controlHeightLG: 48,
+          },
+          Select: {
+            borderRadius: 10,
+            controlHeightLG: 44,
+          },
+          Table: {
+            borderColor: "#F1DED3",
+            headerBg: "#FAFAFA",
+            headerColor: "#6B7280",
+            rowHoverBg: "#FFF8F3",
+          },
+          Tag: {
+            borderRadiusSM: 999,
           },
         },
       }}

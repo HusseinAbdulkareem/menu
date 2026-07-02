@@ -1,10 +1,20 @@
 import { useState } from "react";
-import { Avatar, Badge, Button, Drawer, Dropdown, Layout, Menu, Tooltip } from "antd";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Drawer,
+  Dropdown,
+  Layout,
+  Menu,
+  Tooltip,
+} from "antd";
 import type { MenuProps } from "antd";
 import { motion } from "framer-motion";
 import {
   Bell,
   ChevronRight,
+  CircleX,
   Grid3X3,
   Languages,
   LayoutDashboard,
@@ -13,6 +23,7 @@ import {
   Package,
   Palette,
   QrCode,
+  Search,
   Settings,
   Sparkles,
   Table2,
@@ -43,13 +54,17 @@ function DashboardMenu({ onNavigate }: { onNavigate?: () => void }) {
     menuItems
       .map((item) => item.key)
       .sort((a, b) => b.length - a.length)
-      .find((key) => (key === "/" ? pathname === "/" : pathname === key || pathname.startsWith(`${key}/`))) ?? "/";
+      .find((key) =>
+        key === "/"
+          ? pathname === "/"
+          : pathname === key || pathname.startsWith(`${key}/`),
+      ) ?? "/";
 
   return (
     <Menu
       mode="inline"
       selectedKeys={[selectedKey]}
-      className="border-0 bg-transparent font-bold"
+      className="dashboard-menu border-0 bg-transparent font-bold"
       items={menuItems.map((item) => {
         const Icon = item.icon;
         return {
@@ -68,11 +83,23 @@ function DashboardMenu({ onNavigate }: { onNavigate?: () => void }) {
 
 function SidebarBrand({ collapsed }: { collapsed: boolean }) {
   return (
-    <Link to="/" className="flex h-16 items-center gap-3 px-4">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-ink text-brand-amber shadow-premium">
-        <Sparkles size={21} />
+    <Link
+      to="/"
+      className="flex h-[92px] items-center justify-center gap-3 px-5 text-center"
+    >
+      {!collapsed ? (
+        <span className="min-w-0">
+          <span className="block text-2xl font-black leading-none text-brand-rust">
+            MenuFlow
+          </span>
+          <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-brand-ink/70">
+            Culinary SaaS
+          </span>
+        </span>
+      ) : null}
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-brand-rust text-white shadow-premium">
+        <CircleX size={25} strokeWidth={3} />
       </span>
-      {!collapsed ? <span className="text-xl font-black text-brand-ink">MenuFlow</span> : null}
     </Link>
   );
 }
@@ -82,18 +109,20 @@ export function DashboardShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const user = useAuthStore((s) => s.user);
-  const restaurant = useAuthStore((s) => s.restaurant);
   const logout = useAuthStore((s) => s.logout);
 
   const { t, lang, setLang, dir } = useTranslation();
 
   const avatarLetter = user?.fullName?.charAt(0).toUpperCase() ?? "؟";
   const displayName = user?.fullName ?? "";
-  const restaurantName = restaurant?.nameAr ?? restaurant?.nameEn ?? "MenuFlow";
 
   const profileItems: MenuProps["items"] = [
     { key: "profile", icon: <UserRound size={16} />, label: t.shell.profile },
-    { key: "settings", icon: <Settings size={16} />, label: <Link to="/settings">{t.sidebar.settings}</Link> },
+    {
+      key: "settings",
+      icon: <Settings size={16} />,
+      label: <Link to="/settings">{t.sidebar.settings}</Link>,
+    },
     { type: "divider" },
     {
       key: "logout",
@@ -106,7 +135,7 @@ export function DashboardShell() {
   const isRTL = lang === "ar";
 
   return (
-    <Layout className="min-h-screen bg-slate-50" dir={dir}>
+    <Layout className="min-h-screen bg-brand-surface" dir={dir}>
       <motion.div
         initial={{ x: isRTL ? 28 : -28, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
@@ -117,18 +146,46 @@ export function DashboardShell() {
           width={276}
           collapsedWidth={92}
           collapsed={collapsed}
-          className="!fixed bottom-0 start-0 top-0 z-40 border-e border-slate-950/5 !bg-white"
+          className="dashboard-sider !fixed bottom-0 start-0 top-0 z-40 border-e border-brand-line !bg-white"
           trigger={null}
         >
           <SidebarBrand collapsed={collapsed} />
-          <div className="px-3 py-4">
+          <div className="px-5 py-2">
             <DashboardMenu />
+          </div>
+          <div className="absolute bottom-6 left-5 right-5">
+            <Dropdown
+              menu={{ items: profileItems }}
+              placement="top"
+              trigger={["click"]}
+            >
+              <button className="flex w-full items-center gap-3 rounded-xl border border-brand-line bg-brand-surface px-3 py-3 text-start transition hover:border-brand-orange">
+                <Avatar size={42} className="bg-brand-rust font-black">
+                  {avatarLetter}
+                </Avatar>
+                {!collapsed ? (
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-black text-brand-ink">
+                      {displayName || "MenuFlow"}
+                    </span>
+                    <span className="block truncate text-xs font-bold text-brand-tertiary">
+                      {t.shell.profile}
+                    </span>
+                  </span>
+                ) : null}
+                {!collapsed ? (
+                  <LogOut size={18} className="text-brand-tertiary" />
+                ) : null}
+              </button>
+            </Dropdown>
           </div>
         </Sider>
       </motion.div>
 
-      <Layout className={`min-h-screen transition-all duration-300 ${collapsed ? "lg:ms-[92px]" : "lg:ms-[276px]"}`}>
-        <Header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-950/5 !bg-white/90 px-4 backdrop-blur-2xl sm:px-6">
+      <Layout
+        className={`min-h-screen transition-all duration-300 ${collapsed ? "lg:ms-[92px]" : "lg:ms-[276px]"}`}
+      >
+        <Header className="sticky top-0 z-30 flex h-[66px] items-center justify-between border-b border-brand-line !bg-white/95 px-4 backdrop-blur-2xl sm:px-7">
           <div className="flex items-center gap-2">
             <Button
               className="lg:hidden"
@@ -137,7 +194,9 @@ export function DashboardShell() {
               onClick={() => setDrawerOpen(true)}
               aria-label={t.shell.openMenu}
             />
-            <Tooltip title={collapsed ? t.shell.expandMenu : t.shell.collapseMenu}>
+            <Tooltip
+              title={collapsed ? t.shell.expandMenu : t.shell.collapseMenu}
+            >
               <Button
                 className="hidden lg:inline-flex"
                 type="text"
@@ -151,26 +210,31 @@ export function DashboardShell() {
                 aria-label={t.shell.collapseMenu}
               />
             </Tooltip>
-            <div className="flex flex-col leading-none">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-brand-orange">
-                {t.sidebar.header}
+          </div>
+
+          <div className="mx-3 hidden max-w-md flex-1 lg:block">
+            <div className="flex h-11 items-center gap-3 rounded-full border border-transparent bg-brand-surface px-5 text-sm font-bold text-brand-tertiary">
+              <Search size={18} />
+              <span>
+                {lang === "ar"
+                  ? "البحث عن منتج أو طاولة..."
+                  : "Search for a product or table..."}
               </span>
-              <h1 className="mt-0.5 text-base font-black text-brand-ink sm:text-lg">
-                {restaurantName}
-              </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Tooltip title={lang === "ar" ? "Switch to English" : "التبديل للعربية"}>
+          <div className="flex items-center gap-3">
+            <Tooltip
+              title={lang === "ar" ? "Switch to English" : "التبديل للعربية"}
+            >
               <Button
-                type="text"
+                type="default"
                 size="small"
                 icon={<Languages size={16} />}
                 onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-                className="font-black"
+                className="rounded-full border-brand-line font-black"
               >
-                {lang === "ar" ? "EN" : "عر"}
+                {lang === "ar" ? "English" : "العربية"}
               </Button>
             </Tooltip>
             <Tooltip title={t.shell.notifications}>
@@ -185,21 +249,29 @@ export function DashboardShell() {
                 aria-label={t.shell.notifications}
               />
             </Tooltip>
-            <Dropdown menu={{ items: profileItems }} placement="bottomLeft" trigger={["click"]}>
+            <Dropdown
+              menu={{ items: profileItems }}
+              placement="bottomLeft"
+              trigger={["click"]}
+            >
               <button className="flex items-center gap-3 rounded-full border border-slate-950/5 bg-white px-2 py-1 shadow-sm transition hover:shadow-premium">
-                <Avatar className="bg-brand-orange font-black">{avatarLetter}</Avatar>
-                <span className="hidden text-sm font-black text-brand-ink sm:inline">{displayName}</span>
+                <Avatar className="bg-brand-orange font-black">
+                  {avatarLetter}
+                </Avatar>
+                <span className="hidden text-sm font-black text-brand-ink xl:inline">
+                  {displayName}
+                </span>
               </button>
             </Dropdown>
           </div>
         </Header>
 
-        <Content className="p-4 sm:p-6">
+        <Content className="p-4 sm:p-7">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: "easeOut" }}
-            className="mx-auto max-w-7xl"
+            className="mx-auto max-w-[1180px]"
           >
             <Outlet />
           </motion.div>

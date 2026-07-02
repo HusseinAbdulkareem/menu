@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Button,
+  Card,
   Form,
   Input,
   InputNumber,
@@ -16,7 +17,7 @@ import {
 import type { TableColumnsType } from "antd";
 import axios from "axios";
 import { motion } from "framer-motion";
-import { Copy, Edit3, Plus, QrCode, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, Edit3, Plus, QrCode, Table2, Trash2, UsersRound } from "lucide-react";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { QRCodeCard } from "@/components/QRCodeCard";
@@ -40,7 +41,7 @@ function mapBackendErrors(
 }
 
 export function TablesPage() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const tb = t.tables;
 
   const tables = useTablesStore((s) => s.tables);
@@ -143,6 +144,16 @@ export function TablesPage() {
       void message.error(t.errors.generic);
     }
   };
+
+  const activeCount = tables.filter((table) => table.isActive).length;
+  const totalScans = tables.reduce((sum, table) => sum + table.scanCount, 0);
+  const capacityTotal = tables.reduce((sum, table) => sum + (table.capacity ?? 0), 0);
+  const stats = [
+    { key: "total", title: lang === "ar" ? "إجمالي الطاولات" : "Total Tables", value: tables.length.toLocaleString(), icon: Table2, tone: "bg-orange-50 text-brand-rust" },
+    { key: "active", title: lang === "ar" ? "نشط الآن" : "Active Now", value: activeCount.toLocaleString(), icon: CheckCircle2, tone: "bg-green-50 text-green-600" },
+    { key: "occupancy", title: lang === "ar" ? "نسبة الإشغال" : "Occupancy Rate", value: tables.length ? `${Math.round((activeCount / tables.length) * 100)}%` : "0%", icon: UsersRound, tone: "bg-blue-50 text-blue-600" },
+    { key: "scans", title: lang === "ar" ? "رموز QR ممسوحة" : "QR Scans", value: totalScans.toLocaleString(), icon: QrCode, tone: "bg-orange-50 text-brand-orange" },
+  ];
 
   const columns: TableColumnsType<TableData> = [
     {
@@ -256,11 +267,31 @@ export function TablesPage() {
         }
       />
 
+      <div className="mb-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Card key={stat.title} className="border-brand-line shadow-sm">
+              <div className="flex items-start justify-between gap-4">
+                <span className="text-xs font-black text-brand-tertiary">
+                  {stat.key === "total" ? `${capacityTotal} ${lang === "ar" ? "مقعد" : "seats"}` : ""}
+                </span>
+                <span className={`grid h-12 w-12 place-items-center rounded-xl ${stat.tone}`}>
+                  <Icon size={21} />
+                </span>
+              </div>
+              <p className="mt-5 text-sm font-bold text-brand-tertiary">{stat.title}</p>
+              <p className="mt-1 text-2xl font-black tabular-nums text-brand-ink">{stat.value}</p>
+            </Card>
+          );
+        })}
+      </div>
+
       <motion.div
         variants={slideUp}
         initial="hidden"
         animate="visible"
-        className="rounded-[28px] border border-slate-950/5 bg-white p-4 shadow-sm"
+        className="rounded-xl border border-brand-line bg-white p-5 shadow-sm"
       >
         {isLoading ? (
           <div className="space-y-3 p-4">
