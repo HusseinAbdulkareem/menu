@@ -57,6 +57,7 @@ const ar = {
       business: "إعدادات العمل",
       social: "الروابط الاجتماعية",
       appearance: "المظهر والألوان",
+      openingHours: "ساعات عمل المطعم",
     },
 
     fields: {
@@ -88,6 +89,21 @@ const ar = {
       websitePlaceholder: "https://yourrestaurant.com",
       primaryColor: "اللون الأساسي",
       secondaryColor: "اللون الثانوي",
+      openingTime: "وقت الفتح",
+      closingTime: "وقت الإغلاق",
+      closedDays: "أيام الإغلاق",
+      timezone: "المنطقة الزمنية",
+      timeFormatHint: "بتنسيق 24 ساعة (HH:mm)",
+    },
+
+    days: {
+      Sunday: "الأحد",
+      Monday: "الإثنين",
+      Tuesday: "الثلاثاء",
+      Wednesday: "الأربعاء",
+      Thursday: "الخميس",
+      Friday: "الجمعة",
+      Saturday: "السبت",
     },
 
     upload: {
@@ -125,6 +141,18 @@ const ar = {
       nameRequired: "اكتب اسم المطعم",
       emailInvalid: "أدخل بريداً إلكترونياً صحيحاً",
       urlInvalid: "أدخل رابطاً صحيحاً يبدأ بـ https://",
+      openingTimeRequired: "وقت الفتح مطلوب عند تحديد وقت الإغلاق",
+      closingTimeRequired: "وقت الإغلاق مطلوب عند تحديد وقت الفتح",
+      timesEqual: "يجب أن يختلف وقت الإغلاق عن وقت الفتح",
+    },
+
+    status: {
+      title: "الحالة الحالية",
+      openNow: "مفتوح الآن",
+      closed: "مغلق",
+      closedToday: "مغلق اليوم",
+      closesAt: (time: string) => `يغلق الساعة ${time}`,
+      opensAt: (time: string) => `يفتح الساعة ${time}`,
     },
   },
   categories: {
@@ -759,6 +787,7 @@ const en = {
       business: "Business Settings",
       social: "Social Links",
       appearance: "Appearance & Colors",
+      openingHours: "Restaurant Opening Hours",
     },
 
     fields: {
@@ -790,6 +819,21 @@ const en = {
       websitePlaceholder: "https://yourrestaurant.com",
       primaryColor: "Primary Color",
       secondaryColor: "Secondary Color",
+      openingTime: "Opening Time",
+      closingTime: "Closing Time",
+      closedDays: "Closed Days",
+      timezone: "Timezone",
+      timeFormatHint: "24-hour format (HH:mm)",
+    },
+
+    days: {
+      Sunday: "Sunday",
+      Monday: "Monday",
+      Tuesday: "Tuesday",
+      Wednesday: "Wednesday",
+      Thursday: "Thursday",
+      Friday: "Friday",
+      Saturday: "Saturday",
     },
 
     upload: {
@@ -827,6 +871,18 @@ const en = {
       nameRequired: "Restaurant name is required",
       emailInvalid: "Please enter a valid email address",
       urlInvalid: "Please enter a valid URL starting with https://",
+      openingTimeRequired: "Opening time is required when closing time is set",
+      closingTimeRequired: "Closing time is required when opening time is set",
+      timesEqual: "Closing time must differ from opening time",
+    },
+
+    status: {
+      title: "Current Status",
+      openNow: "Open Now",
+      closed: "Closed",
+      closedToday: "Closed Today",
+      closesAt: (time: string) => `Closes at ${time}`,
+      opensAt: (time: string) => `Opens at ${time}`,
     },
   },
   categories: {
