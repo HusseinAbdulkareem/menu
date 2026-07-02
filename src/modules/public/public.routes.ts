@@ -18,16 +18,18 @@ const router = Router();
  *   get:
  *     summary: Get the full public menu for a restaurant
  *     description: >
- *       Returns the restaurant info plus all categories (with sortOrder ASC)
- *       and their available products (featured first, then newest). Each
- *       product includes its customization option groups (with values) and
- *       its extra groups (with extras) for optional add-ons.
- *       Categories with zero available products are excluded. Categories with
- *       availabilityMode "scheduled" are also excluded unless the current
- *       server time falls within [availableFrom, availableTo) — including
- *       overnight windows such as 18:00 -> 02:00. The availabilityMode,
- *       availableFrom, and availableTo fields are internal scheduling data
- *       and are not included in the response.
+ *       Returns the restaurant info plus all categories and their available
+ *       products (featured first, then newest). Each product includes its
+ *       customization option groups (with values) and its extra groups (with
+ *       extras) for optional add-ons.
+ *       Categories with zero available products are excluded, but no category
+ *       is ever hidden based on its schedule — every time-based category is
+ *       always returned so customers can still browse the full menu. Each
+ *       category includes isCurrentlyActive, computed from availabilityMode/
+ *       availableFrom/availableTo (supports overnight windows such as
+ *       18:00 -> 02:00). Categories are ordered: currently-active scheduled
+ *       categories first, then always-available categories, then inactive
+ *       scheduled categories — sortOrder is preserved within each group.
  *       No authentication required.
  *     tags: [Public]
  *     parameters:
@@ -139,6 +141,26 @@ const router = Router();
  *                           sortOrder:
  *                             type: integer
  *                             example: 1
+ *                           availabilityMode:
+ *                             type: string
+ *                             enum: [always, scheduled]
+ *                             example: scheduled
+ *                           availableFrom:
+ *                             type: string
+ *                             nullable: true
+ *                             example: "06:00"
+ *                           availableTo:
+ *                             type: string
+ *                             nullable: true
+ *                             example: "11:00"
+ *                           isCurrentlyActive:
+ *                             type: boolean
+ *                             description: >
+ *                               True for "always" categories, or "scheduled"
+ *                               categories whose window currently includes the
+ *                               server time. Used purely for ordering — the
+ *                               category is returned either way.
+ *                             example: true
  *                           products:
  *                             type: array
  *                             items:
