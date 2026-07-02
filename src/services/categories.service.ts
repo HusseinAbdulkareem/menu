@@ -1,11 +1,16 @@
 import { api } from "./api";
 
+export type AvailabilityMode = "always" | "scheduled";
+
 export interface CategoryData {
   id: string;
   restaurantId: string;
   nameAr: string;
   nameEn: string;
   sortOrder: number;
+  availabilityMode: AvailabilityMode;
+  availableFrom: string | null;
+  availableTo: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -14,12 +19,18 @@ export interface CreateCategoryPayload {
   nameAr: string;
   nameEn: string;
   sortOrder?: number;
+  availabilityMode?: AvailabilityMode;
+  availableFrom?: string | null;
+  availableTo?: string | null;
 }
 
 export interface UpdateCategoryPayload {
   nameAr?: string;
   nameEn?: string;
   sortOrder?: number;
+  availabilityMode?: AvailabilityMode;
+  availableFrom?: string | null;
+  availableTo?: string | null;
 }
 
 interface ApiResponse<T> {

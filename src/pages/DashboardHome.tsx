@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
+import { MenuAnalyticsSection } from "@/components/MenuAnalyticsSection";
 import { cardHover, slideUp, staggerContainer, viewport } from "@/lib/animations";
 import { useTranslation } from "@/lib/i18n";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -271,6 +272,8 @@ export function DashboardHome() {
           </Card>
         </motion.div>
       </div>
+
+      <MenuAnalyticsSection />
     </>
   );
 }

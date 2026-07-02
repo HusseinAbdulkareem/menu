@@ -136,6 +136,7 @@ const ar = {
       nameAr: "الاسم (عربي)",
       nameEn: "الاسم (إنجليزي)",
       sortOrder: "الترتيب",
+      availability: "التوفر",
       actions: "إجراءات",
     },
     modal: {
@@ -169,10 +170,21 @@ const ar = {
     validation: {
       nameArRequired: "اسم التصنيف بالعربي مطلوب",
       nameEnRequired: "اسم التصنيف بالإنجليزي مطلوب",
+      availableFromRequired: "وقت البدء مطلوب عند اختيار الجدولة",
+      availableToRequired: "وقت الانتهاء مطلوب عند اختيار الجدولة",
+      timesEqual: "يجب أن يختلف وقت الانتهاء عن وقت البدء",
     },
     actions: {
       edit: "تعديل",
       delete: "حذف",
+    },
+    availability: {
+      sectionTitle: "توفر التصنيف",
+      always: "متاح دائماً",
+      scheduled: "مجدول",
+      availableFrom: "متاح من",
+      availableTo: "متاح إلى",
+      timeFormatHint: "بتنسيق 24 ساعة (HH:mm)",
     },
   },
   products: {
@@ -574,6 +586,36 @@ const ar = {
       qrScan: "مسحة QR",
     },
   },
+  analytics: {
+    sectionTitle: "تحليلات المنيو",
+    sectionDescription: "تعرّف على عدد الزبائن الذين فتحوا قائمة QR الخاصة بمطعمك.",
+    rangeLabel: "الفترة",
+    range7: "آخر 7 أيام",
+    range30: "آخر 30 يوماً",
+    range90: "آخر 90 يوماً",
+    summary: {
+      total: "إجمالي المشاهدات",
+      today: "اليوم",
+      thisWeek: "هذا الأسبوع",
+      thisMonth: "هذا الشهر",
+    },
+    chart: {
+      title: "الزيارات اليومية",
+      views: "مشاهدة",
+    },
+    devices: {
+      title: "الأجهزة",
+      mobile: "الجوال",
+      tablet: "الجهاز اللوحي",
+      desktop: "سطح المكتب",
+      unknown: "غير معروف",
+      views: "مشاهدة",
+    },
+    empty: {
+      title: "لا توجد زيارات بعد",
+      description: "لم تستقبل قائمتك أي زيارات حتى الآن.",
+    },
+  },
   menuBuilder: {
     pageTitle: "منشئ القائمة",
     pageDesc: "ابنِ ترتيب المنيو وعدّل المنتجات مباشرةً من لوحة التحكم.",
@@ -796,6 +838,7 @@ const en = {
       nameAr: "Name (Arabic)",
       nameEn: "Name (English)",
       sortOrder: "Order",
+      availability: "Availability",
       actions: "Actions",
     },
     modal: {
@@ -829,10 +872,21 @@ const en = {
     validation: {
       nameArRequired: "Arabic name is required",
       nameEnRequired: "English name is required",
+      availableFromRequired: "Start time is required when scheduled",
+      availableToRequired: "End time is required when scheduled",
+      timesEqual: "End time must differ from start time",
     },
     actions: {
       edit: "Edit",
       delete: "Delete",
+    },
+    availability: {
+      sectionTitle: "Category Availability",
+      always: "Always Available",
+      scheduled: "Scheduled",
+      availableFrom: "Available From",
+      availableTo: "Available To",
+      timeFormatHint: "24-hour format (HH:mm)",
     },
   },
   products: {
@@ -1232,6 +1286,36 @@ const en = {
       active: "Active",
       inactive: "Inactive",
       qrScan: "QR Scan",
+    },
+  },
+  analytics: {
+    sectionTitle: "Menu Analytics",
+    sectionDescription: "See how many customers opened your QR menu.",
+    rangeLabel: "Range",
+    range7: "Last 7 days",
+    range30: "Last 30 days",
+    range90: "Last 90 days",
+    summary: {
+      total: "Total Views",
+      today: "Today",
+      thisWeek: "This Week",
+      thisMonth: "This Month",
+    },
+    chart: {
+      title: "Daily Visits",
+      views: "views",
+    },
+    devices: {
+      title: "Devices",
+      mobile: "Mobile",
+      tablet: "Tablet",
+      desktop: "Desktop",
+      unknown: "Unknown",
+      views: "views",
+    },
+    empty: {
+      title: "No visits yet",
+      description: "Your menu has not received any visits yet.",
     },
   },
   menuBuilder: {

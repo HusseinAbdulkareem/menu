@@ -4,14 +4,18 @@ import {
   Form,
   InputNumber,
   Modal,
+  Radio,
   Skeleton,
   Space,
   Table,
+  Tag,
+  TimePicker,
   Input,
   message,
 } from "antd";
 import type { TableColumnsType } from "antd";
 import axios from "axios";
+import dayjs, { type Dayjs } from "dayjs";
 import { motion } from "framer-motion";
 import { Edit3, Plus, Search, Trash2 } from "lucide-react";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
@@ -19,12 +23,17 @@ import { EmptyState } from "@/components/EmptyState";
 import { useTranslation } from "@/lib/i18n";
 import { slideUp } from "@/lib/animations";
 import { useCategoriesStore } from "@/store/useCategoriesStore";
-import type { CategoryData } from "@/services/categories.service";
+import type { AvailabilityMode, CategoryData } from "@/services/categories.service";
+
+const TIME_FORMAT = "HH:mm";
 
 interface CategoryFormValues {
   nameAr: string;
   nameEn: string;
   sortOrder?: number;
+  availabilityMode: AvailabilityMode;
+  availableFrom?: Dayjs | null;
+  availableTo?: Dayjs | null;
 }
 
 function mapBackendErrors(
@@ -68,6 +77,7 @@ export function CategoriesPage() {
   const openAddModal = () => {
     setEditingCategory(null);
     form.resetFields();
+    form.setFieldsValue({ availabilityMode: "always" });
     setModalOpen(true);
   };
 
@@ -77,17 +87,29 @@ export function CategoriesPage() {
       nameAr: category.nameAr,
       nameEn: category.nameEn,
       sortOrder: category.sortOrder,
+      availabilityMode: category.availabilityMode,
+      availableFrom: category.availableFrom ? dayjs(category.availableFrom, TIME_FORMAT) : null,
+      availableTo: category.availableTo ? dayjs(category.availableTo, TIME_FORMAT) : null,
     });
     setModalOpen(true);
   };
 
   const handleSubmit = async (values: CategoryFormValues) => {
+    const isScheduled = values.availabilityMode === "scheduled";
+    const payload = {
+      nameAr: values.nameAr,
+      nameEn: values.nameEn,
+      sortOrder: values.sortOrder,
+      availabilityMode: values.availabilityMode,
+      availableFrom: isScheduled && values.availableFrom ? values.availableFrom.format(TIME_FORMAT) : null,
+      availableTo: isScheduled && values.availableTo ? values.availableTo.format(TIME_FORMAT) : null,
+    };
     try {
       if (editingCategory) {
-        await updateCategory(editingCategory.id, values);
+        await updateCategory(editingCategory.id, payload);
         void message.success(c.toast.updated);
       } else {
-        await createCategory(values);
+        await createCategory(payload);
         void message.success(c.toast.created);
       }
       setModalOpen(false);
@@ -162,6 +184,28 @@ export function CategoriesPage() {
       render: (value: number) => (
         <span className="font-mono text-sm text-slate-500">{value}</span>
       ),
+    },
+    {
+      title: c.columns.availability,
+      key: "availability",
+      width: 180,
+      render: (_, record) =>
+        record.availabilityMode === "scheduled" ? (
+          <div className="flex flex-col items-start gap-1">
+            <Tag color="purple" className="m-0">
+              {c.availability.scheduled}
+            </Tag>
+            {record.availableFrom && record.availableTo && (
+              <span className="font-mono text-xs font-bold text-slate-500" dir="ltr">
+                {record.availableFrom} → {record.availableTo}
+              </span>
+            )}
+          </div>
+        ) : (
+          <Tag color="success" className="m-0">
+            {c.availability.always}
+          </Tag>
+        ),
     },
     {
       title: c.columns.actions,
@@ -241,7 +285,7 @@ export function CategoriesPage() {
             rowKey="id"
             columns={columns}
             dataSource={filtered}
-            scroll={{ x: 680 }}
+            scroll={{ x: 860 }}
             pagination={{ pageSize: 10, showSizeChanger: false }}
             locale={{ emptyText: query ? `لا نتائج لـ "${query}"` : c.empty.title }}
           />
@@ -297,6 +341,109 @@ export function CategoriesPage() {
                 placeholder={c.modal.sortOrderPlaceholder}
               />
             </Form.Item>
+
+            <div className="mt-2 border-t border-slate-950/5 pt-4">
+              <p className="mb-3 text-sm font-black text-brand-ink">
+                {c.availability.sectionTitle}
+              </p>
+
+              <Form.Item name="availabilityMode" rules={[{ required: true }]}>
+                <Radio.Group
+                  optionType="button"
+                  buttonStyle="solid"
+                  className="flex"
+                  onChange={(e) => {
+                    if (e.target.value === "always") {
+                      form.setFieldsValue({ availableFrom: null, availableTo: null });
+                    }
+                  }}
+                >
+                  <Radio.Button value="always" className="flex-1 text-center">
+                    {c.availability.always}
+                  </Radio.Button>
+                  <Radio.Button value="scheduled" className="flex-1 text-center">
+                    {c.availability.scheduled}
+                  </Radio.Button>
+                </Radio.Group>
+              </Form.Item>
+
+              <Form.Item
+                noStyle
+                shouldUpdate={(prev, cur) => prev.availabilityMode !== cur.availabilityMode}
+              >
+                {({ getFieldValue }) =>
+                  getFieldValue("availabilityMode") === "scheduled" ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-4">
+                        <Form.Item
+                          label={c.availability.availableFrom}
+                          name="availableFrom"
+                          dependencies={["availabilityMode"]}
+                          rules={[
+                            ({ getFieldValue: getField }) => ({
+                              validator(_, value: Dayjs | null | undefined) {
+                                if (getField("availabilityMode") !== "scheduled" || value) {
+                                  return Promise.resolve();
+                                }
+                                return Promise.reject(
+                                  new Error(c.validation.availableFromRequired),
+                                );
+                              },
+                            }),
+                          ]}
+                        >
+                          <TimePicker
+                            size="large"
+                            className="w-full"
+                            format={TIME_FORMAT}
+                            minuteStep={5}
+                            placeholder={c.availability.availableFrom}
+                          />
+                        </Form.Item>
+                        <Form.Item
+                          label={c.availability.availableTo}
+                          name="availableTo"
+                          dependencies={["availabilityMode", "availableFrom"]}
+                          rules={[
+                            ({ getFieldValue: getField }) => ({
+                              validator(_, value: Dayjs | null | undefined) {
+                                if (getField("availabilityMode") !== "scheduled") {
+                                  return Promise.resolve();
+                                }
+                                if (!value) {
+                                  return Promise.reject(
+                                    new Error(c.validation.availableToRequired),
+                                  );
+                                }
+                                const from = getField("availableFrom") as
+                                  | Dayjs
+                                  | null
+                                  | undefined;
+                                if (from && value.format(TIME_FORMAT) === from.format(TIME_FORMAT)) {
+                                  return Promise.reject(new Error(c.validation.timesEqual));
+                                }
+                                return Promise.resolve();
+                              },
+                            }),
+                          ]}
+                        >
+                          <TimePicker
+                            size="large"
+                            className="w-full"
+                            format={TIME_FORMAT}
+                            minuteStep={5}
+                            placeholder={c.availability.availableTo}
+                          />
+                        </Form.Item>
+                      </div>
+                      <p className="-mt-2 mb-2 text-xs text-slate-400">
+                        {c.availability.timeFormatHint}
+                      </p>
+                    </>
+                  ) : null
+                }
+              </Form.Item>
+            </div>
           </Form>
         </motion.div>
       </Modal>
