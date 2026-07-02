@@ -738,7 +738,6 @@ const ar = {
     active: "مفعّل",
     useTemplate: "استخدام القالب",
     currentTemplate: "القالب الحالي",
-    comingSoon: "قريباً",
     production: {
       pageDesc: "اختر قالباً احترافياً للبدء بسرعة. كل قالب قابل للتخصيص بالكامل ليناسب هوية مطعمك.",
       featuredTitle: "القالب المميز",
@@ -774,9 +773,6 @@ const ar = {
       totalVisits: "إجمالي الزيارات",
       today: "اليوم",
       thisMonth: "هذا الشهر",
-      customizationTitle: "تخصيص رمز QR",
-      comingSoon: "قريباً",
-      customizationDescription: "خيارات التصميم غير محفوظة في الباكند حالياً، لذلك تم تعطيلها مؤقتاً.",
       howTo: "كيفية استخدام رمز QR",
       steps: [
         ["1", "تنزيل الملفات", "اختر PNG أو SVG للحصول على ملفات عالية الجودة للطباعة."],
@@ -1532,7 +1528,6 @@ const en = {
     active: "Active",
     useTemplate: "Use Template",
     currentTemplate: "Current Template",
-    comingSoon: "Coming Soon",
     production: {
       pageDesc: "Select a professionally designed base to jumpstart your menu creation. Each template is fully customizable to your brand's unique flavor.",
       featuredTitle: "Featured Template",
@@ -1568,9 +1563,6 @@ const en = {
       totalVisits: "Total Visits",
       today: "Today",
       thisMonth: "This Month",
-      customizationTitle: "QR Customization",
-      comingSoon: "Coming Soon",
-      customizationDescription: "Design options are not persisted by the backend yet, so they are disabled for now.",
       howTo: "How to use your QR Code",
       steps: [
         ["1", "Download Assets", "Select between PNG or SVG for high-quality print formats."],

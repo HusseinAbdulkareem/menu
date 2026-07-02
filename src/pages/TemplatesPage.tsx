@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Button, Card, Skeleton, Tag, message } from "antd";
 import { motion } from "framer-motion";
-import { CheckCircle2, Filter, Plus } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { templates } from "@/data/templates";
 import { cardHover, slideUp, staggerContainer } from "@/lib/animations";
@@ -52,16 +52,8 @@ export function TemplatesPage() {
 
   return (
     <>
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="mb-6">
         <DashboardPageHeader title={tm.pageTitle} description={tm.production.pageDesc} />
-        <div className="flex shrink-0 gap-3">
-          <Button size="large" icon={<Filter size={17} />} disabled>
-            {tm.comingSoon}
-          </Button>
-          <Button type="primary" size="large" icon={<Plus size={17} />} disabled>
-            {tm.comingSoon}
-          </Button>
-        </div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_250px]">
@@ -98,15 +90,11 @@ export function TemplatesPage() {
                   <span className={`grid h-11 w-11 place-items-center rounded-xl bg-orange-50 text-brand-rust`}>
                     {index === 0 ? "☕" : "🍽"}
                   </span>
-                  <Tag className="m-0" color="default">{tm.comingSoon}</Tag>
                 </div>
                 <h3 className="text-lg font-black text-brand-ink">{template.name}</h3>
                 <p className="mt-2 line-clamp-3 text-sm font-semibold leading-6 text-brand-tertiary">
                   {lang === "ar" ? template.description : template.descriptionEn}
                 </p>
-                <Button type="link" disabled className="mt-3 p-0 font-black">
-                  {tm.comingSoon}
-                </Button>
               </Card>
             </motion.div>
           ))}

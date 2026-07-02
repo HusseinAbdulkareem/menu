@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Card, Input, Skeleton, Switch, Tag, message } from "antd";
+import { Alert, Button, Card, Input, Skeleton, Tag, message } from "antd";
 import { motion } from "framer-motion";
 import {
   CalendarDays,
@@ -9,7 +9,6 @@ import {
   Eye,
   FileCode2,
   Info,
-  Palette,
   Printer,
 } from "lucide-react";
 import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
@@ -261,37 +260,6 @@ export function QrPage() {
                     </div>
                   </div>
                 ))}
-              </div>
-            </Card>
-          </motion.div>
-
-          <motion.div variants={slideUp}>
-            <Card
-              title={
-                <span className="flex items-center gap-2 font-black">
-                  <Palette size={17} className="text-brand-rust" />
-                  {q.customizationTitle}
-                  <Tag className="m-0 ms-2" color="default">{q.comingSoon}</Tag>
-                </span>
-              }
-              className="border-brand-line shadow-sm"
-            >
-              <p className="mb-4 text-sm font-semibold leading-6 text-brand-tertiary">
-                {q.customizationDescription}
-              </p>
-              <div className="grid gap-4 text-sm font-bold text-brand-ink md:grid-cols-3">
-                <label className="flex items-center justify-between gap-3 rounded-lg border border-brand-line p-3">
-                  {q.statusActive}
-                  <Switch disabled />
-                </label>
-                <label className="flex items-center justify-between gap-3 rounded-lg border border-brand-line p-3">
-                  PNG
-                  <Switch disabled />
-                </label>
-                <label className="flex items-center justify-between gap-3 rounded-lg border border-brand-line p-3">
-                  SVG
-                  <Switch disabled />
-                </label>
               </div>
             </Card>
           </motion.div>
