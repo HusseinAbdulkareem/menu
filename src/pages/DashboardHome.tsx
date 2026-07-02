@@ -134,7 +134,11 @@ export function DashboardHome() {
         })}
       </motion.div>
 
-      <div className="mt-7 grid min-w-0 gap-6 xl:grid-cols-[0.85fr_1.15fr]">
+      <div className="mt-7 min-w-0">
+        <MenuAnalyticsSection compact />
+      </div>
+
+      <div className="mt-7 grid gap-6 xl:grid-cols-3">
         <motion.div
           variants={slideUp}
           initial="hidden"
@@ -191,12 +195,6 @@ export function DashboardHome() {
           </Card>
         </motion.div>
 
-        <div className="min-w-0">
-          <MenuAnalyticsSection compact />
-        </div>
-      </div>
-
-      <div className="mt-7 grid gap-6 xl:grid-cols-2">
         <motion.div
           variants={slideUp}
           initial="hidden"
