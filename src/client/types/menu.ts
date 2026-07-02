@@ -31,6 +31,7 @@ export interface PublicProductOptionValue {
   nameAr: string;
   nameEn: string;
   price?: string | number | null;
+  priceAdjustment?: string | number | null;
   priceDelta?: string | number | null;
   additionalPrice?: string | number | null;
   extraPrice?: string | number | null;
@@ -47,7 +48,9 @@ export interface PublicProductExtraGroup {
   minSelections?: number | null;
   maxSelections?: number | null;
   sortOrder?: number | null;
-  values: PublicProductExtraValue[];
+  // Backend nests these under "extras"; "values" is kept for tolerance.
+  values?: PublicProductExtraValue[];
+  extras?: PublicProductExtraValue[];
 }
 
 export interface PublicProductExtraValue {
@@ -55,6 +58,7 @@ export interface PublicProductExtraValue {
   nameAr: string;
   nameEn: string;
   price?: string | number | null;
+  priceAdjustment?: string | number | null;
   priceDelta?: string | number | null;
   additionalPrice?: string | number | null;
   extraPrice?: string | number | null;
@@ -110,36 +114,6 @@ export interface SelectedProduct {
   product: PublicProduct;
   categoryNameAr?: string;
   categoryNameEn?: string;
-}
-
-export interface SelectedProductOption {
-  groupId: string;
-  groupNameAr: string;
-  groupNameEn: string;
-  valueId: string;
-  valueNameAr: string;
-  valueNameEn: string;
-  price: number;
-}
-
-export interface SelectedProductExtra {
-  groupId: string;
-  groupNameAr: string;
-  groupNameEn: string;
-  valueId: string;
-  valueNameAr: string;
-  valueNameEn: string;
-  price: number;
-}
-
-export interface ProductCustomizationResult {
-  product: PublicProduct;
-  selectedOptions: SelectedProductOption[];
-  selectedExtras: SelectedProductExtra[];
-  basePrice: number;
-  optionsTotal: number;
-  extrasTotal: number;
-  total: number;
 }
 
 export type MenuLang = "ar" | "en";

@@ -15,6 +15,7 @@ import {
 import type { MenuLang, PublicProduct } from "@/client/types/menu";
 import { getProductGradient } from "@/client/lib/gradient";
 import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
+import { getLowestSizePrice } from "./productDisplay";
 
 interface ProductCardProps {
   product: PublicProduct;
@@ -36,8 +37,13 @@ export function ProductCard({
   const description = isRtl ? product.descriptionAr : product.descriptionEn;
   const gradient = getProductGradient(product.id);
   const badges = getProductBadges(product, isRtl);
-  const addToCartLabel = isRtl ? "عرض التفاصيل" : "View details";
-  const formattedPrice = formatPrice(product.price, currency);
+  const viewDetailsLabel = isRtl ? "عرض التفاصيل" : "View details";
+  const lowestSizePrice = getLowestSizePrice(product);
+  const hasSizes = lowestSizePrice !== null;
+  const formattedPrice = formatPrice(
+    hasSizes ? lowestSizePrice : product.price,
+    currency,
+  );
 
   return (
     <button
@@ -79,16 +85,23 @@ export function ProductCard({
           </div>
 
           <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3 md:items-end xl:gap-4 xl:pt-5">
-            <p
-              className="shrink-0 text-base font-black leading-none sm:text-lg md:text-xl xl:text-2xl"
-              dir="ltr"
-              style={{ color: primaryColor }}
-            >
-              {formattedPrice}
-            </p>
+            <div className="min-w-0 shrink-0">
+              {hasSizes && (
+                <p className="text-[10px] font-black uppercase tracking-wide text-slate-400 sm:text-[11px]">
+                  {isRtl ? "ابتداءً من" : "From"}
+                </p>
+              )}
+              <p
+                className="text-base font-black leading-none sm:text-lg md:text-xl xl:text-2xl"
+                dir="ltr"
+                style={{ color: primaryColor }}
+              >
+                {formattedPrice}
+              </p>
+            </div>
             <span className="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full bg-[#0A4F39] px-2.5 text-xs font-black text-white shadow-sm transition-colors duration-150 group-hover:bg-[#083D2E] sm:h-10 sm:min-w-10 xl:h-11 xl:px-4">
               <Plus size={15} />
-              <span className="sr-only xl:not-sr-only">{addToCartLabel}</span>
+              <span className="sr-only xl:not-sr-only">{viewDetailsLabel}</span>
             </span>
           </div>
         </div>
@@ -169,8 +182,8 @@ function ProductImage({
   );
 }
 
-function formatPrice(price: string, currency: string) {
-  const parsed = Number(price);
+function formatPrice(price: string | number, currency: string) {
+  const parsed = typeof price === "number" ? price : Number(price);
   const amount = Number.isFinite(parsed)
     ? new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(
         parsed,

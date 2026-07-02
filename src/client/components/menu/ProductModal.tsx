@@ -5,41 +5,24 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Modal } from "antd";
 import {
-  Check,
-  CheckCircle2,
   ChefHat,
+  CheckCircle2,
   Flame,
   Leaf,
-  Minus,
-  Plus,
   ShoppingBag,
   Sparkles,
   X,
   XCircle,
 } from "lucide-react";
-import type {
-  MenuLang,
-  ProductCustomizationResult,
-  PublicProductExtraGroup,
-  PublicProductExtraValue,
-  PublicProduct,
-  PublicProductOptionGroup,
-  PublicProductOptionValue,
-  SelectedProduct,
-} from "@/client/types/menu";
+import type { MenuLang, PublicProduct, SelectedProduct } from "@/client/types/menu";
 import { getProductGradient } from "@/client/lib/gradient";
 import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
 import {
   formatMoney,
-  getExtraMaxSelections,
-  getExtraPrice,
-  getMaxSelections,
-  getMinSelections,
-  getOptionPrice,
-  isMultipleGroup,
-  isRequiredGroup,
-  useProductCustomization,
-} from "./customization/useProductCustomization";
+  getBasePrice,
+  getProductExtras,
+  getProductSizes,
+} from "./productDisplay";
 
 interface ProductModalProps {
   selected: SelectedProduct | null;
@@ -47,47 +30,22 @@ interface ProductModalProps {
   lang: MenuLang;
   primaryColor: string;
   onClose: () => void;
-  onConfirm: (result: ProductCustomizationResult) => void;
 }
 
 const copy = {
   ar: {
-    addToCart: "أضف للسلة",
-    basePrice: "السعر الأساسي",
-    chooseOptions: "خصص طلبك",
-    clear: "تخطي",
-    completeRequired: "أكمل الخيارات المطلوبة للمتابعة",
+    basePrice: "السعر",
     details: "تفاصيل الطبق",
-    extras: "الإضافات",
-    extrasHint: "اختر الإضافات التي تريدها مع الطبق.",
-    extrasTotal: "الإضافات المختارة",
-    max: "الحد الأقصى",
-    min: "الحد الأدنى",
-    optional: "اختياري",
-    optionsTotal: "إضافات الخيارات",
-    required: "مطلوب",
-    selected: "مختار",
-    total: "المجموع",
+    sizesTitle: "الأحجام والأسعار",
+    extrasTitle: "الإضافات المتوفرة",
     unavailable: "غير متاح",
     available: "متاح الآن",
   },
   en: {
-    addToCart: "Add to Cart",
-    basePrice: "Base price",
-    chooseOptions: "Customize your order",
-    clear: "Clear",
-    completeRequired: "Complete required options to continue",
+    basePrice: "Price",
     details: "Dish details",
-    extras: "Extras",
-    extrasHint: "Choose any extras you want with this dish.",
-    extrasTotal: "Selected extras",
-    max: "Max",
-    min: "Min",
-    optional: "Optional",
-    optionsTotal: "Selected options",
-    required: "Required",
-    selected: "Selected",
-    total: "Total",
+    sizesTitle: "Sizes & Prices",
+    extrasTitle: "Available Extras",
     unavailable: "Unavailable",
     available: "Available now",
   },
@@ -99,13 +57,10 @@ export function ProductModal({
   lang,
   primaryColor,
   onClose,
-  onConfirm,
 }: ProductModalProps) {
   const isRtl = lang === "ar";
   const t = copy[lang];
   const product: PublicProduct | null = selected?.product ?? null;
-  const customization = useProductCustomization(product);
-  const { reset } = customization;
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Skeleton covers the modal's own open transition (a real, measured
   // lifecycle event via antd's afterOpenChange) rather than a fake delay —
@@ -113,9 +68,8 @@ export function ProductModal({
   const [contentReady, setContentReady] = useState(false);
 
   useEffect(() => {
-    reset(product);
     if (!product) setContentReady(false);
-  }, [product, reset]);
+  }, [product]);
 
   const primaryName = product ? (isRtl ? product.nameAr : product.nameEn) : "";
   const altName = product ? (isRtl ? product.nameEn : product.nameAr) : "";
@@ -131,14 +85,10 @@ export function ProductModal({
     : null;
   const gradient = product ? getProductGradient(product.id) : "";
   const productBadges = product ? getProductBadges(product, isRtl) : [];
-  const displayPrice = formatMoney(customization.basePrice, currency);
-
-  const handleConfirm = () => {
-    const result = customization.getResult();
-    if (!result) return;
-    onConfirm(result);
-    onClose();
-  };
+  const basePrice = product ? getBasePrice(product) : 0;
+  const displayPrice = formatMoney(basePrice, currency);
+  const sizes = product ? getProductSizes(product) : [];
+  const extras = product ? getProductExtras(product) : [];
 
   return (
     <Modal
@@ -281,125 +231,75 @@ export function ProductModal({
               )}
             </section>
 
-            <section
-              aria-labelledby="customization-heading"
-              className="space-y-4"
-            >
-              <div className="flex items-end justify-between gap-4 border-b border-slate-200/80 pb-4">
-                <div>
-                  <span className="mb-3 block h-2 w-12 rounded-full bg-[#FFD85C]" />
-                  <h3
-                    id="customization-heading"
-                    className="text-2xl font-black tracking-tight text-[#083D2E] sm:text-3xl"
-                  >
-                    {t.chooseOptions}
-                  </h3>
-                  {!customization.isValid && (
-                    <p
-                      role="alert"
-                      className="mt-1 text-sm font-bold text-amber-700"
-                    >
-                      {t.completeRequired}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {customization.groups.map((group) => {
-                const groupValidation = customization.validation.find(
-                  (item) => item.groupId === group.id,
-                );
-
-                return (
-                  <OptionGroupCard
-                    key={group.id}
-                    group={group}
-                    currency={currency}
-                    lang={lang}
-                    selections={customization.selections[group.id] ?? []}
-                    isValid={groupValidation?.isValid ?? true}
-                    onToggle={customization.toggleValue}
-                    onClear={customization.clearGroup}
-                  />
-                );
-              })}
-
-              {customization.extraGroups.length > 0 && (
-                <div className="pt-2">
-                  <div className="mb-4 overflow-hidden rounded-[2rem] border border-[#D7B65A]/40 bg-[#FFF9E8] p-5">
-                    <div className="flex items-start gap-3">
-                      <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[#D7B65A]" />
-                      <div>
-                        <h4 className="text-2xl font-black tracking-tight text-[#7A5A00]">
-                          {t.extras}
-                        </h4>
-                        <p className="mt-1 text-sm font-bold leading-6 text-[#8A6B1F]/80">
-                          {t.extrasHint}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    {customization.extraGroups.map((group) => {
-                      const groupValidation =
-                        customization.extraValidation.find(
-                          (item) => item.groupId === group.id,
-                        );
-
-                      return (
-                        <ExtraGroupCard
-                          key={group.id}
-                          group={group}
-                          currency={currency}
-                          lang={lang}
-                          selections={
-                            customization.extraSelections[group.id] ?? []
-                          }
-                          isValid={groupValidation?.isValid ?? true}
-                          onToggle={customization.toggleExtraValue}
-                          onClear={customization.clearExtraGroup}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </section>
-
-            <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-slate-200/80 bg-white/92 p-5 shadow-sm backdrop-blur-xl sm:-mx-7 sm:-mb-7 sm:p-7">
-              <div className="mb-5 grid gap-3 rounded-[1.6rem] border border-slate-100 bg-[#F8FAFC] p-4 text-sm font-bold text-slate-600 shadow-inner">
-                <PriceRow
-                  label={t.basePrice}
-                  value={formatMoney(customization.basePrice, currency)}
-                />
-                <PriceRow
-                  label={t.optionsTotal}
-                  value={formatMoney(customization.optionsTotal, currency)}
-                />
-                <PriceRow
-                  label={t.extrasTotal}
-                  value={formatMoney(customization.extrasTotal, currency)}
-                />
-                <div className="h-px bg-slate-200" />
-                <PriceRow
-                  label={t.total}
-                  value={formatMoney(customization.total, currency)}
-                  strong
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleConfirm}
-                disabled={!customization.isValid || !product.isAvailable}
-                aria-label={t.addToCart}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#0A4F39] px-6 text-base font-black text-white shadow-sm transition-colors duration-150 hover:bg-[#083D2E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+            {sizes.length > 0 && (
+              <section
+                aria-labelledby="sizes-heading"
+                className="rounded-[2rem] border border-white bg-white/92 p-5 shadow-sm backdrop-blur-xl sm:p-6"
               >
-                <ShoppingBag size={19} />
-                {t.addToCart}
-              </button>
-            </div>
+                <div className="mb-4 flex items-center gap-3 border-b border-slate-100 pb-4">
+                  <span className="h-2 w-12 shrink-0 rounded-full bg-[#FFD85C]" />
+                  <h3
+                    id="sizes-heading"
+                    className="text-xl font-black tracking-tight text-[#083D2E] sm:text-2xl"
+                  >
+                    {t.sizesTitle}
+                  </h3>
+                </div>
+                <div className="grid gap-3">
+                  {sizes.map((size) => (
+                    <div
+                      key={size.id}
+                      className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4"
+                    >
+                      <span className="min-w-0 truncate text-base font-black text-[#13201D]">
+                        {isRtl ? size.nameAr : size.nameEn}
+                      </span>
+                      <span
+                        className="shrink-0 rounded-full bg-[#EEF3FB] px-3 py-1.5 text-sm font-black text-[#0A4F39]"
+                        dir="ltr"
+                      >
+                        {formatMoney(size.finalPrice, currency)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {extras.length > 0 && (
+              <section
+                aria-labelledby="extras-heading"
+                className="rounded-[2rem] border border-[#F3D98B]/80 bg-[#FFFCF2] p-5 shadow-sm sm:p-6"
+              >
+                <div className="mb-4 flex items-center gap-3 border-b border-[#F3D98B]/70 pb-4">
+                  <span className="h-2 w-12 shrink-0 rounded-full bg-[#D7B65A]" />
+                  <h3
+                    id="extras-heading"
+                    className="text-xl font-black tracking-tight text-[#7A5A00] sm:text-2xl"
+                  >
+                    {t.extrasTitle}
+                  </h3>
+                </div>
+                <div className="grid gap-3">
+                  {extras.map((extra) => (
+                    <div
+                      key={extra.id}
+                      className="flex items-center justify-between gap-4 rounded-2xl border border-[#F3D98B] bg-white p-4"
+                    >
+                      <span className="min-w-0 truncate text-base font-black text-[#3B2E07]">
+                        {isRtl ? extra.nameAr : extra.nameEn}
+                      </span>
+                      <span
+                        className="shrink-0 rounded-full bg-[#FFF4CC] px-3 py-1.5 text-sm font-black text-[#7A5A00]"
+                        dir="ltr"
+                      >
+                        {formatMoney(extra.price, currency)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         </div>
       )}
@@ -458,7 +358,7 @@ function ProductHeroImage({
 }
 
 // Mirrors the modal's real sections (hero image, name/price, description,
-// option groups, extras, sticky footer) at roughly the same proportions.
+// sizes, extras) at roughly the same proportions.
 function ProductModalSkeleton() {
   return (
     <div aria-hidden="true" className="max-h-[90vh] overflow-y-auto bg-[#F7F9FC]">
@@ -490,74 +390,23 @@ function ProductModalSkeleton() {
           </div>
         </section>
 
-        <section className="space-y-4">
-          <div className="border-b border-slate-200/80 pb-4">
-            <div className="mb-3 h-2 w-12 animate-pulse rounded-full bg-slate-200" />
-            <div className="h-7 w-56 animate-pulse rounded-full bg-slate-200" />
+        <section className="rounded-[2rem] border border-white bg-white/92 p-5 shadow-sm sm:p-6">
+          <div className="mb-4 flex items-center gap-3 border-b border-slate-100 pb-4">
+            <div className="h-2 w-12 animate-pulse rounded-full bg-slate-200" />
+            <div className="h-6 w-40 animate-pulse rounded-full bg-slate-200" />
           </div>
-
-          {[1, 2].map((group) => (
-            <fieldset
-              key={group}
-              className="rounded-[2rem] border border-white bg-white/92 p-4 shadow-sm sm:p-5"
-            >
-              <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <div className="h-5 w-32 animate-pulse rounded-full bg-slate-200" />
-                <div className="h-6 w-20 animate-pulse rounded-full bg-slate-100" />
-              </div>
-              <div className="grid gap-3">
-                {[1, 2, 3].map((row) => (
-                  <div
-                    key={row}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 p-4"
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="h-7 w-7 shrink-0 animate-pulse rounded-lg bg-slate-100" />
-                      <div className="h-4 w-2/5 animate-pulse rounded-full bg-slate-200" />
-                    </div>
-                    <div className="h-6 w-14 shrink-0 animate-pulse rounded-full bg-slate-100" />
-                  </div>
-                ))}
-              </div>
-            </fieldset>
-          ))}
-
-          <div className="pt-2">
-            <div className="mb-4 h-20 animate-pulse rounded-[2rem] bg-[#FFF9E8]" />
-            <fieldset className="rounded-[2rem] border border-[#F3D98B]/80 bg-[#FFFCF2] p-4 shadow-sm sm:p-5">
-              <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#F3D98B]/70 pb-4">
-                <div className="h-5 w-28 animate-pulse rounded-full bg-[#F3D98B]/70" />
-                <div className="h-6 w-20 animate-pulse rounded-full bg-[#F3D98B]/50" />
-              </div>
-              <div className="grid gap-3">
-                {[1, 2].map((row) => (
-                  <div
-                    key={row}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#F3D98B] p-4"
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="h-7 w-7 shrink-0 animate-pulse rounded-lg bg-[#F3D98B]/50" />
-                      <div className="h-4 w-1/3 animate-pulse rounded-full bg-[#F3D98B]/70" />
-                    </div>
-                    <div className="h-6 w-14 shrink-0 animate-pulse rounded-full bg-[#F3D98B]/50" />
-                  </div>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        </section>
-
-        <div className="-mx-5 -mb-5 border-t border-slate-200/80 bg-white/92 p-5 sm:-mx-7 sm:-mb-7 sm:p-7">
-          <div className="mb-5 space-y-3 rounded-[1.6rem] border border-slate-100 bg-[#F8FAFC] p-4">
-            {[1, 2, 3, 4].map((row) => (
-              <div key={row} className="flex items-center justify-between gap-4">
-                <div className="h-3.5 w-24 animate-pulse rounded-full bg-slate-200" />
-                <div className="h-3.5 w-16 animate-pulse rounded-full bg-slate-200" />
+          <div className="grid gap-3">
+            {[1, 2, 3].map((row) => (
+              <div
+                key={row}
+                className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 p-4"
+              >
+                <div className="h-4 w-2/5 animate-pulse rounded-full bg-slate-200" />
+                <div className="h-6 w-16 shrink-0 animate-pulse rounded-full bg-slate-100" />
               </div>
             ))}
           </div>
-          <div className="h-14 w-full animate-pulse rounded-2xl bg-slate-200" />
-        </div>
+        </section>
       </div>
     </div>
   );
@@ -613,327 +462,4 @@ function getProductBadges(product: PublicProduct, isRtl: boolean) {
   }
 
   return badges;
-}
-
-function ExtraGroupCard({
-  group,
-  currency,
-  lang,
-  selections,
-  isValid,
-  onToggle,
-  onClear,
-}: {
-  group: PublicProductExtraGroup;
-  currency: string;
-  lang: MenuLang;
-  selections: string[];
-  isValid: boolean;
-  onToggle: (
-    group: PublicProductExtraGroup,
-    value: PublicProductExtraValue,
-  ) => void;
-  onClear: (groupId: string) => void;
-}) {
-  const isRtl = lang === "ar";
-  const t = copy[lang];
-  const groupName = isRtl ? group.nameAr : group.nameEn;
-  const minSelections = getMinSelections(group);
-  const maxSelections = getExtraMaxSelections(group);
-  const required = isRequiredGroup(group);
-  const maxReached =
-    maxSelections !== null && selections.length >= maxSelections;
-
-  return (
-    <fieldset
-      className={`rounded-[2rem] border p-4 shadow-sm transition-colors duration-150 sm:p-5 ${
-        isValid
-          ? "border-[#F3D98B]/80 bg-[#FFFCF2]"
-          : "border-amber-400 bg-[#FFF7E0] ring-2 ring-amber-200/70"
-      }`}
-    >
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[#F3D98B]/70 pb-4">
-        <legend className="text-xl font-black tracking-tight text-[#7A5A00]">
-          {groupName}
-        </legend>
-        <div className="flex flex-wrap gap-2 text-[11px] font-black">
-          {!required && selections.length > 0 && (
-            <button
-              type="button"
-              onClick={() => onClear(group.id)}
-              className="rounded-full bg-white px-3 py-1.5 text-[#7A5A00] ring-1 ring-[#D7B65A]/50 transition-colors duration-150 hover:bg-[#7A5A00] hover:text-white"
-            >
-              {t.clear}
-            </button>
-          )}
-          <span
-            className={`rounded-full px-3 py-1.5 ${
-              required
-                ? "bg-[#7A5A00] text-white"
-                : "bg-white text-[#7A5A00] ring-1 ring-[#D7B65A]/40"
-            }`}
-          >
-            {required ? t.required : t.optional}
-          </span>
-          <span className="rounded-full bg-white px-3 py-1.5 text-[#7A5A00] ring-1 ring-[#D7B65A]/40">
-            {t.min}: {minSelections}
-          </span>
-          {maxSelections !== null && (
-            <span className="rounded-full bg-white px-3 py-1.5 text-[#7A5A00] ring-1 ring-[#D7B65A]/40">
-              {t.max}: {maxSelections}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="grid gap-3">
-        {group.values.map((value) => {
-          const selected = selections.includes(value.id);
-          const extraPrice = getExtraPrice(value);
-          const disabled = !selected && maxReached;
-
-          return (
-            <label
-              key={value.id}
-              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition-colors duration-150 focus-within:ring-2 focus-within:ring-[#B88700] focus-within:ring-offset-2 ${
-                selected
-                  ? "border-[#B88700] bg-white shadow-sm"
-                  : disabled
-                    ? "cursor-not-allowed border-[#F3D98B] bg-[#FFF9E8] opacity-60"
-                    : "border-[#F3D98B] bg-white/70 hover:border-[#B88700]/60 hover:bg-white"
-              }`}
-            >
-              <span className="flex min-w-0 flex-1 items-center gap-3">
-                <span
-                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border transition-colors duration-150 ${
-                    selected
-                      ? "border-[#B88700] bg-[#B88700] text-white"
-                      : "border-[#D7B65A] bg-white text-transparent"
-                  }`}
-                >
-                  <Check size={16} />
-                </span>
-                <input
-                  type="checkbox"
-                  name={group.id}
-                  checked={selected}
-                  disabled={disabled}
-                  onChange={() => onToggle(group, value)}
-                  className="sr-only"
-                  aria-label={isRtl ? value.nameAr : value.nameEn}
-                />
-                <span className="min-w-0">
-                  <span className="block truncate text-base font-black text-[#3B2E07]">
-                    {isRtl ? value.nameAr : value.nameEn}
-                  </span>
-                  {selected && (
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#B88700]">
-                      <CheckCircle2 size={13} />
-                      {t.selected}
-                    </span>
-                  )}
-                </span>
-              </span>
-
-              <span
-                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black sm:text-sm ${
-                  extraPrice > 0
-                    ? "bg-[#7A5A00] text-white"
-                    : "bg-[#FFF4CC] text-[#7A5A00]"
-                }`}
-                dir="ltr"
-              >
-                {extraPrice > 0 ? (
-                  <>
-                    <Plus size={13} className="inline" />{" "}
-                    {formatMoney(extraPrice, currency)}
-                  </>
-                ) : (
-                  <>
-                    <Minus size={13} className="inline" /> 0
-                  </>
-                )}
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
-
-function OptionGroupCard({
-  group,
-  currency,
-  lang,
-  selections,
-  isValid,
-  onToggle,
-  onClear,
-}: {
-  group: PublicProductOptionGroup;
-  currency: string;
-  lang: MenuLang;
-  selections: string[];
-  isValid: boolean;
-  onToggle: (
-    group: PublicProductOptionGroup,
-    value: PublicProductOptionValue,
-  ) => void;
-  onClear: (groupId: string) => void;
-}) {
-  const isRtl = lang === "ar";
-  const t = copy[lang];
-  const groupName = isRtl ? group.nameAr : group.nameEn;
-  const multiple = isMultipleGroup(group);
-  const minSelections = getMinSelections(group);
-  const maxSelections = getMaxSelections(group);
-  const required = isRequiredGroup(group);
-  const maxReached =
-    maxSelections !== null && selections.length >= maxSelections;
-
-  return (
-    <fieldset
-      className={`rounded-[2rem] border bg-white/92 p-4 shadow-sm transition-colors duration-150 sm:p-5 ${
-        isValid ? "border-white" : "border-amber-300 ring-2 ring-amber-100"
-      }`}
-    >
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-        <legend className="text-xl font-black tracking-tight text-[#083D2E]">
-          {groupName}
-        </legend>
-        <div className="flex flex-wrap gap-2 text-[11px] font-black">
-          {!required && selections.length > 0 && (
-            <button
-              type="button"
-              onClick={() => onClear(group.id)}
-              className="rounded-full bg-white px-3 py-1.5 text-[#0A4F39] ring-1 ring-[#0A4F39]/20 transition-colors duration-150 hover:bg-[#0A4F39] hover:text-white"
-            >
-              {t.clear}
-            </button>
-          )}
-          <span
-            className={`rounded-full px-3 py-1.5 ${
-              required
-                ? "bg-[#FFF4CC] text-[#7A5A00]"
-                : "bg-slate-100 text-slate-500"
-            }`}
-          >
-            {required ? t.required : t.optional}
-          </span>
-          <span className="rounded-full bg-[#EEF3FB] px-3 py-1.5 text-slate-600">
-            {t.min}: {minSelections}
-          </span>
-          {maxSelections !== null && (
-            <span className="rounded-full bg-[#EEF3FB] px-3 py-1.5 text-slate-600">
-              {t.max}: {maxSelections}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="grid gap-3">
-        {group.values.map((value) => {
-          const selected = selections.includes(value.id);
-          const optionPrice = getOptionPrice(value);
-          const inputType = multiple ? "checkbox" : "radio";
-          const disabled = multiple && !selected && maxReached;
-
-          return (
-            <label
-              key={value.id}
-              className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition-colors duration-150 focus-within:ring-2 focus-within:ring-[#0A4F39] focus-within:ring-offset-2 ${
-                selected
-                  ? "border-[#0A4F39] bg-[#0A4F39]/5 shadow-sm"
-                  : disabled
-                    ? "cursor-not-allowed border-slate-100 bg-slate-50 opacity-60"
-                    : "border-slate-200 bg-white hover:border-[#0A4F39]/40 hover:bg-[#F8FAFC]"
-              }`}
-            >
-              <span className="flex min-w-0 flex-1 items-center gap-3">
-                <span
-                  className={`grid h-7 w-7 shrink-0 place-items-center border transition-colors duration-150 ${
-                    multiple ? "rounded-lg" : "rounded-full"
-                  } ${
-                    selected
-                      ? "border-[#0A4F39] bg-[#0A4F39] text-white"
-                      : "border-slate-300 bg-white text-transparent"
-                  }`}
-                >
-                  {multiple ? (
-                    <Check size={16} />
-                  ) : (
-                    <span className="h-2.5 w-2.5 rounded-full bg-current" />
-                  )}
-                </span>
-                <input
-                  type={inputType}
-                  name={group.id}
-                  checked={selected}
-                  disabled={disabled}
-                  onChange={() => onToggle(group, value)}
-                  className="sr-only"
-                  aria-label={isRtl ? value.nameAr : value.nameEn}
-                />
-                <span className="min-w-0">
-                  <span className="block truncate text-base font-black text-[#13201D]">
-                    {isRtl ? value.nameAr : value.nameEn}
-                  </span>
-                  {selected && (
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#0A4F39]">
-                      <CheckCircle2 size={13} />
-                      {t.selected}
-                    </span>
-                  )}
-                </span>
-              </span>
-
-              <span
-                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black sm:text-sm ${
-                  optionPrice > 0
-                    ? "bg-[#FFF4CC] text-[#7A5A00]"
-                    : "bg-slate-100 text-slate-500"
-                }`}
-                dir="ltr"
-              >
-                {optionPrice > 0 ? (
-                  <>
-                    <Plus size={13} className="inline" />{" "}
-                    {formatMoney(optionPrice, currency)}
-                  </>
-                ) : (
-                  <>
-                    <Minus size={13} className="inline" /> 0
-                  </>
-                )}
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
-
-function PriceRow({
-  label,
-  value,
-  strong = false,
-}: {
-  label: string;
-  value: string;
-  strong?: boolean;
-}) {
-  return (
-    <div
-      className={`flex items-center justify-between gap-4 ${
-        strong ? "text-xl text-[#083D2E]" : ""
-      }`}
-    >
-      <span>{label}</span>
-      <span className="font-black" dir="ltr">
-        {value}
-      </span>
-    </div>
-  );
 }

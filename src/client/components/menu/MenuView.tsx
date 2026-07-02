@@ -26,7 +26,6 @@ import {
 } from "lucide-react";
 import type {
   MenuLang,
-  ProductCustomizationResult,
   PublicMenuData,
   PublicProduct,
   SelectedProduct,
@@ -55,9 +54,6 @@ export function MenuView({ data }: MenuViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [selected, setSelected] = useState<SelectedProduct | null>(null);
-  const [, setLastCustomization] = useState<ProductCustomizationResult | null>(
-    null,
-  );
   const categoryNavRef = useRef<HTMLDivElement>(null);
   const hasTrackedVisitRef = useRef(false);
   const deferredSearchQuery = useDeferredValue(searchQuery);
@@ -148,14 +144,6 @@ export function MenuView({ data }: MenuViewProps) {
         categoryNameAr: catNameAr,
         categoryNameEn: catNameEn,
       });
-    },
-    [],
-  );
-
-  const handleCustomizationConfirm = useCallback(
-    (result: ProductCustomizationResult) => {
-      setLastCustomization(result);
-      console.info("Product customization ready for cart", result);
     },
     [],
   );
@@ -507,7 +495,6 @@ export function MenuView({ data }: MenuViewProps) {
           lang={lang}
           primaryColor={restaurant.primaryColor || DARK_GREEN}
           onClose={() => setSelected(null)}
-          onConfirm={handleCustomizationConfirm}
         />
       </div>
     </ConfigProvider>
