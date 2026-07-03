@@ -6,6 +6,7 @@ import { MenuView } from "@/client/components/menu/MenuView";
 
 type Props = {
   params: Promise<{ restaurantSlug: string }>;
+  searchParams: Promise<{ table?: string }>;
 };
 
 export const dynamic = "force-dynamic";
@@ -41,11 +42,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function RestaurantMenuPage({ params }: Props) {
+export default async function RestaurantMenuPage({ params, searchParams }: Props) {
   const { restaurantSlug } = await params;
+  const { table: tableCode } = await searchParams;
   const menu = await getMenu(restaurantSlug);
 
   if (!menu) notFound();
 
-  return <MenuView data={menu!} />;
+  return <MenuView data={menu!} tableCode={tableCode} />;
 }

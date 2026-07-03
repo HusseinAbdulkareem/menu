@@ -16,14 +16,16 @@ import { EmptyState } from "./EmptyState";
 import { ProductCard } from "./ProductCard";
 import { RestaurantFooter } from "./RestaurantFooter";
 import { RestaurantHero } from "./RestaurantHero";
+import { TableRequests } from "./TableRequests";
 
 const DARK_GREEN = "#064B35";
 
 interface MenuViewProps {
   data: PublicMenuData;
+  tableCode?: string;
 }
 
-export function MenuView({ data }: MenuViewProps) {
+export function MenuView({ data, tableCode }: MenuViewProps) {
   const { restaurant, categories } = data;
   const defaultLang: MenuLang = restaurant.language === "en" ? "en" : "ar";
 
@@ -137,6 +139,14 @@ export function MenuView({ data }: MenuViewProps) {
             lang={lang}
             onLangToggle={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
           />
+
+          {tableCode && (
+            <TableRequests
+              restaurantSlug={restaurant.slug}
+              tableCode={tableCode}
+              lang={lang}
+            />
+          )}
 
           <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
             <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
