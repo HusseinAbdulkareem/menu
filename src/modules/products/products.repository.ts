@@ -1,3 +1,4 @@
+import type { FeaturedType } from "@prisma/client";
 import { prisma } from "../../database";
 
 interface ProductFilters {
@@ -18,6 +19,7 @@ type ProductCreateData = {
   image?: string | null;
   isAvailable?: boolean;
   isFeatured?: boolean;
+  featuredType?: FeaturedType;
 };
 
 type ProductUpdateData = {
@@ -30,6 +32,7 @@ type ProductUpdateData = {
   categoryId?: string | null;
   isAvailable?: boolean;
   isFeatured?: boolean;
+  featuredType?: FeaturedType;
 };
 
 export const productsRepository = {

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const featuredTypeSchema = z.enum(["none", "chef_choice", "most_ordered"]);
+
 export const listProductsSchema = z.object({
   query: z.object({
     search: z.string().optional(),
@@ -20,6 +22,7 @@ export const createProductSchema = z.object({
     categoryId: z.string().uuid("Invalid category ID").nullish(),
     isAvailable: z.boolean().optional(),
     isFeatured: z.boolean().optional(),
+    featuredType: featuredTypeSchema.optional(),
   }),
 });
 
@@ -37,6 +40,7 @@ export const updateProductSchema = z.object({
     categoryId: z.string().uuid("Invalid category ID").nullish(),
     isAvailable: z.boolean().optional(),
     isFeatured: z.boolean().optional(),
+    featuredType: featuredTypeSchema.optional(),
   }),
 });
 

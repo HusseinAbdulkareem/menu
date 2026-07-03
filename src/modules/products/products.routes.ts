@@ -65,6 +65,7 @@ const router = Router();
  *                   descriptionEn: "Beef with cheddar cheese"
  *                   price: "12.5"
  *                   isFeatured: true
+ *                   featuredType: chef_choice
  *       401:
  *         description: Missing or invalid token
  */
@@ -145,6 +146,10 @@ router.get("/:id", authGuard, validate(productParamSchema), productsController.g
  *               isFeatured:
  *                 type: boolean
  *                 default: false
+ *               featuredType:
+ *                 type: string
+ *                 enum: [none, chef_choice, most_ordered]
+ *                 default: none
  *     responses:
  *       201:
  *         description: Product created
@@ -201,6 +206,9 @@ router.post("/", authGuard, validate(createProductSchema), productsController.cr
  *                 type: boolean
  *               isFeatured:
  *                 type: boolean
+ *               featuredType:
+ *                 type: string
+ *                 enum: [none, chef_choice, most_ordered]
  *     responses:
  *       200:
  *         description: Product updated

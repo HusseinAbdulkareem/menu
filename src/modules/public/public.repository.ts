@@ -67,6 +67,7 @@ export const publicRepository = {
                 image: true,
                 price: true,
                 isFeatured: true,
+                featuredType: true,
                 isAvailable: true,
                 optionGroups: {
                   orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],

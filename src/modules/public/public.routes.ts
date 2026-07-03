@@ -227,6 +227,10 @@ const router = Router();
  *                                   example: "12.50"
  *                                 isFeatured:
  *                                   type: boolean
+ *                                 featuredType:
+ *                                   type: string
+ *                                   enum: [none, chef_choice, most_ordered]
+ *                                   example: chef_choice
  *                                 isAvailable:
  *                                   type: boolean
  *                                   example: true
