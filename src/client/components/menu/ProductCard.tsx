@@ -26,6 +26,8 @@ interface ProductCardProps {
   currency: string;
   lang: MenuLang;
   primaryColor: string;
+  featured?: boolean;
+  className?: string;
 }
 
 const copy = {
@@ -38,6 +40,8 @@ export function ProductCard({
   currency,
   lang,
   primaryColor,
+  featured = false,
+  className = "",
 }: ProductCardProps) {
   const isRtl = lang === "ar";
   const t = copy[lang];
@@ -48,18 +52,27 @@ export function ProductCard({
   const sizes = getProductSizes(product);
   const extras = getProductExtras(product);
   const basePrice = getBasePrice(product);
+  const hasSizes = sizes.length > 0;
 
   return (
-    <article className="flex w-full flex-col overflow-hidden rounded-[1.45rem] border border-white bg-white text-start shadow-sm sm:rounded-[1.65rem]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+    <article
+      className={`group flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-100 bg-white text-start shadow-sm transition-colors duration-150 hover:border-[#C9B28A]/55 ${
+        featured ? "md:grid md:grid-rows-[minmax(0,1fr)_auto]" : ""
+      } ${className}`}
+    >
+      <div
+        className={`relative overflow-hidden bg-slate-100 ${
+          featured ? "aspect-[16/9] md:aspect-auto md:min-h-[280px]" : "aspect-[4/3]"
+        }`}
+      >
         <ProductImage product={product} name={name} gradient={gradient} />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/28 via-transparent to-white/5" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/24 via-transparent to-white/5" />
         {badges.length > 0 && (
-          <div className="absolute inset-x-2 top-2 flex flex-wrap gap-1.5 sm:inset-x-3 sm:top-3 md:inset-x-4 md:top-4 md:gap-2">
+          <div className="absolute inset-x-2 top-2 flex flex-wrap gap-1.5 sm:inset-x-3 sm:top-3">
             {badges.map((badge) => (
               <span
                 key={badge.label}
-                className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-black shadow-sm backdrop-blur-xl sm:text-[10px] md:gap-1.5 md:px-3 md:py-1.5 md:text-[11px] ${badge.className}`}
+                className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-black shadow-sm backdrop-blur-xl sm:text-[10px] ${badge.className}`}
               >
                 {badge.icon}
                 <span className="truncate">{badge.label}</span>
@@ -69,28 +82,49 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="flex flex-col gap-3 p-3 sm:p-4 xl:p-5">
-        <div>
-          <h3 className="text-base font-black leading-tight tracking-tight text-[#13201D] sm:text-lg md:text-xl xl:text-2xl">
+      <div className={`flex flex-1 flex-col gap-3 p-4 ${featured ? "sm:p-5" : ""}`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+          <h3
+            className={`font-black leading-tight tracking-tight text-[#171B18] ${
+              featured ? "text-xl sm:text-2xl" : "text-sm sm:text-base"
+            }`}
+          >
             {name}
           </h3>
           {description && (
-            <p className="mt-2 text-xs font-semibold leading-5 text-slate-500 sm:text-sm xl:mt-3 xl:leading-6">
+            <p
+              className={`mt-2 font-semibold leading-5 text-slate-500 ${
+                featured ? "line-clamp-2 text-sm sm:leading-6" : "line-clamp-2 text-xs"
+              }`}
+            >
               {description}
+            </p>
+          )}
+          </div>
+          {!hasSizes && (
+            <p
+              className={`shrink-0 whitespace-nowrap font-black leading-none ${
+                featured ? "text-base" : "text-xs sm:text-sm"
+              }`}
+              dir="ltr"
+              style={{ color: primaryColor }}
+            >
+              {formatMoney(basePrice, currency)}
             </p>
           )}
         </div>
 
-        {sizes.length > 0 ? (
-          <div className="border-t border-slate-100 pt-3">
-            <h4 className="mb-2 text-[11px] font-black uppercase tracking-wide text-slate-400 sm:text-xs">
+        {hasSizes ? (
+          <div className="mt-auto border-t border-slate-100 pt-3">
+            <h4 className="mb-2 text-[10px] font-black uppercase tracking-wide text-slate-400 sm:text-[11px]">
               {t.sizesTitle}
             </h4>
             <div className="space-y-1.5">
               {sizes.map((size) => (
                 <div
                   key={size.id}
-                  className="flex items-baseline justify-between gap-3 text-sm"
+                  className="flex items-baseline justify-between gap-3 text-xs sm:text-sm"
                 >
                   <span className="min-w-0 truncate font-bold text-[#13201D]">
                     {isRtl ? size.nameAr : size.nameEn}
@@ -106,28 +140,18 @@ export function ProductCard({
               ))}
             </div>
           </div>
-        ) : (
-          <div className="border-t border-slate-100 pt-3">
-            <p
-              className="text-base font-black leading-none sm:text-lg md:text-xl xl:text-2xl"
-              dir="ltr"
-              style={{ color: primaryColor }}
-            >
-              {formatMoney(basePrice, currency)}
-            </p>
-          </div>
-        )}
+        ) : null}
 
         {extras.length > 0 && (
           <div className="border-t border-slate-100 pt-3">
-            <h4 className="mb-2 text-[11px] font-black uppercase tracking-wide text-[#7A5A00] sm:text-xs">
+            <h4 className="mb-2 text-[10px] font-black uppercase tracking-wide text-[#7A5A00] sm:text-[11px]">
               {t.extrasTitle}
             </h4>
             <div className="space-y-1.5">
               {extras.map((extra) => (
                 <div
                   key={extra.id}
-                  className="flex items-baseline justify-between gap-3 text-sm"
+                  className="flex items-baseline justify-between gap-3 text-xs sm:text-sm"
                 >
                   <span className="min-w-0 truncate font-bold text-[#3B2E07]">
                     {isRtl ? extra.nameAr : extra.nameEn}

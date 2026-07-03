@@ -1,19 +1,13 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
 import { ConfigProvider } from "antd";
 import arEG from "antd/locale/ar_EG";
 import enUS from "antd/locale/en_US";
 import {
-  Bell,
-  Droplets,
-  Globe2,
   Grid2X2,
   PackageOpen,
-  ReceiptText,
   Search,
-  Utensils,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -24,7 +18,6 @@ import { EmptyState } from "./EmptyState";
 import { ProductCard } from "./ProductCard";
 import { RestaurantFooter } from "./RestaurantFooter";
 import { RestaurantHero } from "./RestaurantHero";
-import { RestaurantStatusBar } from "./RestaurantStatusBar";
 
 const FEATURED_ID = "__featured__";
 const DARK_GREEN = "#064B35";
@@ -151,134 +144,76 @@ export function MenuView({ data }: MenuViewProps) {
       locale={isRtl ? arEG : enUS}
     >
       <div
-        className="min-h-screen bg-[#F7F9FC] text-[#10231D]"
+        className="min-h-screen bg-[#F5F6F8] text-[#10231D]"
         dir={isRtl ? "rtl" : "ltr"}
       >
-        <div className="mx-auto min-h-screen w-full overflow-hidden bg-[#F7F9FC]">
+        <div className="mx-auto min-h-screen w-full overflow-hidden bg-[#F5F6F8]">
           <RestaurantHero
             restaurant={restaurant}
             lang={lang}
             onLangToggle={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
           />
 
-          <RestaurantStatusBar restaurant={restaurant} lang={lang} />
-
-          <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-xl">
-            <div className="hidden items-center justify-between gap-5 px-7 py-5 md:flex">
-              <div className="flex items-center gap-4">
-                <SearchField
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  isRtl={isRtl}
-                  className="w-[min(460px,42vw)]"
-                />
+          <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+            <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div className="text-start">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#B5540A]">
+                  {isRtl ? "استكشف قائمتنا" : "Explore Our Menu"}
+                </p>
+                <h2 className="mt-2 text-2xl font-black tracking-tight text-[#151B18]">
+                  {restaurantName}
+                </h2>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
+                  <Grid2X2 size={13} />
+                  {isRtl ? "تصفح الأصناف واختر المفضل" : "Browse categories and favorites"}
+                </p>
               </div>
-
-              <div className="flex items-center gap-10">
-                <button
-                  onClick={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
-                  className="text-4xl font-black tracking-tight text-[#083D2E]"
-                  aria-label={isRtl ? "تغيير اللغة" : "Change language"}
-                >
-                  MenuFlow
-                </button>
-              </div>
-            </div>
-
-            <div className="md:hidden">
-              <div className="flex items-center justify-between px-4 py-4">
-                <button
-                  onClick={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
-                  className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-[#15231F] shadow-sm"
-                  aria-label={isRtl ? "تغيير اللغة" : "Change language"}
-                >
-                  <Globe2 size={22} />
-                </button>
-                <div className="text-center">
-                  <h1 className="text-2xl font-black text-[#083D2E]">
-                    {restaurantName}
-                  </h1>
-                  <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-slate-700">
-                    {isRtl ? "طاولة 12" : "Table 12"}
-                    <Grid2X2 size={13} />
-                  </p>
-                </div>
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-[#0A4F39] text-white shadow-sm">
-                  <Utensils size={24} />
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 border-y border-slate-200 bg-white px-4 py-3">
-                <QuickAction
-                  icon={<Bell size={19} />}
-                  label={isRtl ? "طلب النادل" : "Waiter"}
-                />
-                <QuickAction
-                  icon={<Droplets size={19} />}
-                  label={isRtl ? "طلب ماء" : "Water"}
-                />
-                <QuickAction
-                  icon={<ReceiptText size={19} />}
-                  label={isRtl ? "طلب الفاتورة" : "Bill"}
-                />
-              </div>
-            </div>
-
-            <div className="border-b border-slate-200 bg-[#EEF3FB] px-4 py-2 text-center text-sm font-bold text-[#0A4F39] md:hidden">
-              {isRtl
-                ? "يرجى إبلاغ النادل بطلبك عند جاهزيتك"
-                : "Please tell the waiter when your order is ready"}
-            </div>
-
-            <div className="bg-white/92 px-4 py-3 md:hidden">
               <SearchField
                 value={searchQuery}
                 onChange={setSearchQuery}
                 isRtl={isRtl}
+                className="md:w-[min(340px,34vw)]"
               />
-            </div>
-          </header>
+            </header>
 
-          {tabCategories.length > 0 && (
-            <nav
-              aria-label={isRtl ? "تصنيفات القائمة" : "Menu categories"}
-              className="sticky top-[180px] z-40 border-b border-slate-200/70 bg-white/92 px-0 py-3 shadow-sm backdrop-blur-xl md:top-[93px]"
-            >
-              <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white via-white/85 to-transparent" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white via-white/85 to-transparent" />
-
-              <div
-                className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-                ref={categoryNavRef}
+            {tabCategories.length > 0 && (
+              <nav
+                aria-label={isRtl ? "تصنيفات القائمة" : "Menu categories"}
+                className="sticky top-0 z-40 -mx-4 mt-5 border-y border-slate-200/80 bg-[#F5F6F8]/95 py-3 backdrop-blur-xl sm:-mx-6 lg:-mx-8"
               >
-                <div className="mx-auto flex w-max min-w-full max-w-max snap-x snap-mandatory gap-2.5 px-4 py-1 sm:gap-3 md:px-7 lg:justify-center">
-                  {tabCategories.map((cat) => {
-                    const isActive = activeCategory === cat.id;
-                    const label = isRtl ? cat.nameAr : cat.nameEn;
+                <div
+                  className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                  ref={categoryNavRef}
+                >
+                  <div className="flex w-max min-w-full snap-x snap-mandatory gap-2 px-4 py-1 sm:px-6 lg:px-8">
+                    {tabCategories.map((cat) => {
+                      const isActive = activeCategory === cat.id;
+                      const label = isRtl ? cat.nameAr : cat.nameEn;
 
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        data-cat-id={cat.id}
-                        onClick={() => selectCategory(cat.id)}
-                        aria-current={isActive ? "true" : undefined}
-                        className={`shrink-0 snap-center rounded-full border px-5 py-3 text-sm font-black outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 sm:px-6 ${
-                          isActive
-                            ? "border-[#0A4F39] bg-[#0A4F39] text-white shadow-sm"
-                            : "border-slate-200 bg-[#F6F8FB] text-slate-700 hover:border-[#0A4F39]/25 hover:bg-white hover:text-[#0A4F39]"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          data-cat-id={cat.id}
+                          onClick={() => selectCategory(cat.id)}
+                          aria-current={isActive ? "true" : undefined}
+                          className={`shrink-0 snap-center rounded-full border px-4 py-2 text-xs font-black outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#B5540A] focus-visible:ring-offset-2 sm:px-5 ${
+                            isActive
+                              ? "border-[#B5540A] bg-[#B5540A] text-white shadow-sm"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-[#B5540A]/25 hover:text-[#B5540A]"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            </nav>
-          )}
+              </nav>
+            )}
+          </section>
 
-          <main className="px-4 py-5 md:px-7 md:py-7">
+          <main className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
             {allEmpty ? (
               <EmptyState
                 icon={UtensilsCrossed}
@@ -364,7 +299,7 @@ export function MenuView({ data }: MenuViewProps) {
               </section>
             ) : (
               <div>
-                <section className="rounded-[2rem] border border-white/80 bg-white/60 p-4 shadow-sm backdrop-blur-xl md:p-6">
+                <section className="rounded-xl bg-transparent">
                   <SectionTitle
                     title={isRtl ? "الأطباق الأكثر طلباً" : "Most Ordered"}
                     description={
@@ -443,6 +378,14 @@ export function MenuView({ data }: MenuViewProps) {
             )}
           </main>
 
+          {!allEmpty && (
+            <TastingMenuBanner
+              lang={lang}
+              currency={restaurant.currency}
+              primaryColor={restaurant.primaryColor || DARK_GREEN}
+            />
+          )}
+
           <RestaurantFooter restaurant={restaurant} lang={lang} />
         </div>
       </div>
@@ -501,18 +444,6 @@ function SearchField({
   );
 }
 
-function QuickAction({ icon, label }: { icon: ReactNode; label: string }) {
-  return (
-    <button
-      type="button"
-      className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#0A4F39]/20 bg-white text-sm font-bold text-[#0A4F39] shadow-sm transition-colors duration-150 first:bg-[#FFD85C] first:text-[#4B3B00] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2"
-    >
-      {icon}
-      <span className="truncate">{label}</span>
-    </button>
-  );
-}
-
 function SectionTitle({
   title,
   description,
@@ -521,18 +452,18 @@ function SectionTitle({
   description: string;
 }) {
   return (
-    <div className="mb-5 text-start md:mb-7">
-      <div className="mb-3 flex items-center gap-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#FFD85C]" />
-        <span className="h-px w-14 bg-gradient-to-r from-[#FFD85C] to-transparent" />
+    <div className="mb-4 text-start md:mb-5">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#B5540A]" />
+        <span className="h-px w-10 bg-[#B5540A]/50" />
       </div>
       <h2
         aria-live="polite"
-        className="text-3xl font-black leading-tight tracking-tight text-[#083D2E] md:text-[2.65rem]"
+        className="text-xl font-black leading-tight tracking-tight text-[#151B18] md:text-2xl"
       >
         {title}
       </h2>
-      <p className="mt-3 max-w-2xl border-s-4 border-[#FFD85C] ps-4 text-sm font-semibold leading-7 text-slate-600 md:text-base">
+      <p className="mt-2 max-w-2xl text-xs font-semibold leading-6 text-slate-500 md:text-sm">
         {description}
       </p>
     </div>
@@ -566,16 +497,62 @@ function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 items-start gap-4 sm:gap-5 md:grid-cols-4 md:gap-5 xl:gap-7 2xl:gap-8">
-      {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          currency={currency}
-          lang={lang}
-          primaryColor={primaryColor}
-        />
-      ))}
+    <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 md:gap-5">
+      {products.map((product, index) => {
+        const featured = index === 0 && products.length > 2;
+
+        return (
+          <ProductCard
+            key={product.id}
+            product={product}
+            currency={currency}
+            lang={lang}
+            primaryColor={primaryColor}
+            featured={featured}
+            className={featured ? "md:col-span-2 md:row-span-2" : undefined}
+          />
+        );
+      })}
     </div>
+  );
+}
+
+function TastingMenuBanner({
+  lang,
+  currency,
+  primaryColor,
+}: {
+  lang: MenuLang;
+  currency: string;
+  primaryColor: string;
+}) {
+  const isRtl = lang === "ar";
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+      <div
+        className="flex flex-col gap-4 rounded-xl p-6 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between"
+        style={{ backgroundColor: primaryColor || "#B5540A" }}
+      >
+        <div className="text-start">
+          <h2 className="text-xl font-black">
+            {isRtl ? "قائمة تذوق الشيف" : "Chef's Tasting Menu"}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-white/82">
+            {isRtl
+              ? "تجربة مختارة من أطباقنا المميزة، اسأل النادل عن التفاصيل والتوفر."
+              : "A curated run through our signature dishes. Ask your waiter for details and availability."}
+          </p>
+        </div>
+        <div className="inline-flex w-max flex-col rounded-lg bg-white/14 px-5 py-3 text-start backdrop-blur-md">
+          <span className="text-xs font-bold text-white/72">
+            {isRtl ? "ابتداءً من" : "Starting from"}
+          </span>
+          <span className="text-2xl font-black" dir="ltr">
+            {new Intl.NumberFormat("en-US").format(45000)} {currency}
+          </span>
+        </div>
+      </div>
+    </section>
   );
 }
