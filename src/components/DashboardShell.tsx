@@ -36,6 +36,7 @@ import { useTranslation } from "@/lib/i18n";
 import { useTableRequestsStore } from "@/store/useTableRequestsStore";
 import { connectSocket, disconnectSocket } from "@/realtime/socket";
 import { primeNotificationSound } from "@/realtime/sound";
+import { stopTitleFlash, syncTitleWithPendingCount } from "@/realtime/titleFlasher";
 
 const { Header, Sider, Content } = Layout;
 
@@ -146,7 +147,19 @@ export function DashboardShell() {
     primeNotificationSound();
     connectSocket();
     void fetchRequests();
-    return () => disconnectSocket();
+
+    const unsubscribe = useTableRequestsStore.subscribe((state) => {
+      const pendingCount = state.requests.filter(
+        (r) => r.status === "pending",
+      ).length;
+      syncTitleWithPendingCount(pendingCount);
+    });
+
+    return () => {
+      disconnectSocket();
+      unsubscribe();
+      stopTitleFlash();
+    };
   }, [fetchRequests]);
 
   const avatarLetter = user?.fullName?.charAt(0).toUpperCase() ?? "؟";

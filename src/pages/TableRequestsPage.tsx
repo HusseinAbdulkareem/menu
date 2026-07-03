@@ -35,7 +35,10 @@ const statusColors: Record<TableRequestStatus, string> = {
   completed: "success",
 };
 
-const statusLabelKeys: Record<TableRequestStatus, "pending" | "inProgress" | "completed"> = {
+const statusLabelKeys: Record<
+  TableRequestStatus,
+  "pending" | "inProgress" | "completed"
+> = {
   pending: "pending",
   in_progress: "inProgress",
   completed: "completed",
@@ -102,13 +105,19 @@ export function TableRequestsPage() {
         action={
           <div className="flex items-center gap-3">
             <Tooltip
-              title={socketConnected ? tr.connection.connected : tr.connection.disconnected}
+              title={
+                socketConnected
+                  ? tr.connection.connected
+                  : tr.connection.disconnected
+              }
             >
               <Badge
                 status={socketConnected ? "success" : "error"}
                 text={
                   <span className="text-sm font-bold text-brand-tertiary">
-                    {socketConnected ? tr.connection.connected : tr.connection.disconnected}
+                    {socketConnected
+                      ? tr.connection.connected
+                      : tr.connection.disconnected}
                   </span>
                 }
               />
@@ -120,11 +129,7 @@ export function TableRequestsPage() {
                 onClick={toggleSound}
                 aria-label={isSoundMuted ? tr.sound.unmute : tr.sound.mute}
                 icon={
-                  isSoundMuted ? (
-                    <VolumeX size={18} />
-                  ) : (
-                    <Volume2 size={18} />
-                  )
+                  isSoundMuted ? <VolumeX size={18} /> : <Volume2 size={18} />
                 }
               />
             </Tooltip>

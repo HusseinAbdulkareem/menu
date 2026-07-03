@@ -25,7 +25,7 @@ function notifyNewRequest(request: TableRequest): void {
   });
 
   if (!useTableRequestsStore.getState().isSoundMuted) {
-    playNewRequestSound();
+    playNewRequestSound(request.type);
   }
 }
 
