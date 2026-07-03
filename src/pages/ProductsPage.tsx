@@ -24,7 +24,6 @@ import {
   ImagePlus,
   ListTree,
   Package,
-  Plus,
   PlusCircle,
   Search,
   Star,
@@ -117,14 +116,6 @@ export function ProductsPage() {
     () => new Map(categories.map((c) => [c.id, `${c.nameAr} / ${c.nameEn}`])),
     [categories],
   );
-
-  const openAddModal = () => {
-    setEditingProduct(null);
-    setImageUrl(null);
-    form.resetFields();
-    form.setFieldsValue({ isAvailable: true, isFeatured: false });
-    setModalOpen(true);
-  };
 
   const openEditModal = (product: ProductData) => {
     setEditingProduct(product);
@@ -374,20 +365,7 @@ export function ProductsPage() {
 
   return (
     <>
-      <DashboardPageHeader
-        title={p.pageTitle}
-        description={p.pageDescription}
-        action={
-          <Button
-            type="primary"
-            icon={<Plus size={18} />}
-            onClick={openAddModal}
-            disabled={isLoading}
-          >
-            {p.addButton}
-          </Button>
-        }
-      />
+      <DashboardPageHeader title={p.pageTitle} description={p.pageDescription} />
 
       <div className="mb-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
@@ -470,15 +448,7 @@ export function ProductsPage() {
             ))}
           </div>
         ) : products.length === 0 && !searchValue && !hasActiveFilters ? (
-          <EmptyState
-            title={p.empty.title}
-            description={p.empty.description}
-            action={{
-              label: p.addButton,
-              onClick: openAddModal,
-              icon: <Plus size={16} />,
-            }}
-          />
+          <EmptyState title={p.empty.title} description={p.empty.description} />
         ) : (
           <Table
             rowKey="id"
