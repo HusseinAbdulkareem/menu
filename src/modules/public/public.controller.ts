@@ -14,7 +14,7 @@ export const publicController = {
 
   trackVisit: asyncHandler(async (req: Request, res: Response) => {
     const { restaurantSlug } = req.params as { restaurantSlug: string };
-    const { referrer } = req.body as TrackMenuVisitBody;
+    const { referrer } = (req.body ?? {}) as NonNullable<TrackMenuVisitBody>;
 
     const result = await analyticsService.recordVisit(restaurantSlug, {
       userAgent: req.headers["user-agent"] ?? null,

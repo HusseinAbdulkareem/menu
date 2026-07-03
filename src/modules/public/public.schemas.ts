@@ -20,9 +20,11 @@ export const trackMenuVisitSchema = z.object({
       .max(100, "Slug too long")
       .regex(/^[a-z0-9-]+$/, "Invalid slug — use lowercase letters, digits, and hyphens only"),
   }),
-  body: z.object({
-    referrer: z.string().max(2048).nullish(),
-  }),
+  body: z
+    .object({
+      referrer: z.string().max(2048).nullish(),
+    })
+    .optional(),
 });
 
 export type TrackMenuVisitBody = z.infer<typeof trackMenuVisitSchema>["body"];
