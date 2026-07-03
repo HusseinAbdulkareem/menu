@@ -11,6 +11,7 @@ import { ProductsPage } from "@/pages/ProductsPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { TablesPage } from "@/pages/TablesPage";
+import { TableRequestsPage } from "@/pages/TableRequestsPage";
 import { QrPage } from "@/pages/QrPage";
 import { TemplatesPage } from "@/pages/TemplatesPage";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="products" element={<ProductsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="tables" element={<TablesPage />} />
+        <Route path="table-requests" element={<TableRequestsPage />} />
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="qr" element={<QrPage />} />
         <Route path="settings" element={<SettingsPage />} />

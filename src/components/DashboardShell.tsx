@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Avatar,
   Badge,
@@ -11,6 +11,7 @@ import {
 } from "antd";
 import type { MenuProps } from "antd";
 import { motion } from "framer-motion";
+import type { LucideIcon } from "lucide-react";
 import {
   Bell,
   ChevronRight,
@@ -29,22 +30,39 @@ import {
   Table2,
   UserRound,
 } from "lucide-react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useTranslation } from "@/lib/i18n";
+import { useTableRequestsStore } from "@/store/useTableRequestsStore";
+import { connectSocket, disconnectSocket } from "@/realtime/socket";
+import { primeNotificationSound } from "@/realtime/sound";
 
 const { Header, Sider, Content } = Layout;
 
 function DashboardMenu({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const { t } = useTranslation();
+  const pendingCount = useTableRequestsStore(
+    (s) => s.requests.filter((r) => r.status !== "completed").length,
+  );
 
-  const menuItems = [
+  const menuItems: Array<{
+    key: string;
+    label: string;
+    icon: LucideIcon;
+    badge?: number;
+  }> = [
     { key: "/", label: t.sidebar.dashboard, icon: LayoutDashboard },
     { key: "/menu-builder", label: t.sidebar.menuBuilder, icon: Sparkles },
     { key: "/products", label: t.sidebar.products, icon: Package },
     { key: "/categories", label: t.sidebar.categories, icon: Grid3X3 },
     { key: "/tables", label: t.sidebar.tables, icon: Table2 },
+    {
+      key: "/table-requests",
+      label: t.sidebar.tableRequests,
+      icon: Bell,
+      badge: pendingCount,
+    },
     { key: "/templates", label: t.sidebar.templates, icon: Palette },
     { key: "/qr", label: t.sidebar.qrCode, icon: QrCode },
     { key: "/settings", label: t.sidebar.settings, icon: Settings },
@@ -72,7 +90,12 @@ function DashboardMenu({ onNavigate }: { onNavigate?: () => void }) {
           icon: <Icon size={18} />,
           label: (
             <Link to={item.key} onClick={onNavigate}>
-              {item.label}
+              <span className="inline-flex w-full items-center justify-between gap-2">
+                {item.label}
+                {item.badge ? (
+                  <Badge count={item.badge} size="small" />
+                ) : null}
+              </span>
             </Link>
           ),
         };
@@ -112,6 +135,19 @@ export function DashboardShell() {
   const logout = useAuthStore((s) => s.logout);
 
   const { t, lang, setLang, dir } = useTranslation();
+  const navigate = useNavigate();
+
+  const fetchRequests = useTableRequestsStore((s) => s.fetchRequests);
+  const pendingRequestsCount = useTableRequestsStore(
+    (s) => s.requests.filter((r) => r.status !== "completed").length,
+  );
+
+  useEffect(() => {
+    primeNotificationSound();
+    connectSocket();
+    void fetchRequests();
+    return () => disconnectSocket();
+  }, [fetchRequests]);
 
   const avatarLetter = user?.fullName?.charAt(0).toUpperCase() ?? "؟";
   const displayName = user?.fullName ?? "";
@@ -239,8 +275,9 @@ export function DashboardShell() {
               <Button
                 shape="circle"
                 type="text"
+                onClick={() => navigate("/table-requests")}
                 icon={
-                  <Badge dot offset={[-2, 4]}>
+                  <Badge count={pendingRequestsCount} offset={[-2, 4]} size="small">
                     <Bell size={20} />
                   </Badge>
                 }

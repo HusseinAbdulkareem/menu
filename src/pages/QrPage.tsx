@@ -10,8 +10,10 @@ import {
   FileCode2,
   Info,
   Printer,
+  Table2,
 } from "lucide-react";
 import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
+import { useNavigate } from "react-router-dom";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { StatCard } from "@/components/DashboardCards";
 import { slideUp, staggerContainer } from "@/lib/animations";
@@ -27,6 +29,7 @@ export function QrPage() {
   const { t } = useTranslation();
   const tq = t.qr;
   const q = tq.management;
+  const navigate = useNavigate();
 
   const restaurant = useRestaurantSettingsStore((s) => s.restaurant);
   const isLoadingRestaurant = useRestaurantSettingsStore((s) => s.isLoading);
@@ -135,6 +138,26 @@ export function QrPage() {
       {!isLoadingRestaurant && !slug && (
         <Alert type="warning" showIcon message={tq.noSlug} className="mb-6 rounded-xl" />
       )}
+
+      <div className="mb-6 space-y-3">
+        <Alert
+          type="info"
+          showIcon
+          message={tq.generalOnlyNotice}
+          action={
+            <Button
+              type="primary"
+              size="small"
+              icon={<Table2 size={14} />}
+              onClick={() => navigate("/tables")}
+            >
+              {tq.manageTableQrButton}
+            </Button>
+          }
+          className="rounded-xl"
+        />
+        <Alert type="info" showIcon message={tq.tableQrPrintNotice} className="rounded-xl" />
+      </div>
 
       <motion.div
         variants={staggerContainer}

@@ -545,12 +545,55 @@ const ar = {
       seats: "مقعد",
     },
   },
+  tableRequests: {
+    pageTitle: "طلبات الطاولات",
+    pageDescription: "تابع طلبات الزبائن الفورية من الطاولات وأدرها لحظة وصولها.",
+    connection: {
+      connected: "متصل",
+      disconnected: "غير متصل",
+    },
+    sound: {
+      mute: "كتم صوت التنبيه",
+      unmute: "تفعيل صوت التنبيه",
+    },
+    filters: {
+      all: "الكل",
+      pending: "قيد الانتظار",
+      inProgress: "قيد المعالجة",
+      completed: "مكتملة",
+    },
+    types: {
+      waiter: "طلب نادل",
+      water: "طلب ماء",
+      bill: "طلب فاتورة",
+      help: "طلب مساعدة",
+    },
+    statuses: {
+      pending: "قيد الانتظار",
+      inProgress: "قيد المعالجة",
+      completed: "مكتملة",
+    },
+    actions: {
+      markInProgress: "بدء المعالجة",
+      markCompleted: "تمييز كمكتملة",
+    },
+    toast: {
+      title: "طلب جديد",
+      table: (tableCode: string) => `الطاولة: ${tableCode}`,
+    },
+    empty: {
+      title: "لا توجد طلبات بعد",
+      description: "ستظهر طلبات الزبائن هنا فور وصولها من الطاولات.",
+    },
+    noFilterResults: "لا توجد طلبات تطابق هذا الفلتر",
+  },
   sidebar: {
     dashboard: "الرئيسية",
     menuBuilder: "منشئ القائمة",
     products: "المنتجات",
     categories: "التصنيفات",
     tables: "الطاولات",
+    tableRequests: "طلبات الطاولات",
     templates: "القوالب",
     qrCode: "رمز QR",
     settings: "الإعدادات",
@@ -726,6 +769,11 @@ const ar = {
     instructionsBodyEn: "Print this QR code and place it on restaurant tables or at the entrance so customers can open the menu easily.",
     printScan: "امسح رمز QR لفتح المنيو",
     noSlug: "لم يتم العثور على بيانات المطعم. يرجى إكمال إعدادات المطعم أولاً.",
+    generalOnlyNotice:
+      "هذا الرمز مخصص لمشاركة القائمة فقط ولا يدعم طلب النادل أو الماء أو الفاتورة.",
+    manageTableQrButton: "إدارة أكواد QR للطاولات",
+    tableQrPrintNotice:
+      "لطباعة أكواد الطاولات التي تدعم طلب النادل والماء والفاتورة، انتقل إلى صفحة الطاولات.",
     management: {
       pageTitle: "إدارة رمز QR",
       pageDescription: "صمّم وأدر الوصول إلى قائمتك الرقمية.",
@@ -1297,12 +1345,55 @@ const en = {
       seats: "seats",
     },
   },
+  tableRequests: {
+    pageTitle: "Table Requests",
+    pageDescription: "Track and respond to live customer requests from your tables as they arrive.",
+    connection: {
+      connected: "Connected",
+      disconnected: "Disconnected",
+    },
+    sound: {
+      mute: "Mute alert sound",
+      unmute: "Unmute alert sound",
+    },
+    filters: {
+      all: "All",
+      pending: "Pending",
+      inProgress: "In Progress",
+      completed: "Completed",
+    },
+    types: {
+      waiter: "Waiter Request",
+      water: "Water Request",
+      bill: "Bill Request",
+      help: "Help Request",
+    },
+    statuses: {
+      pending: "Pending",
+      inProgress: "In Progress",
+      completed: "Completed",
+    },
+    actions: {
+      markInProgress: "Mark In Progress",
+      markCompleted: "Mark Completed",
+    },
+    toast: {
+      title: "New request",
+      table: (tableCode: string) => `Table: ${tableCode}`,
+    },
+    empty: {
+      title: "No requests yet",
+      description: "Customer requests from your tables will appear here as soon as they arrive.",
+    },
+    noFilterResults: "No requests match this filter",
+  },
   sidebar: {
     dashboard: "Dashboard",
     menuBuilder: "Menu Builder",
     products: "Products",
     categories: "Categories",
     tables: "Tables",
+    tableRequests: "Table Requests",
     templates: "Templates",
     qrCode: "QR Code",
     settings: "Settings",
@@ -1478,6 +1569,11 @@ const en = {
     instructionsBodyEn: "Print this QR code and place it on restaurant tables or at the entrance so customers can open the menu easily.",
     printScan: "Scan QR to open menu",
     noSlug: "Restaurant data not found. Please complete your restaurant settings first.",
+    generalOnlyNotice:
+      "This QR is for sharing the restaurant menu only. It does not support table service requests.",
+    manageTableQrButton: "Manage Table QR Codes",
+    tableQrPrintNotice:
+      "To print QR codes that support waiter, water, and bill requests, use the Tables page.",
     management: {
       pageTitle: "QR Code Management",
       pageDescription: "Design and manage access to your digital menu.",
