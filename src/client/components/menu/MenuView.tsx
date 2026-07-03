@@ -4,14 +4,12 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ConfigProvider } from "antd";
 import arEG from "antd/locale/ar_EG";
 import enUS from "antd/locale/en_US";
-import {
-  Grid2X2,
-  PackageOpen,
-  Search,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
-import type { MenuLang, PublicMenuData, PublicProduct } from "@/client/types/menu";
+import { Grid2X2, PackageOpen, Search, UtensilsCrossed, X } from "lucide-react";
+import type {
+  MenuLang,
+  PublicMenuData,
+  PublicProduct,
+} from "@/client/types/menu";
 import { trackMenuVisit } from "@/client/services/analytics.service";
 import type { TabCategory } from "./CategoryTabs";
 import { EmptyState } from "./EmptyState";
@@ -151,7 +149,9 @@ export function MenuView({ data }: MenuViewProps) {
                 </h2>
                 <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
                   <Grid2X2 size={13} />
-                  {isRtl ? "تصفح الأصناف واختر المفضل" : "Browse categories and favorites"}
+                  {isRtl
+                    ? "تصفح الأصناف واختر المفضل"
+                    : "Browse categories and favorites"}
                 </p>
               </div>
               <SearchField
@@ -270,7 +270,9 @@ export function MenuView({ data }: MenuViewProps) {
                 ) : (
                   <EmptyState
                     icon={PackageOpen}
-                    title={isRtl ? "هذا القسم فارغ حالياً" : "This category is empty"}
+                    title={
+                      isRtl ? "هذا القسم فارغ حالياً" : "This category is empty"
+                    }
                     description={
                       isRtl
                         ? "لا توجد أطباق في هذا القسم في الوقت الحالي. جرّب قسماً آخر."
@@ -329,7 +331,7 @@ export function MenuView({ data }: MenuViewProps) {
                   </section>
                 )}
 
-                <section
+                {/* <section
                   className={
                     chefChoiceProducts.length > 0 || mostOrderedProducts.length > 0
                       ? "mt-9"
@@ -345,7 +347,7 @@ export function MenuView({ data }: MenuViewProps) {
                         : "Browse the full menu by category."
                     }
                   />
-                </section>
+                </section> */}
 
                 {categories.map((cat, index) => (
                   <section
@@ -372,7 +374,9 @@ export function MenuView({ data }: MenuViewProps) {
                       <EmptyState
                         icon={PackageOpen}
                         title={
-                          isRtl ? "هذا القسم فارغ حالياً" : "This category is empty"
+                          isRtl
+                            ? "هذا القسم فارغ حالياً"
+                            : "This category is empty"
                         }
                         description={
                           isRtl
@@ -390,7 +394,6 @@ export function MenuView({ data }: MenuViewProps) {
           {!allEmpty && (
             <TastingMenuBanner
               lang={lang}
-              currency={restaurant.currency}
               primaryColor={restaurant.primaryColor || DARK_GREEN}
             />
           )}
@@ -528,11 +531,9 @@ function ProductGrid({
 
 function TastingMenuBanner({
   lang,
-  currency,
   primaryColor,
 }: {
   lang: MenuLang;
-  currency: string;
   primaryColor: string;
 }) {
   const isRtl = lang === "ar";
@@ -540,7 +541,7 @@ function TastingMenuBanner({
   return (
     <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
       <div
-        className="flex flex-col gap-4 rounded-xl p-6 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between"
+        className="rounded-xl p-6 text-white shadow-sm"
         style={{ backgroundColor: primaryColor || "#B5540A" }}
       >
         <div className="text-start">
@@ -552,14 +553,6 @@ function TastingMenuBanner({
               ? "تجربة مختارة من أطباقنا المميزة، اسأل النادل عن التفاصيل والتوفر."
               : "A curated run through our signature dishes. Ask your waiter for details and availability."}
           </p>
-        </div>
-        <div className="inline-flex w-max flex-col rounded-lg bg-white/14 px-5 py-3 text-start backdrop-blur-md">
-          <span className="text-xs font-bold text-white/72">
-            {isRtl ? "ابتداءً من" : "Starting from"}
-          </span>
-          <span className="text-2xl font-black" dir="ltr">
-            {new Intl.NumberFormat("en-US").format(45000)} {currency}
-          </span>
         </div>
       </div>
     </section>

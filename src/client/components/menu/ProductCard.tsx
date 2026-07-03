@@ -16,9 +16,9 @@ import { getProductGradient } from "@/client/lib/gradient";
 import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
 import {
   formatMoney,
-  getBasePrice,
   getProductExtras,
   getProductSizes,
+  parseMoney,
 } from "./productDisplay";
 
 interface ProductCardProps {
@@ -51,7 +51,7 @@ export function ProductCard({
   const badges = getProductBadges(product, isRtl);
   const sizes = getProductSizes(product);
   const extras = getProductExtras(product);
-  const basePrice = getBasePrice(product);
+  const productPrice = parseMoney(product.price);
   const hasSizes = sizes.length > 0;
 
   return (
@@ -110,7 +110,7 @@ export function ProductCard({
               dir="ltr"
               style={{ color: primaryColor }}
             >
-              {formatMoney(basePrice, currency)}
+              {formatMoney(productPrice, currency)}
             </p>
           )}
         </div>
@@ -134,7 +134,7 @@ export function ProductCard({
                     dir="ltr"
                     style={{ color: primaryColor }}
                   >
-                    {formatMoney(size.finalPrice, currency)}
+                    {formatMoney(size.price, currency)}
                   </span>
                 </div>
               ))}

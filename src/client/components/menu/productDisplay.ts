@@ -8,7 +8,7 @@ export interface DisplaySizeRow {
   id: string;
   nameAr: string;
   nameEn: string;
-  finalPrice: number;
+  price: number;
 }
 
 export interface DisplayExtraRow {
@@ -48,15 +48,9 @@ function sortByOrder<T extends { sortOrder?: number | null }>(items: T[]) {
   return [...items].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 }
 
-export function getBasePrice(product: PublicProduct) {
-  return parseMoney(product.price);
-}
-
-// Sizes come from product.optionGroups[].values[], display-only. Their price
-// field (priceAdjustment) is a delta from the base price rather than a final
-// price, so the base price is added back on here.
+// Sizes are display-only. The stored priceAdjustment value is the final display
+// price for that size, not a delta from the product base price.
 export function getProductSizes(product: PublicProduct): DisplaySizeRow[] {
-  const basePrice = getBasePrice(product);
   const groups = sortByOrder(product.optionGroups ?? []).filter(
     (group) => Array.isArray(group.values) && group.values.length > 0,
   );
@@ -66,7 +60,7 @@ export function getProductSizes(product: PublicProduct): DisplaySizeRow[] {
       id: value.id,
       nameAr: value.nameAr,
       nameEn: value.nameEn,
-      finalPrice: basePrice + getValuePrice(value),
+      price: getValuePrice(value),
     })),
   );
 }
@@ -86,10 +80,4 @@ export function getProductExtras(product: PublicProduct): DisplayExtraRow[] {
       price: getValuePrice(value),
     })),
   );
-}
-
-export function getLowestSizePrice(product: PublicProduct): number | null {
-  const sizes = getProductSizes(product);
-  if (sizes.length === 0) return null;
-  return Math.min(...sizes.map((size) => size.finalPrice));
 }
