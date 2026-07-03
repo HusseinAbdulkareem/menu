@@ -8,6 +8,8 @@ import productsRoutes from "../modules/products/products.routes";
 import publicRoutes from "../modules/public/public.routes";
 import restaurantsRoutes from "../modules/restaurants/restaurants.routes";
 import tablesRoutes from "../modules/tables/tables.routes";
+import tableRequestsRoutes from "../modules/tableRequests/tableRequests.routes";
+import tableRequestsPublicRoutes from "../modules/tableRequests/tableRequests.public.routes";
 import uploadRoutes from "../modules/upload/upload.routes";
 
 const router = Router();
@@ -19,8 +21,10 @@ router.use("/products", productsRoutes);
 router.use(productOptionsRoutes);
 router.use(productExtrasRoutes);
 router.use("/tables", tablesRoutes);
+router.use("/table-requests", tableRequestsRoutes);
 router.use("/upload", uploadRoutes);
 router.use("/public", publicRoutes);
+router.use("/public", tableRequestsPublicRoutes);
 router.use("/analytics", analyticsRoutes);
 
 export default router;

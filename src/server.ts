@@ -1,6 +1,8 @@
+import http from "http";
 import { env } from "./config/env";
 import { prisma } from "./database";
 import { logger } from "./utils/logger";
+import { initSocket } from "./realtime/socket";
 import app from "./app";
 
 const PORT = parseInt(env.PORT, 10);
@@ -10,7 +12,10 @@ async function bootstrap() {
     await prisma.$connect();
     logger.info("Database connected");
 
-    app.listen(PORT, () => {
+    const httpServer = http.createServer(app);
+    initSocket(httpServer);
+
+    httpServer.listen(PORT, () => {
       logger.info(`MenuFlow API running → http://localhost:${PORT}`);
       logger.info(`Swagger docs       → http://localhost:${PORT}/docs`);
       logger.info(`Health check       → http://localhost:${PORT}/health`);

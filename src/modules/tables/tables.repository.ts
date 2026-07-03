@@ -26,6 +26,12 @@ export const tablesRepository = {
   findByQrCode: (qrCode: string) =>
     prisma.table.findUnique({ where: { qrCode }, select: { id: true } }),
 
+  // Scans/table requests carry a bare tableCode (the table's qrCode) that a
+  // customer's QR scan resolves to — this scopes that lookup to the claimed
+  // restaurant so a code from one restaurant can't be replayed against another.
+  findByQrCodeForRestaurant: (qrCode: string, restaurantId: string) =>
+    prisma.table.findFirst({ where: { qrCode, restaurantId } }),
+
   create: (data: TableCreateData) =>
     prisma.table.create({ data }),
 
