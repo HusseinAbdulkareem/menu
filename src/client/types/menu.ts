@@ -7,6 +7,7 @@ export interface PublicProduct {
   image: string | null;
   price: string;
   isFeatured: boolean;
+  featuredType?: "none" | "chef_choice" | "most_ordered";
   isAvailable: boolean;
   optionGroups?: PublicProductOptionGroup[];
   extraGroups?: PublicProductExtraGroup[];

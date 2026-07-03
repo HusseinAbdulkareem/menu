@@ -19,7 +19,6 @@ import { ProductCard } from "./ProductCard";
 import { RestaurantFooter } from "./RestaurantFooter";
 import { RestaurantHero } from "./RestaurantHero";
 
-const FEATURED_ID = "__featured__";
 const DARK_GREEN = "#064B35";
 
 interface MenuViewProps {
@@ -42,47 +41,34 @@ export function MenuView({ data }: MenuViewProps) {
   const activeSearchQuery = deferredSearchQuery.trim();
   const restaurantName = isRtl ? restaurant.nameAr : restaurant.nameEn;
 
-  const featuredProducts = useMemo(
-    () => categories.flatMap((c) => c.products).filter((p) => p.isFeatured),
-    [categories],
-  );
-
-  const hasFeatured = featuredProducts.length > 0;
-
-  const tabCategories = useMemo<TabCategory[]>(() => {
-    const tabs: TabCategory[] = [{ id: "all", nameAr: "الكل", nameEn: "All" }];
-    if (hasFeatured) {
-      tabs.push({ id: FEATURED_ID, nameAr: "الأكثر طلباً", nameEn: "Popular" });
-    }
-    for (const cat of categories) {
-      tabs.push({ id: cat.id, nameAr: cat.nameAr, nameEn: cat.nameEn });
-    }
-    return tabs;
-  }, [categories, hasFeatured]);
-
   const allProducts = useMemo(
     () => categories.flatMap((c) => c.products),
     [categories],
   );
 
-  const displayedFeaturedProducts = hasFeatured
-    ? featuredProducts
-    : allProducts.slice(0, 4);
+  const chefChoiceProducts = useMemo(
+    () => allProducts.filter((p) => p.featuredType === "chef_choice"),
+    [allProducts],
+  );
+
+  const mostOrderedProducts = useMemo(
+    () => allProducts.filter((p) => p.featuredType === "most_ordered"),
+    [allProducts],
+  );
+
+  const tabCategories = useMemo<TabCategory[]>(() => {
+    const tabs: TabCategory[] = [{ id: "all", nameAr: "الكل", nameEn: "All" }];
+    for (const cat of categories) {
+      tabs.push({ id: cat.id, nameAr: cat.nameAr, nameEn: cat.nameEn });
+    }
+    return tabs;
+  }, [categories]);
 
   // The active tab now filters the menu instead of scrolling to a section:
   // "all" keeps the full multi-section browse, anything else narrows the
-  // page down to a single category (or the featured set).
+  // page down to a single category.
   const selectedCategory = useMemo(() => {
     if (activeCategory === "all") return null;
-    if (activeCategory === FEATURED_ID) {
-      return {
-        products: featuredProducts,
-        title: isRtl ? "اختيار الشيف" : "Chef Picks",
-        description: isRtl
-          ? "أطباق يرشحها الشيف لتجربة مميزة."
-          : "Chef-recommended dishes for a polished table.",
-      };
-    }
     const cat = categories.find((c) => c.id === activeCategory);
     return {
       products: cat?.products ?? [],
@@ -91,7 +77,7 @@ export function MenuView({ data }: MenuViewProps) {
         ? "اختر الطبق المناسب من هذا القسم."
         : "Choose your favorite dish from this section.",
     };
-  }, [activeCategory, categories, featuredProducts, isRtl]);
+  }, [activeCategory, categories, isRtl]);
 
   // Search is scoped to whatever category is currently selected.
   const searchScopeProducts = selectedCategory
@@ -299,30 +285,13 @@ export function MenuView({ data }: MenuViewProps) {
               </section>
             ) : (
               <div>
-                <section className="rounded-xl bg-transparent">
-                  <SectionTitle
-                    title={isRtl ? "الأطباق الأكثر طلباً" : "Most Ordered"}
-                    description={
-                      isRtl
-                        ? "تصفح قائمتنا الفاخرة وأخبر النادل باختياراتك المفضلة عند الطلب."
-                        : "Browse our signature menu and tell the waiter your favorites."
-                    }
-                  />
-                  <ProductGrid
-                    products={displayedFeaturedProducts}
-                    currency={restaurant.currency}
-                    lang={lang}
-                    primaryColor={restaurant.primaryColor || DARK_GREEN}
-                  />
-                </section>
-
-                {hasFeatured && (
+                {chefChoiceProducts.length > 0 && (
                   <section
-                    className="mt-8"
-                    aria-label={isRtl ? "الأكثر طلباً" : "Popular"}
+                    className="rounded-xl bg-transparent"
+                    aria-label={isRtl ? "اختيار الشيف" : "Chef Choice"}
                   >
                     <SectionTitle
-                      title={isRtl ? "اختيار الشيف" : "Chef Picks"}
+                      title={isRtl ? "اختيار الشيف" : "Chef Choice"}
                       description={
                         isRtl
                           ? "أطباق يرشحها الشيف لتجربة مميزة."
@@ -330,7 +299,7 @@ export function MenuView({ data }: MenuViewProps) {
                       }
                     />
                     <ProductGrid
-                      products={featuredProducts}
+                      products={chefChoiceProducts}
                       currency={restaurant.currency}
                       lang={lang}
                       primaryColor={restaurant.primaryColor || DARK_GREEN}
@@ -338,10 +307,50 @@ export function MenuView({ data }: MenuViewProps) {
                   </section>
                 )}
 
-                {categories.map((cat) => (
+                {mostOrderedProducts.length > 0 && (
+                  <section
+                    className={chefChoiceProducts.length > 0 ? "mt-8" : ""}
+                    aria-label={isRtl ? "الأكثر طلباً" : "Most Ordered"}
+                  >
+                    <SectionTitle
+                      title={isRtl ? "الأكثر طلباً" : "Most Ordered"}
+                      description={
+                        isRtl
+                          ? "الأطباق المفضلة لدى ضيوفنا."
+                          : "The dishes guests keep coming back for."
+                      }
+                    />
+                    <ProductGrid
+                      products={mostOrderedProducts}
+                      currency={restaurant.currency}
+                      lang={lang}
+                      primaryColor={restaurant.primaryColor || DARK_GREEN}
+                    />
+                  </section>
+                )}
+
+                <section
+                  className={
+                    chefChoiceProducts.length > 0 || mostOrderedProducts.length > 0
+                      ? "mt-9"
+                      : ""
+                  }
+                  aria-label={isRtl ? "كل التصنيفات" : "All Categories"}
+                >
+                  <SectionTitle
+                    title={isRtl ? "كل التصنيفات" : "All Categories"}
+                    description={
+                      isRtl
+                        ? "تصفح القائمة حسب التصنيف."
+                        : "Browse the full menu by category."
+                    }
+                  />
+                </section>
+
+                {categories.map((cat, index) => (
                   <section
                     key={cat.id}
-                    className="mt-9"
+                    className={index === 0 ? "mt-5" : "mt-9"}
                     aria-label={isRtl ? cat.nameAr : cat.nameEn}
                   >
                     <SectionTitle
