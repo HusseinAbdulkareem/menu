@@ -1,5 +1,7 @@
 import { api } from "./api";
 
+export type FeaturedType = "none" | "chef_choice" | "most_ordered";
+
 export interface ProductData {
   id: string;
   restaurantId: string;
@@ -12,6 +14,7 @@ export interface ProductData {
   image: string | null;
   isAvailable: boolean;
   isFeatured: boolean;
+  featuredType: FeaturedType;
   createdAt: string;
   updatedAt: string;
 }
@@ -33,6 +36,7 @@ export interface CreateProductPayload {
   categoryId?: string | null;
   isAvailable?: boolean;
   isFeatured?: boolean;
+  featuredType?: FeaturedType;
 }
 
 export type UpdateProductPayload = Partial<CreateProductPayload>;

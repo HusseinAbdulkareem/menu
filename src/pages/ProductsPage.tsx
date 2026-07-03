@@ -5,6 +5,7 @@ import {
   Input,
   InputNumber,
   Modal,
+  Radio,
   Select,
   Skeleton,
   Space,
@@ -41,7 +42,7 @@ import { slideUp } from "@/lib/animations";
 import { useCategoriesStore } from "@/store/useCategoriesStore";
 import { useProductsStore } from "@/store/useProductsStore";
 import { productsService } from "@/services/products.service";
-import type { ProductData } from "@/services/products.service";
+import type { FeaturedType, ProductData } from "@/services/products.service";
 
 interface ProductFormValues {
   nameAr: string;
@@ -52,6 +53,7 @@ interface ProductFormValues {
   categoryId?: string;
   isAvailable: boolean;
   isFeatured: boolean;
+  featuredType: FeaturedType;
 }
 
 function mapBackendErrors(
@@ -129,6 +131,7 @@ export function ProductsPage() {
       categoryId: product.categoryId ?? undefined,
       isAvailable: product.isAvailable,
       isFeatured: product.isFeatured,
+      featuredType: product.featuredType,
     });
     setModalOpen(true);
   };
@@ -649,6 +652,36 @@ export function ProductsPage() {
                 valuePropName="checked"
               >
                 <Switch />
+              </Form.Item>
+            </div>
+
+            {/* Featured type */}
+            <div className="mt-2 border-t border-slate-950/5 pt-4">
+              <p className="mb-3 text-sm font-black text-brand-ink">
+                {p.modal.featuredSectionTitle}
+              </p>
+              <Form.Item name="featuredType" initialValue="none">
+                <Radio.Group
+                  optionType="button"
+                  buttonStyle="solid"
+                  className="flex"
+                >
+                  <Radio.Button value="none" className="flex-1 text-center">
+                    {p.modal.featuredNone}
+                  </Radio.Button>
+                  <Radio.Button
+                    value="chef_choice"
+                    className="flex-1 text-center"
+                  >
+                    {p.modal.featuredChefChoice}
+                  </Radio.Button>
+                  <Radio.Button
+                    value="most_ordered"
+                    className="flex-1 text-center"
+                  >
+                    {p.modal.featuredMostOrdered}
+                  </Radio.Button>
+                </Radio.Group>
               </Form.Item>
             </div>
           </Form>

@@ -5,6 +5,7 @@ import {
   Input,
   InputNumber,
   Modal,
+  Radio,
   Select,
   Skeleton,
   Spin,
@@ -23,7 +24,7 @@ import { useTranslation } from "@/lib/i18n";
 import { useCategoriesStore } from "@/store/useCategoriesStore";
 import { useProductsStore } from "@/store/useProductsStore";
 import { productsService } from "@/services/products.service";
-import type { ProductData } from "@/services/products.service";
+import type { FeaturedType, ProductData } from "@/services/products.service";
 
 interface ProductFormValues {
   nameAr: string;
@@ -34,6 +35,7 @@ interface ProductFormValues {
   categoryId?: string;
   isAvailable: boolean;
   isFeatured: boolean;
+  featuredType: FeaturedType;
 }
 
 function mapBackendErrors(
@@ -119,7 +121,11 @@ export function MenuBuilderPage() {
     setEditingProduct(null);
     setImageUrl(null);
     form.resetFields();
-    form.setFieldsValue({ isAvailable: true, isFeatured: false });
+    form.setFieldsValue({
+      isAvailable: true,
+      isFeatured: false,
+      featuredType: "none",
+    });
     setModalOpen(true);
   };
 
@@ -135,6 +141,7 @@ export function MenuBuilderPage() {
       categoryId: product.categoryId ?? undefined,
       isAvailable: product.isAvailable,
       isFeatured: product.isFeatured,
+      featuredType: product.featuredType,
     });
     setModalOpen(true);
   };
@@ -510,6 +517,26 @@ export function MenuBuilderPage() {
               </Form.Item>
               <Form.Item label={mb.form.isFeatured} name="isFeatured" valuePropName="checked">
                 <Switch />
+              </Form.Item>
+            </div>
+
+            {/* Featured type */}
+            <div className="mt-2 border-t border-slate-950/5 pt-4">
+              <p className="mb-3 text-sm font-black text-brand-ink">
+                {mb.form.featuredSectionTitle}
+              </p>
+              <Form.Item name="featuredType" initialValue="none">
+                <Radio.Group optionType="button" buttonStyle="solid" className="flex">
+                  <Radio.Button value="none" className="flex-1 text-center">
+                    {mb.form.featuredNone}
+                  </Radio.Button>
+                  <Radio.Button value="chef_choice" className="flex-1 text-center">
+                    {mb.form.featuredChefChoice}
+                  </Radio.Button>
+                  <Radio.Button value="most_ordered" className="flex-1 text-center">
+                    {mb.form.featuredMostOrdered}
+                  </Radio.Button>
+                </Radio.Group>
               </Form.Item>
             </div>
           </Form>
