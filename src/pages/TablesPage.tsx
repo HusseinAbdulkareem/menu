@@ -16,7 +16,16 @@ import {
 import type { TableColumnsType } from "antd";
 import axios from "axios";
 import { motion } from "framer-motion";
-import { CheckCircle2, Copy, Edit3, Plus, QrCode, Table2, Trash2, UsersRound } from "lucide-react";
+import {
+  CheckCircle2,
+  Copy,
+  Edit3,
+  Plus,
+  QrCode,
+  Table2,
+  Trash2,
+  UsersRound,
+} from "lucide-react";
 import { StatCard } from "@/components/DashboardCards";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { EmptyState } from "@/components/EmptyState";
@@ -104,7 +113,10 @@ export function TablesPage() {
           const fieldErrors = mapBackendErrors(apiErrors);
           if (fieldErrors.length) {
             form.setFields(
-              fieldErrors as Array<{ name: keyof TableFormValues; errors: string[] }>,
+              fieldErrors as Array<{
+                name: keyof TableFormValues;
+                errors: string[];
+              }>,
             );
           } else {
             void message.error(apiErrors.map((e) => e.message).join(" | "));
@@ -147,12 +159,41 @@ export function TablesPage() {
 
   const activeCount = tables.filter((table) => table.isActive).length;
   const totalScans = tables.reduce((sum, table) => sum + table.scanCount, 0);
-  const capacityTotal = tables.reduce((sum, table) => sum + (table.capacity ?? 0), 0);
+  const capacityTotal = tables.reduce(
+    (sum, table) => sum + (table.capacity ?? 0),
+    0,
+  );
   const stats = [
-    { key: "total", title: tb.stats.total, value: tables.length.toLocaleString(), icon: Table2, tone: "bg-orange-50 text-brand-rust" },
-    { key: "active", title: tb.stats.active, value: activeCount.toLocaleString(), icon: CheckCircle2, tone: "bg-green-50 text-green-600" },
-    { key: "occupancy", title: tb.stats.occupancy, value: tables.length ? `${Math.round((activeCount / tables.length) * 100)}%` : "0%", icon: UsersRound, tone: "bg-blue-50 text-blue-600" },
-    { key: "scans", title: tb.stats.qrScans, value: totalScans.toLocaleString(), icon: QrCode, tone: "bg-orange-50 text-brand-orange" },
+    {
+      key: "total",
+      title: tb.stats.total,
+      value: tables.length.toLocaleString(),
+      icon: Table2,
+      tone: "bg-orange-50 text-brand-rust",
+    },
+    {
+      key: "active",
+      title: tb.stats.active,
+      value: activeCount.toLocaleString(),
+      icon: CheckCircle2,
+      tone: "bg-green-50 text-green-600",
+    },
+    {
+      key: "occupancy",
+      title: tb.stats.occupancy,
+      value: tables.length
+        ? `${Math.round((activeCount / tables.length) * 100)}%`
+        : "0%",
+      icon: UsersRound,
+      tone: "bg-blue-50 text-blue-600",
+    },
+    {
+      key: "scans",
+      title: tb.stats.qrScans,
+      value: totalScans.toLocaleString(),
+      icon: QrCode,
+      tone: "bg-orange-50 text-brand-orange",
+    },
   ];
 
   const columns: TableColumnsType<TableData> = [
@@ -202,7 +243,9 @@ export function TablesPage() {
       width: 130,
       sorter: (a, b) => a.scanCount - b.scanCount,
       render: (value: number) => (
-        <span className="font-black text-brand-ink">{value.toLocaleString()}</span>
+        <span className="font-black text-brand-ink">
+          {value.toLocaleString()}
+        </span>
       ),
     },
     {
@@ -276,7 +319,11 @@ export function TablesPage() {
               value={stat.value}
               icon={stat.icon}
               tone={stat.tone}
-              detail={stat.key === "total" ? `${capacityTotal} ${tb.stats.seats}` : undefined}
+              detail={
+                stat.key === "total"
+                  ? `${capacityTotal} ${tb.stats.seats}`
+                  : undefined
+              }
             />
           );
         })}
@@ -309,7 +356,6 @@ export function TablesPage() {
             rowKey="id"
             columns={columns}
             dataSource={tables}
-            scroll={{ x: 1100 }}
             pagination={{ pageSize: 8, showSizeChanger: false }}
           />
         )}
@@ -330,7 +376,10 @@ export function TablesPage() {
         centered
         destroyOnHidden
       >
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
           <Form
             form={form}
             layout="vertical"

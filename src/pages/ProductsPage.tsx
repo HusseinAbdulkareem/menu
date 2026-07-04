@@ -25,7 +25,6 @@ import {
   ImagePlus,
   ListTree,
   Package,
-  PlusCircle,
   Search,
   Star,
   Trash2,
@@ -36,7 +35,6 @@ import { StatCard } from "@/components/DashboardCards";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ProductOptionsDrawer } from "@/components/ProductOptionsDrawer";
-import { ProductExtrasDrawer } from "@/components/ProductExtrasDrawer";
 import { useTranslation } from "@/lib/i18n";
 import { slideUp } from "@/lib/animations";
 import { useCategoriesStore } from "@/store/useCategoriesStore";
@@ -94,9 +92,6 @@ export function ProductsPage() {
   const [optionsProduct, setOptionsProduct] = useState<ProductData | null>(
     null,
   );
-
-  const [extrasDrawerOpen, setExtrasDrawerOpen] = useState(false);
-  const [extrasProduct, setExtrasProduct] = useState<ProductData | null>(null);
 
   useEffect(() => {
     void fetchProducts();
@@ -183,11 +178,6 @@ export function ProductsPage() {
   const openOptionsDrawer = (product: ProductData) => {
     setOptionsProduct(product);
     setOptionsDrawerOpen(true);
-  };
-
-  const openExtrasDrawer = (product: ProductData) => {
-    setExtrasProduct(product);
-    setExtrasDrawerOpen(true);
   };
 
   const confirmDelete = (product: ProductData) => {
@@ -290,7 +280,7 @@ export function ProductsPage() {
       title: p.columns.actions,
       key: "actions",
       fixed: "left",
-      width: 340,
+      width: 240,
       render: (_, record) => (
         <Space>
           <Button
@@ -299,13 +289,6 @@ export function ProductsPage() {
             disabled={isSaving}
           >
             {p.optionsButton}
-          </Button>
-          <Button
-            icon={<PlusCircle size={16} />}
-            onClick={() => openExtrasDrawer(record)}
-            disabled={isSaving}
-          >
-            {p.extrasButton}
           </Button>
           <Button
             icon={<Edit3 size={16} />}
@@ -696,11 +679,6 @@ export function ProductsPage() {
         onClose={() => setOptionsDrawerOpen(false)}
       />
 
-      <ProductExtrasDrawer
-        open={extrasDrawerOpen}
-        product={extrasProduct}
-        onClose={() => setExtrasDrawerOpen(false)}
-      />
     </>
   );
 }
