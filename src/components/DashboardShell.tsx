@@ -26,7 +26,6 @@ import {
   QrCode,
   Search,
   Settings,
-  Sparkles,
   Table2,
   UserRound,
 } from "lucide-react";
@@ -54,7 +53,6 @@ function DashboardMenu({ onNavigate }: { onNavigate?: () => void }) {
     badge?: number;
   }> = [
     { key: "/", label: t.sidebar.dashboard, icon: LayoutDashboard },
-    { key: "/menu-builder", label: t.sidebar.menuBuilder, icon: Sparkles },
     { key: "/products", label: t.sidebar.products, icon: Package },
     { key: "/categories", label: t.sidebar.categories, icon: Grid3X3 },
     { key: "/tables", label: t.sidebar.tables, icon: Table2 },

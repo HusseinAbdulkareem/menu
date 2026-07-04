@@ -17,8 +17,8 @@ interface ProductsState {
 interface ProductsActions {
   fetchProducts: () => Promise<void>;
   setFilters: (filters: Partial<ProductFilters>) => void;
-  createProduct: (payload: CreateProductPayload) => Promise<void>;
-  updateProduct: (id: string, payload: UpdateProductPayload) => Promise<void>;
+  createProduct: (payload: CreateProductPayload) => Promise<ProductData>;
+  updateProduct: (id: string, payload: UpdateProductPayload) => Promise<ProductData>;
   deleteProduct: (id: string) => Promise<void>;
 }
 
@@ -46,9 +46,10 @@ export const useProductsStore = create<ProductsState & ProductsActions>()((set, 
   createProduct: async (payload) => {
     set({ isSaving: true });
     try {
-      await productsService.create(payload);
+      const created = await productsService.create(payload);
       const products = await productsService.getAll(get().filters);
       set({ products });
+      return created;
     } finally {
       set({ isSaving: false });
     }
@@ -57,9 +58,10 @@ export const useProductsStore = create<ProductsState & ProductsActions>()((set, 
   updateProduct: async (id, payload) => {
     set({ isSaving: true });
     try {
-      await productsService.update(id, payload);
+      const updated = await productsService.update(id, payload);
       const products = await productsService.getAll(get().filters);
       set({ products });
+      return updated;
     } finally {
       set({ isSaving: false });
     }

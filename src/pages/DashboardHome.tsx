@@ -211,7 +211,7 @@ export function DashboardHome() {
                   {h.foodUpdate.description}
                 </p>
               </div>
-              <Link to="/menu-builder">
+              <Link to="/products">
                 <Button type="primary">{h.quickActions.manageProducts}</Button>
               </Link>
             </div>

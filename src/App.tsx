@@ -7,7 +7,6 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { CategoriesPage } from "@/pages/CategoriesPage";
 import { DashboardHome } from "@/pages/DashboardHome";
 import { LoginPage } from "@/pages/LoginPage";
-import { MenuBuilderPage } from "@/pages/MenuBuilderPage";
 import { NotFound } from "@/pages/NotFound";
 import { ProductsPage } from "@/pages/ProductsPage";
 import { SettingsPage } from "@/pages/SettingsPage";
@@ -43,7 +42,7 @@ export default function App() {
         }
       >
         <Route index element={<DashboardHome />} />
-        <Route path="menu-builder" element={<MenuBuilderPage />} />
+        <Route path="menu-builder" element={<Navigate to="/products" replace />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="tables" element={<TablesPage />} />

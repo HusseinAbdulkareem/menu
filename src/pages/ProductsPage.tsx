@@ -16,15 +16,16 @@ import {
   Upload,
   message,
 } from "antd";
-import type { TableColumnsType } from "antd";
+import type { FormInstance, TableColumnsType } from "antd";
 import axios from "axios";
 import { motion } from "framer-motion";
 import {
   CheckCircle2,
   Edit3,
   ImagePlus,
-  ListTree,
   Package,
+  Plus,
+  PlusCircle,
   Search,
   Star,
   Trash2,
@@ -34,12 +35,13 @@ import {
 import { StatCard } from "@/components/DashboardCards";
 import { DashboardPageHeader } from "@/components/DashboardPageHeader";
 import { EmptyState } from "@/components/EmptyState";
-import { ProductOptionsDrawer } from "@/components/ProductOptionsDrawer";
 import { useTranslation } from "@/lib/i18n";
 import { slideUp } from "@/lib/animations";
 import { useCategoriesStore } from "@/store/useCategoriesStore";
 import { useProductsStore } from "@/store/useProductsStore";
+import { productOptionsService } from "@/services/productOptions.service";
 import { productsService } from "@/services/products.service";
+import type { OptionValueData } from "@/services/productOptions.service";
 import type { FeaturedType, ProductData } from "@/services/products.service";
 
 interface ProductFormValues {
@@ -54,6 +56,21 @@ interface ProductFormValues {
   featuredType: FeaturedType;
 }
 
+interface ProductSizeValues {
+  nameAr: string;
+  nameEn: string;
+  price: number;
+  sortOrder: number;
+  isAvailable: boolean;
+}
+
+interface ProductSizeRow extends ProductSizeValues {
+  clientId: string;
+  id?: string;
+  groupId?: string;
+  deleted?: boolean;
+}
+
 function mapBackendErrors(
   errors: Array<{ path?: string[]; message: string }>,
 ): Array<{ name: string; errors: string[] }> {
@@ -65,6 +82,7 @@ function mapBackendErrors(
 export function ProductsPage() {
   const { t } = useTranslation();
   const p = t.products;
+  const po = t.productOptions;
 
   const products = useProductsStore((s) => s.products);
   const isLoading = useProductsStore((s) => s.isLoading);
@@ -88,10 +106,11 @@ export function ProductsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [form] = Form.useForm<ProductFormValues>();
 
-  const [optionsDrawerOpen, setOptionsDrawerOpen] = useState(false);
-  const [optionsProduct, setOptionsProduct] = useState<ProductData | null>(
-    null,
-  );
+  const [sizes, setSizes] = useState<ProductSizeRow[]>([]);
+  const [isLoadingSizes, setIsLoadingSizes] = useState(false);
+  const [sizeModalOpen, setSizeModalOpen] = useState(false);
+  const [editingSize, setEditingSize] = useState<ProductSizeRow | null>(null);
+  const [sizeForm] = Form.useForm<ProductSizeValues>();
 
   useEffect(() => {
     void fetchProducts();
@@ -114,6 +133,81 @@ export function ProductsPage() {
     [categories],
   );
 
+  const visibleSizes = useMemo(
+    () =>
+      sizes
+        .filter((size) => !size.deleted)
+        .slice()
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+    [sizes],
+  );
+
+  function handleApiError(err: unknown, targetForm: FormInstance) {
+    if (axios.isAxiosError(err)) {
+      const apiErrors = err.response?.data?.errors as
+        | Array<{ path?: string[]; message: string }>
+        | undefined;
+      if (apiErrors?.length) {
+        const fieldErrors = mapBackendErrors(apiErrors);
+        if (fieldErrors.length) {
+          targetForm.setFields(
+            fieldErrors as Array<{
+              name: keyof ProductFormValues | keyof ProductSizeValues;
+              errors: string[];
+            }>,
+          );
+        } else {
+          void message.error(apiErrors.map((e) => e.message).join(" | "));
+        }
+      } else {
+        void message.error(err.response?.data?.message ?? t.errors.generic);
+      }
+    } else {
+      void message.error(t.errors.generic);
+    }
+  }
+
+  const mapOptionValueToSize = (value: OptionValueData): ProductSizeRow => ({
+    clientId: value.id,
+    id: value.id,
+    groupId: value.groupId,
+    nameAr: value.nameAr,
+    nameEn: value.nameEn,
+    price: value.priceAdjustment,
+    sortOrder: value.sortOrder,
+    isAvailable: value.isAvailable,
+  });
+
+  const fetchProductSizes = async (productId: string) => {
+    setIsLoadingSizes(true);
+    try {
+      const groups = await productOptionsService.getGroups(productId);
+      setSizes(
+        groups
+          .flatMap((group) => group.values)
+          .map(mapOptionValueToSize)
+          .sort((a, b) => a.sortOrder - b.sortOrder),
+      );
+    } catch {
+      void message.error(t.errors.generic);
+    } finally {
+      setIsLoadingSizes(false);
+    }
+  };
+
+  const openAddModal = () => {
+    setEditingProduct(null);
+    setImageUrl(null);
+    setSizes([]);
+    form.resetFields();
+    form.setFieldsValue({
+      isAvailable: true,
+      isFeatured: false,
+      featuredType: "none",
+    });
+    setModalOpen(true);
+  };
+
   const openEditModal = (product: ProductData) => {
     setEditingProduct(product);
     setImageUrl(product.image);
@@ -129,6 +223,121 @@ export function ProductsPage() {
       featuredType: product.featuredType,
     });
     setModalOpen(true);
+    void fetchProductSizes(product.id);
+  };
+
+  const openAddSize = () => {
+    setEditingSize(null);
+    sizeForm.resetFields();
+    sizeForm.setFieldsValue({
+      price: 0,
+      sortOrder: visibleSizes.length,
+      isAvailable: true,
+    });
+    setSizeModalOpen(true);
+  };
+
+  const openEditSize = (size: ProductSizeRow) => {
+    setEditingSize(size);
+    sizeForm.setFieldsValue({
+      nameAr: size.nameAr,
+      nameEn: size.nameEn,
+      price: size.price,
+      sortOrder: size.sortOrder,
+      isAvailable: size.isAvailable,
+    });
+    setSizeModalOpen(true);
+  };
+
+  const handleSizeSubmit = (values: ProductSizeValues) => {
+    if (editingSize) {
+      setSizes((current) =>
+        current.map((size) =>
+          size.clientId === editingSize.clientId ? { ...size, ...values } : size,
+        ),
+      );
+      void message.success(po.toast.updated);
+    } else {
+      setSizes((current) => [
+        ...current,
+        {
+          ...values,
+          clientId: `new-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        },
+      ]);
+      void message.success(po.toast.created);
+    }
+    setSizeModalOpen(false);
+    setEditingSize(null);
+  };
+
+  const confirmDeleteSize = (size: ProductSizeRow) => {
+    Modal.confirm({
+      title: po.delete.title,
+      content: po.delete.content(`${size.nameAr} / ${size.nameEn}`),
+      okText: po.delete.ok,
+      cancelText: po.delete.cancel,
+      okButtonProps: { danger: true },
+      onOk: () => {
+        setSizes((current) =>
+          size.id
+            ? current.map((item) =>
+                item.clientId === size.clientId ? { ...item, deleted: true } : item,
+              )
+            : current.filter((item) => item.clientId !== size.clientId),
+        );
+        void message.success(po.toast.deleted);
+      },
+    });
+  };
+
+  const ensureSizeGroup = async (productId: string, currentSizes: ProductSizeRow[]) => {
+    const existingGroupId = currentSizes.find((size) => size.groupId)?.groupId;
+    if (existingGroupId) return existingGroupId;
+
+    const groups = await productOptionsService.getGroups(productId);
+    const groupId = groups[0]?.id;
+    if (groupId) return groupId;
+
+    const group = await productOptionsService.createGroup(productId, {
+      nameAr: "الأحجام",
+      nameEn: "Sizes",
+      selectionType: "single",
+      isRequired: false,
+      minSelections: 0,
+      maxSelections: 1,
+      sortOrder: 0,
+    });
+    return group.id;
+  };
+
+  const syncProductSizes = async (productId: string) => {
+    if (sizes.length === 0) return;
+    const groupId = await ensureSizeGroup(productId, sizes);
+
+    await Promise.all(
+      sizes.map((size) => {
+        if (size.deleted && size.id) {
+          return productOptionsService.deleteValue(size.id);
+        }
+        if (size.deleted) {
+          return Promise.resolve();
+        }
+
+        const payload = {
+          nameAr: size.nameAr,
+          nameEn: size.nameEn,
+          priceAdjustment: size.price,
+          sortOrder: size.sortOrder,
+          isAvailable: size.isAvailable,
+        };
+
+        if (size.id) {
+          return productOptionsService.updateValue(size.id, payload);
+        }
+        return productOptionsService.createValue(groupId, payload);
+      }),
+    );
   };
 
   const handleSubmit = async (values: ProductFormValues) => {
@@ -142,42 +351,18 @@ export function ProductsPage() {
 
     try {
       if (editingProduct) {
-        await updateProduct(editingProduct.id, payload);
+        const updated = await updateProduct(editingProduct.id, payload);
+        await syncProductSizes(updated.id);
         void message.success(p.toast.updated);
       } else {
-        await createProduct(payload);
+        const created = await createProduct(payload);
+        await syncProductSizes(created.id);
         void message.success(p.toast.created);
       }
       setModalOpen(false);
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        const apiErrors = err.response?.data?.errors as
-          | Array<{ path?: string[]; message: string }>
-          | undefined;
-        if (apiErrors?.length) {
-          const fieldErrors = mapBackendErrors(apiErrors);
-          if (fieldErrors.length) {
-            form.setFields(
-              fieldErrors as Array<{
-                name: keyof ProductFormValues;
-                errors: string[];
-              }>,
-            );
-          } else {
-            void message.error(apiErrors.map((e) => e.message).join(" | "));
-          }
-        } else {
-          void message.error(err.response?.data?.message ?? t.errors.generic);
-        }
-      } else {
-        void message.error(t.errors.generic);
-      }
+      handleApiError(err, form);
     }
-  };
-
-  const openOptionsDrawer = (product: ProductData) => {
-    setOptionsProduct(product);
-    setOptionsDrawerOpen(true);
   };
 
   const confirmDelete = (product: ProductData) => {
@@ -284,13 +469,6 @@ export function ProductsPage() {
       render: (_, record) => (
         <Space>
           <Button
-            icon={<ListTree size={16} />}
-            onClick={() => openOptionsDrawer(record)}
-            disabled={isSaving}
-          >
-            {p.optionsButton}
-          </Button>
-          <Button
             icon={<Edit3 size={16} />}
             onClick={() => openEditModal(record)}
             disabled={isSaving}
@@ -305,6 +483,70 @@ export function ProductsPage() {
           >
             {p.actions.delete}
           </Button>
+        </Space>
+      ),
+    },
+  ];
+
+  const sizeColumns: TableColumnsType<ProductSizeRow> = [
+    {
+      title: po.columns.sortOrder,
+      dataIndex: "sortOrder",
+      key: "sortOrder",
+      width: 80,
+      render: (value: number) => <span className="text-sm text-slate-500">{value}</span>,
+    },
+    {
+      title: po.columns.name,
+      key: "name",
+      render: (_, record) => (
+        <div className="flex flex-col">
+          <span className="font-black text-brand-ink">{record.nameAr}</span>
+          <span className="text-sm font-bold text-slate-500" dir="ltr">
+            {record.nameEn}
+          </span>
+        </div>
+      ),
+    },
+    {
+      title: po.columns.price,
+      dataIndex: "price",
+      key: "price",
+      render: (value: number) => (
+        <span className="font-mono text-sm font-bold text-brand-ink" dir="ltr">
+          {value.toLocaleString()} {po.currencySuffix}
+        </span>
+      ),
+    },
+    {
+      title: po.columns.status,
+      dataIndex: "isAvailable",
+      key: "status",
+      render: (value: boolean) => (
+        <Tag color={value ? "success" : "default"}>
+          {value ? po.available : po.unavailable}
+        </Tag>
+      ),
+    },
+    {
+      title: po.columns.actions,
+      key: "actions",
+      width: 110,
+      render: (_, record) => (
+        <Space>
+          <Button
+            size="small"
+            icon={<Edit3 size={14} />}
+            onClick={() => openEditSize(record)}
+            disabled={isSaving}
+          />
+          <Button
+            size="small"
+            danger
+            icon={<Trash2 size={14} />}
+            onClick={() => confirmDeleteSize(record)}
+            disabled={isSaving}
+          />
         </Space>
       ),
     },
@@ -354,6 +596,11 @@ export function ProductsPage() {
       <DashboardPageHeader
         title={p.pageTitle}
         description={p.pageDescription}
+        action={
+          <Button type="primary" icon={<PlusCircle size={16} />} onClick={openAddModal}>
+            {p.addButton}
+          </Button>
+        }
       />
 
       <div className="mb-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -437,7 +684,15 @@ export function ProductsPage() {
             ))}
           </div>
         ) : products.length === 0 && !searchValue && !hasActiveFilters ? (
-          <EmptyState title={p.empty.title} description={p.empty.description} />
+          <EmptyState
+            title={p.empty.title}
+            description={p.empty.description}
+            action={{
+              label: p.addButton,
+              onClick: openAddModal,
+              icon: <PlusCircle size={16} />,
+            }}
+          />
         ) : (
           <Table
             rowKey="id"
@@ -669,16 +924,129 @@ export function ProductsPage() {
                 </Radio.Group>
               </Form.Item>
             </div>
+
+            <div className="mt-2 border-t border-slate-950/5 pt-4">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-black text-brand-ink">
+                    {po.drawerTitle}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-slate-400">
+                    {po.empty.description}
+                  </p>
+                </div>
+                <Button
+                  type="primary"
+                  icon={<Plus size={16} />}
+                  onClick={openAddSize}
+                  disabled={isSaving || isLoadingSizes}
+                >
+                  {po.addButton}
+                </Button>
+              </div>
+
+              {isLoadingSizes ? (
+                <div className="space-y-3">
+                  {[0, 1].map((i) => (
+                    <Skeleton key={i} active paragraph={{ rows: 1 }} />
+                  ))}
+                </div>
+              ) : visibleSizes.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-brand-line bg-brand-surface p-4 text-sm font-semibold text-slate-500">
+                  {po.empty.title}
+                </div>
+              ) : (
+                <Table
+                  rowKey="clientId"
+                  pagination={false}
+                  size="small"
+                  dataSource={visibleSizes}
+                  columns={sizeColumns}
+                  scroll={{ x: 620 }}
+                />
+              )}
+            </div>
           </Form>
         </motion.div>
       </Modal>
 
-      <ProductOptionsDrawer
-        open={optionsDrawerOpen}
-        product={optionsProduct}
-        onClose={() => setOptionsDrawerOpen(false)}
-      />
+      <Modal
+        title={editingSize ? po.modal.editTitle : po.modal.addTitle}
+        open={sizeModalOpen}
+        onCancel={() => {
+          if (!isSaving) {
+            setSizeModalOpen(false);
+            setEditingSize(null);
+          }
+        }}
+        onOk={() => sizeForm.submit()}
+        okText={editingSize ? po.modal.okEdit : po.modal.ok}
+        cancelText={po.modal.cancel}
+        okButtonProps={{ loading: isSaving }}
+        cancelButtonProps={{ disabled: isSaving }}
+        centered
+        destroyOnHidden
+      >
+        <Form
+          form={sizeForm}
+          layout="vertical"
+          requiredMark={false}
+          onFinish={handleSizeSubmit}
+        >
+          <div className="grid grid-cols-2 gap-4">
+            <Form.Item
+              label={po.modal.nameAr}
+              name="nameAr"
+              rules={[{ required: true, message: po.validation.nameArRequired }]}
+            >
+              <Input size="large" placeholder={po.modal.nameArPlaceholder} />
+            </Form.Item>
+            <Form.Item
+              label={po.modal.nameEn}
+              name="nameEn"
+              rules={[{ required: true, message: po.validation.nameEnRequired }]}
+            >
+              <Input size="large" placeholder={po.modal.nameEnPlaceholder} dir="ltr" />
+            </Form.Item>
+          </div>
 
+          <div className="grid grid-cols-2 gap-4">
+            <Form.Item
+              label={po.modal.price}
+              name="price"
+              rules={[
+                { required: true, message: po.validation.priceRequired },
+                {
+                  validator: (_, value) =>
+                    value != null && value > 0
+                      ? Promise.resolve()
+                      : Promise.reject(new Error(po.validation.pricePositive)),
+                },
+              ]}
+            >
+              <InputNumber
+                size="large"
+                className="w-full"
+                min={0}
+                step={0.01}
+                precision={2}
+                placeholder={po.modal.pricePlaceholder}
+              />
+            </Form.Item>
+            <Form.Item label={po.modal.sortOrder} name="sortOrder">
+              <InputNumber size="large" min={0} className="w-full" />
+            </Form.Item>
+          </div>
+
+          <Form.Item
+            label={po.modal.isAvailable}
+            name="isAvailable"
+            valuePropName="checked"
+          >
+            <Switch />
+          </Form.Item>
+        </Form>
+      </Modal>
     </>
   );
 }
