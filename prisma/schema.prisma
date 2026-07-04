@@ -14,18 +14,25 @@ enum UserRole {
   admin
 }
 
+enum UserStatus {
+  active
+  suspended
+}
+
 model User {
-  id         String   @id @default(uuid())
+  id         String     @id @default(uuid())
   fullName   String
-  email      String   @unique
+  email      String     @unique
   password   String
-  role       UserRole @default(admin)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  role       UserRole   @default(admin)
+  status     UserStatus @default(active)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 
   restaurant Restaurant?
 
   @@index([role])
+  @@index([status])
   @@map("users")
 }
 

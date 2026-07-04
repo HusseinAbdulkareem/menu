@@ -1,4 +1,4 @@
-import type { Prisma, RestaurantStatus } from "@prisma/client";
+import type { Prisma, RestaurantStatus, UserRole, UserStatus } from "@prisma/client";
 import { prisma } from "../../database";
 
 const ownerSelect = {
@@ -6,6 +6,7 @@ const ownerSelect = {
   fullName: true,
   email: true,
   role: true,
+  status: true,
   createdAt: true,
 } satisfies Prisma.UserSelect;
 
@@ -16,6 +17,16 @@ const restaurantWithOwnerInclude = {
 export type RestaurantWithOwner = Prisma.RestaurantGetPayload<{
   include: typeof restaurantWithOwnerInclude;
 }>;
+
+const userWithRestaurantSelect = {
+  ...ownerSelect,
+  updatedAt: true,
+  restaurant: {
+    select: { id: true, nameAr: true, nameEn: true, slug: true, status: true },
+  },
+} satisfies Prisma.UserSelect;
+
+export type AdminUserRow = Prisma.UserGetPayload<{ select: typeof userWithRestaurantSelect }>;
 
 type RestaurantFilters = {
   search?: string;
@@ -31,6 +42,35 @@ type CreateRestaurantWithOwnerData = {
   slug: string;
   templateId?: string;
 };
+
+type CreateUserData = {
+  fullName: string;
+  email: string;
+  hashedPassword: string;
+  role: UserRole;
+  restaurantId?: string;
+};
+
+type UserFilters = {
+  search?: string;
+  role?: UserRole;
+  status?: UserStatus;
+};
+
+function buildUserWhere(filters: UserFilters): Prisma.UserWhereInput {
+  return {
+    ...(filters.role ? { role: filters.role } : {}),
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.search
+      ? {
+          OR: [
+            { fullName: { contains: filters.search, mode: "insensitive" } },
+            { email: { contains: filters.search, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+}
 
 function buildRestaurantWhere(filters: RestaurantFilters): Prisma.RestaurantWhereInput {
   return {
@@ -122,15 +162,53 @@ export const adminRepository = {
   updateStatus: (id: string, status: RestaurantStatus) =>
     prisma.restaurant.update({ where: { id }, data: { status } }),
 
-  findAllUsers: () =>
+  countUsers: (filters: UserFilters) => prisma.user.count({ where: buildUserWhere(filters) }),
+
+  findUsers: (filters: UserFilters & { skip: number; take: number }) =>
     prisma.user.findMany({
+      where: buildUserWhere(filters),
       orderBy: { createdAt: "desc" },
-      select: {
-        ...ownerSelect,
-        updatedAt: true,
-        restaurant: {
-          select: { id: true, nameAr: true, nameEn: true, slug: true, status: true },
-        },
-      },
+      skip: filters.skip,
+      take: filters.take,
+      select: userWithRestaurantSelect,
     }),
+
+  findUserById: (id: string) =>
+    prisma.user.findUnique({ where: { id }, select: userWithRestaurantSelect }),
+
+  // Used to block suspending/deleting the last active super_admin — if this
+  // is ever 1 (or 0), no active super_admin may be suspended.
+  countActiveSuperAdmins: () =>
+    prisma.user.count({ where: { role: "super_admin", status: "active" } }),
+
+  createUser: (data: CreateUserData) =>
+    prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          fullName: data.fullName,
+          email: data.email,
+          password: data.hashedPassword,
+          role: data.role,
+        },
+        select: { id: true },
+      });
+
+      if (data.restaurantId) {
+        await tx.restaurant.update({
+          where: { id: data.restaurantId },
+          data: { userId: user.id },
+        });
+      }
+
+      return tx.user.findUniqueOrThrow({
+        where: { id: user.id },
+        select: userWithRestaurantSelect,
+      });
+    }),
+
+  updateUser: (id: string, data: Prisma.UserUpdateInput) =>
+    prisma.user.update({ where: { id }, data, select: userWithRestaurantSelect }),
+
+  transferRestaurantOwnership: (restaurantId: string, newUserId: string) =>
+    prisma.restaurant.update({ where: { id: restaurantId }, data: { userId: newUserId } }),
 };

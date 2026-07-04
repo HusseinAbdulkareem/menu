@@ -50,3 +50,88 @@ export const adminUpdateRestaurantSchema = z.object({
 export type AdminListRestaurantsQuery = z.infer<typeof adminListRestaurantsSchema>["query"];
 export type AdminCreateRestaurantInput = z.infer<typeof adminCreateRestaurantSchema>["body"];
 export type AdminUpdateRestaurantInput = z.infer<typeof adminUpdateRestaurantSchema>["body"];
+
+// ─── Users ────────────────────────────────────────────────────────────────────
+
+export const userRoleSchema = z.enum(["super_admin", "admin"]);
+export const userStatusSchema = z.enum(["active", "suspended"]);
+
+export const adminUserParamSchema = z.object({
+  params: z.object({
+    id: z.string().uuid("Invalid user ID"),
+  }),
+});
+
+export const adminListUsersSchema = z.object({
+  query: z.object({
+    search: z.string().max(200).optional(),
+    page: z.string().regex(/^\d+$/, "page must be a positive integer").optional(),
+    limit: z.string().regex(/^\d+$/, "limit must be a positive integer").optional(),
+    role: userRoleSchema.optional(),
+    status: userStatusSchema.optional(),
+  }),
+});
+
+export type AdminListUsersQuery = z.infer<typeof adminListUsersSchema>["query"];
+
+export const adminCreateUserSchema = z.object({
+  body: z
+    .object({
+      fullName: z.string().min(1, "Full name is required").max(100),
+      email: z.string().email("Invalid email address"),
+      role: userRoleSchema,
+      restaurantId: z.string().uuid("Invalid restaurant ID").optional(),
+    })
+    .superRefine((data, ctx) => {
+      if (data.role === "admin" && !data.restaurantId) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["restaurantId"],
+          message: "Restaurant is required for Restaurant Admin",
+        });
+      }
+      if (data.role === "super_admin" && data.restaurantId) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["restaurantId"],
+          message: "Super Admin cannot be assigned a restaurant",
+        });
+      }
+    }),
+});
+
+export const adminUpdateUserSchema = z.object({
+  params: z.object({
+    id: z.string().uuid("Invalid user ID"),
+  }),
+  body: z
+    .object({
+      fullName: z.string().min(1, "Full name cannot be empty").max(100).optional(),
+      email: z.string().email("Invalid email address").optional(),
+      role: userRoleSchema.optional(),
+      restaurantId: z.string().uuid("Invalid restaurant ID").optional(),
+      status: userStatusSchema.optional(),
+    })
+    .superRefine((data, ctx) => {
+      if (data.role === "super_admin" && data.restaurantId) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["restaurantId"],
+          message: "Super Admin cannot be assigned a restaurant",
+        });
+      }
+    }),
+});
+
+export const adminUserStatusSchema = z.object({
+  params: z.object({
+    id: z.string().uuid("Invalid user ID"),
+  }),
+  body: z.object({
+    status: userStatusSchema,
+  }),
+});
+
+export type AdminCreateUserInput = z.infer<typeof adminCreateUserSchema>["body"];
+export type AdminUpdateUserInput = z.infer<typeof adminUpdateUserSchema>["body"];
+export type AdminUserStatusInput = z.infer<typeof adminUserStatusSchema>["body"];

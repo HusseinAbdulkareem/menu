@@ -38,6 +38,7 @@ export const authService = {
     const valid = user ? await bcrypt.compare(data.password, user.password) : false;
 
     if (!user || !valid) throw ApiError.unauthorized("Invalid email or password");
+    if (user.status === "suspended") throw ApiError.forbidden("Your account has been suspended");
 
     const restaurant = await authRepository.findRestaurantByUserId(user.id);
     const token = signToken({ userId: user.id, email: user.email, role: user.role });

@@ -1,15 +1,18 @@
 import crypto from "crypto";
 import bcrypt from "bcrypt";
-import { Prisma } from "@prisma/client";
+import { Prisma, type UserStatus } from "@prisma/client";
 import { SALT_ROUNDS } from "../../constants";
 import { ApiError } from "../../utils/ApiError";
 import { signToken } from "../../utils/jwt";
 import { buildUniqueSlug } from "../../utils/slug";
-import { adminRepository, type RestaurantWithOwner } from "./admin.repository";
+import { adminRepository, type AdminUserRow, type RestaurantWithOwner } from "./admin.repository";
 import type {
   AdminCreateRestaurantInput,
+  AdminCreateUserInput,
   AdminListRestaurantsQuery,
+  AdminListUsersQuery,
   AdminUpdateRestaurantInput,
+  AdminUpdateUserInput,
 } from "./admin.schemas";
 
 const DEFAULT_PAGE = 1;
@@ -30,6 +33,27 @@ async function requireRestaurant(id: string): Promise<RestaurantWithOwner> {
   const restaurant = await adminRepository.findRestaurantById(id);
   if (!restaurant) throw ApiError.notFound("Restaurant not found");
   return restaurant;
+}
+
+async function requireUser(id: string): Promise<AdminUserRow> {
+  const user = await adminRepository.findUserById(id);
+  if (!user) throw ApiError.notFound("User not found");
+  return user;
+}
+
+/**
+ * Guards the platform from ending up with zero active super_admins. Only
+ * relevant when the target is currently an active super_admin themselves —
+ * suspending a restaurant admin, or a super_admin who is already suspended,
+ * never reduces the active-super_admin count.
+ */
+async function assertNotLastActiveSuperAdmin(user: AdminUserRow): Promise<void> {
+  if (user.role !== "super_admin" || user.status !== "active") return;
+
+  const activeSuperAdmins = await adminRepository.countActiveSuperAdmins();
+  if (activeSuperAdmins <= 1) {
+    throw ApiError.conflict("Cannot suspend the last remaining Super Admin");
+  }
 }
 
 export const adminService = {
@@ -145,7 +169,131 @@ export const adminService = {
     };
   },
 
-  listUsers: async () => {
-    return adminRepository.findAllUsers();
+  listUsers: async (query: AdminListUsersQuery) => {
+    const page = Math.max(query.page ? parseInt(query.page, 10) : DEFAULT_PAGE, 1);
+    const limit = Math.min(Math.max(query.limit ? parseInt(query.limit, 10) : DEFAULT_LIMIT, 1), MAX_LIMIT);
+    const skip = (page - 1) * limit;
+
+    const filters = { search: query.search, role: query.role, status: query.status };
+
+    const [total, users] = await Promise.all([
+      adminRepository.countUsers(filters),
+      adminRepository.findUsers({ ...filters, skip, take: limit }),
+    ]);
+
+    return {
+      users,
+      pagination: { page, limit, total, totalPages: Math.max(Math.ceil(total / limit), 1) },
+    };
+  },
+
+  createUser: async (data: AdminCreateUserInput) => {
+    const emailTaken = await adminRepository.isEmailTaken(data.email);
+    if (emailTaken) throw ApiError.conflict("Email is already in use");
+
+    if (data.role === "admin") {
+      const restaurant = await adminRepository.findRestaurantById(data.restaurantId!);
+      if (!restaurant) throw ApiError.notFound("Restaurant not found");
+    }
+
+    const temporaryPassword = generateTempPassword();
+    const hashedPassword = await bcrypt.hash(temporaryPassword, SALT_ROUNDS);
+
+    const user = await adminRepository.createUser({
+      fullName: data.fullName,
+      email: data.email,
+      hashedPassword,
+      role: data.role,
+      restaurantId: data.role === "admin" ? data.restaurantId : undefined,
+    });
+
+    return { user, credentials: { email: user.email, temporaryPassword } };
+  },
+
+  // `requestingUserId` lets us block a super_admin from suspending their own
+  // account — otherwise a single bad click could lock everyone out.
+  updateUser: async (id: string, data: AdminUpdateUserInput, requestingUserId: string) => {
+    const current = await requireUser(id);
+
+    if (id === requestingUserId && data.role !== undefined) {
+      throw ApiError.badRequest("You cannot edit your own role");
+    }
+
+    if (data.status === "suspended" && id === requestingUserId) {
+      throw ApiError.badRequest("You cannot suspend your own account");
+    }
+
+    if (data.status === "suspended") {
+      await assertNotLastActiveSuperAdmin(current);
+    }
+
+    if (data.email && data.email !== current.email) {
+      const emailTaken = await adminRepository.isEmailTaken(data.email, id);
+      if (emailTaken) throw ApiError.conflict("Email is already in use");
+    }
+
+    const targetRole = data.role ?? current.role;
+
+    if (targetRole === "super_admin") {
+      if (current.restaurant) {
+        throw ApiError.conflict(
+          "Cannot change role to Super Admin while this user owns a restaurant. Reassign the restaurant to another admin first.",
+        );
+      }
+    } else {
+      const targetRestaurantId = data.restaurantId ?? current.restaurant?.id;
+      if (!targetRestaurantId) {
+        throw ApiError.badRequest("Restaurant is required for Restaurant Admin");
+      }
+
+      if (data.restaurantId && current.restaurant && data.restaurantId !== current.restaurant.id) {
+        throw ApiError.conflict(
+          "This user already owns another restaurant. Reassign that restaurant to a different admin first.",
+        );
+      }
+
+      if (data.restaurantId && data.restaurantId !== current.restaurant?.id) {
+        const restaurant = await adminRepository.findRestaurantById(data.restaurantId);
+        if (!restaurant) throw ApiError.notFound("Restaurant not found");
+        await adminRepository.transferRestaurantOwnership(data.restaurantId, id);
+      }
+    }
+
+    const { restaurantId: _restaurantId, ...userFields } = data;
+    const updateData: Prisma.UserUpdateInput = { ...userFields };
+
+    return Object.keys(updateData).length > 0
+      ? await adminRepository.updateUser(id, updateData)
+      : await requireUser(id);
+  },
+
+  updateUserStatus: async (id: string, status: UserStatus, requestingUserId: string) => {
+    if (id === requestingUserId && status === "suspended") {
+      throw ApiError.badRequest("You cannot suspend your own account");
+    }
+
+    const current = await requireUser(id);
+
+    if (status === "suspended") {
+      await assertNotLastActiveSuperAdmin(current);
+    }
+
+    const updated = await adminRepository.updateUser(id, { status });
+    return { id: updated.id, status: updated.status };
+  },
+
+  // Soft delete only — the project has no deletedAt pattern, so "deleting" a
+  // user just suspends them. Reuses updateUserStatus so the self- and
+  // last-super_admin guards apply identically here.
+  deleteUser: async (id: string, requestingUserId: string) => {
+    return adminService.updateUserStatus(id, "suspended", requestingUserId);
+  },
+
+  resetUserPassword: async (id: string) => {
+    const user = await requireUser(id);
+    const temporaryPassword = generateTempPassword();
+    const hashedPassword = await bcrypt.hash(temporaryPassword, SALT_ROUNDS);
+    await adminRepository.updateUser(id, { password: hashedPassword });
+    return { email: user.email, temporaryPassword };
   },
 };
