@@ -6,9 +6,14 @@ import {
   type AdminRestaurantDetail,
   type AdminRestaurantFilters,
   type AdminUser,
+  type AdminUserStatus,
+  type CreateAdminUserPayload,
+  type CreateAdminUserResult,
   type CreateRestaurantPayload,
   type CreateRestaurantResult,
   type RestaurantAccountStatus,
+  type ResetAdminUserPasswordResult,
+  type UpdateAdminUserPayload,
   type UpdateRestaurantAdminPayload,
 } from "@/services/admin.service";
 
@@ -24,6 +29,9 @@ const DEFAULT_PAGINATION: AdminPagination = {
   totalPages: 0,
 };
 
+const getUsersArray = (users: AdminUser[]): AdminUser[] =>
+  Array.isArray(users) ? users : [];
+
 interface AdminState {
   restaurants: AdminRestaurant[];
   restaurantsPagination: AdminPagination;
@@ -36,6 +44,7 @@ interface AdminState {
 
   users: AdminUser[];
   isLoadingUsers: boolean;
+  isSavingUser: boolean;
 }
 
 interface AdminActions {
@@ -53,6 +62,10 @@ interface AdminActions {
   suspendRestaurant: (id: string) => Promise<void>;
   reactivateRestaurant: (id: string) => Promise<void>;
   fetchUsers: () => Promise<void>;
+  createUser: (payload: CreateAdminUserPayload) => Promise<CreateAdminUserResult>;
+  updateUser: (id: string, payload: UpdateAdminUserPayload) => Promise<void>;
+  updateUserStatus: (id: string, status: AdminUserStatus) => Promise<void>;
+  resetUserPassword: (id: string) => Promise<ResetAdminUserPasswordResult>;
 }
 
 export const useAdminStore = create<AdminState & AdminActions>()((set, get) => ({
@@ -67,6 +80,7 @@ export const useAdminStore = create<AdminState & AdminActions>()((set, get) => (
 
   users: [],
   isLoadingUsers: false,
+  isSavingUser: false,
 
   fetchRestaurants: async (filters) => {
     const mergedFilters = { ...get().restaurantsFilters, ...filters };
@@ -165,4 +179,51 @@ export const useAdminStore = create<AdminState & AdminActions>()((set, get) => (
       set({ isLoadingUsers: false });
     }
   },
+
+  createUser: async (payload) => {
+    set({ isSavingUser: true });
+    try {
+      const result = await adminService.createUser(payload);
+      set((state) => ({ users: [result.user, ...getUsersArray(state.users)] }));
+      return result;
+    } finally {
+      set({ isSavingUser: false });
+    }
+  },
+
+  updateUser: async (id, payload) => {
+    set({ isSavingUser: true });
+    try {
+      const updated = await adminService.updateUser(id, payload);
+      set((state) => ({
+        users: getUsersArray(state.users).map((user) =>
+          user.id === id ? updated : user,
+        ),
+      }));
+    } finally {
+      set({ isSavingUser: false });
+    }
+  },
+
+  updateUserStatus: async (id, status) => {
+    const previousUsers = getUsersArray(get().users);
+    set((state) => ({
+      users: getUsersArray(state.users).map((user) =>
+        user.id === id ? { ...user, status } : user,
+      ),
+    }));
+    try {
+      const updated = await adminService.updateUserStatus(id, status);
+      set((state) => ({
+        users: getUsersArray(state.users).map((user) =>
+          user.id === id ? updated : user,
+        ),
+      }));
+    } catch (error) {
+      set({ users: previousUsers });
+      throw error;
+    }
+  },
+
+  resetUserPassword: async (id) => adminService.resetUserPassword(id),
 }));

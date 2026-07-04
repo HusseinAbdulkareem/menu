@@ -3,6 +3,7 @@ import type { UserRole } from "./auth.service";
 import type { RestaurantData } from "./restaurantSettings.service";
 
 export type RestaurantAccountStatus = "active" | "suspended";
+export type AdminUserStatus = "active" | "suspended";
 
 export interface AdminOwner {
   id: string;
@@ -41,6 +42,7 @@ export interface AdminUser {
   fullName: string;
   email: string;
   role: UserRole;
+  status: AdminUserStatus;
   createdAt: string;
   updatedAt: string;
   restaurant: AdminUserRestaurant | null;
@@ -86,6 +88,29 @@ export interface UpdateRestaurantAdminPayload {
   status?: RestaurantAccountStatus;
 }
 
+export interface CreateAdminUserPayload {
+  fullName: string;
+  email: string;
+  role: UserRole;
+  restaurantId?: string | null;
+}
+
+export interface UpdateAdminUserPayload {
+  fullName?: string;
+  email?: string;
+  role?: UserRole;
+  restaurantId?: string | null;
+}
+
+export interface CreateAdminUserResult {
+  user: AdminUser;
+  temporaryPassword: string;
+}
+
+export interface ResetAdminUserPasswordResult {
+  temporaryPassword: string;
+}
+
 export interface LoginAsResult {
   token: string;
   restaurant: {
@@ -102,6 +127,16 @@ interface ApiResponse<T> {
   message: string;
   data: T;
 }
+
+interface AdminUsersResponse {
+  users: AdminUser[];
+  pagination?: AdminPagination;
+}
+
+const normalizeAdminUsers = (data: AdminUser[] | AdminUsersResponse): AdminUser[] => {
+  if (Array.isArray(data)) return data;
+  return data.users;
+};
 
 export const adminService = {
   getRestaurants: async (
@@ -163,7 +198,50 @@ export const adminService = {
   },
 
   getUsers: async (): Promise<AdminUser[]> => {
-    const res = await api.get<ApiResponse<AdminUser[]>>("/admin/users");
+    const res = await api.get<ApiResponse<AdminUser[] | AdminUsersResponse>>(
+      "/admin/users",
+    );
+    return normalizeAdminUsers(res.data.data);
+  },
+
+  createUser: async (
+    payload: CreateAdminUserPayload,
+  ): Promise<CreateAdminUserResult> => {
+    const res = await api.post<ApiResponse<CreateAdminUserResult>>(
+      "/admin/users",
+      payload,
+    );
+    return res.data.data;
+  },
+
+  updateUser: async (
+    id: string,
+    payload: UpdateAdminUserPayload,
+  ): Promise<AdminUser> => {
+    const res = await api.patch<ApiResponse<AdminUser>>(
+      `/admin/users/${id}`,
+      payload,
+    );
+    return res.data.data;
+  },
+
+  updateUserStatus: async (
+    id: string,
+    status: AdminUserStatus,
+  ): Promise<AdminUser> => {
+    const res = await api.patch<ApiResponse<AdminUser>>(
+      `/admin/users/${id}/status`,
+      { status },
+    );
+    return res.data.data;
+  },
+
+  resetUserPassword: async (
+    id: string,
+  ): Promise<ResetAdminUserPasswordResult> => {
+    const res = await api.post<ApiResponse<ResetAdminUserPasswordResult>>(
+      `/admin/users/${id}/reset-password`,
+    );
     return res.data.data;
   },
 };
