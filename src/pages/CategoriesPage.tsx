@@ -23,7 +23,10 @@ import { EmptyState } from "@/components/EmptyState";
 import { useTranslation } from "@/lib/i18n";
 import { slideUp } from "@/lib/animations";
 import { useCategoriesStore } from "@/store/useCategoriesStore";
-import type { AvailabilityMode, CategoryData } from "@/services/categories.service";
+import type {
+  AvailabilityMode,
+  CategoryData,
+} from "@/services/categories.service";
 
 const TIME_FORMAT = "HH:mm";
 
@@ -58,7 +61,9 @@ export function CategoriesPage() {
 
   const [query, setQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<CategoryData | null>(null);
+  const [editingCategory, setEditingCategory] = useState<CategoryData | null>(
+    null,
+  );
   const [form] = Form.useForm<CategoryFormValues>();
 
   useEffect(() => {
@@ -70,7 +75,8 @@ export function CategoriesPage() {
     if (!q) return categories;
     return categories.filter(
       (cat) =>
-        cat.nameAr.toLowerCase().includes(q) || cat.nameEn.toLowerCase().includes(q),
+        cat.nameAr.toLowerCase().includes(q) ||
+        cat.nameEn.toLowerCase().includes(q),
     );
   }, [categories, query]);
 
@@ -88,8 +94,12 @@ export function CategoriesPage() {
       nameEn: category.nameEn,
       sortOrder: category.sortOrder,
       availabilityMode: category.availabilityMode,
-      availableFrom: category.availableFrom ? dayjs(category.availableFrom, TIME_FORMAT) : null,
-      availableTo: category.availableTo ? dayjs(category.availableTo, TIME_FORMAT) : null,
+      availableFrom: category.availableFrom
+        ? dayjs(category.availableFrom, TIME_FORMAT)
+        : null,
+      availableTo: category.availableTo
+        ? dayjs(category.availableTo, TIME_FORMAT)
+        : null,
     });
     setModalOpen(true);
   };
@@ -101,8 +111,14 @@ export function CategoriesPage() {
       nameEn: values.nameEn,
       sortOrder: values.sortOrder,
       availabilityMode: values.availabilityMode,
-      availableFrom: isScheduled && values.availableFrom ? values.availableFrom.format(TIME_FORMAT) : null,
-      availableTo: isScheduled && values.availableTo ? values.availableTo.format(TIME_FORMAT) : null,
+      availableFrom:
+        isScheduled && values.availableFrom
+          ? values.availableFrom.format(TIME_FORMAT)
+          : null,
+      availableTo:
+        isScheduled && values.availableTo
+          ? values.availableTo.format(TIME_FORMAT)
+          : null,
     };
     try {
       if (editingCategory) {
@@ -122,7 +138,10 @@ export function CategoriesPage() {
           const fieldErrors = mapBackendErrors(apiErrors);
           if (fieldErrors.length) {
             form.setFields(
-              fieldErrors as Array<{ name: keyof CategoryFormValues; errors: string[] }>,
+              fieldErrors as Array<{
+                name: keyof CategoryFormValues;
+                errors: string[];
+              }>,
             );
           } else {
             void message.error(apiErrors.map((e) => e.message).join(" | "));
@@ -196,7 +215,10 @@ export function CategoriesPage() {
               {c.availability.scheduled}
             </Tag>
             {record.availableFrom && record.availableTo && (
-              <span className="font-mono text-xs font-bold text-slate-500" dir="ltr">
+              <span
+                className="font-mono text-xs font-bold text-slate-500"
+                dir="ltr"
+              >
                 {record.availableFrom} → {record.availableTo}
               </span>
             )}
@@ -278,16 +300,21 @@ export function CategoriesPage() {
           <EmptyState
             title={c.empty.title}
             description={c.empty.description}
-            action={{ label: c.addButton, onClick: openAddModal, icon: <Plus size={16} /> }}
+            action={{
+              label: c.addButton,
+              onClick: openAddModal,
+              icon: <Plus size={16} />,
+            }}
           />
         ) : (
           <Table
             rowKey="id"
             columns={columns}
             dataSource={filtered}
-            scroll={{ x: 860 }}
             pagination={{ pageSize: 10, showSizeChanger: false }}
-            locale={{ emptyText: query ? c.empty.noResults(query) : c.empty.title }}
+            locale={{
+              emptyText: query ? c.empty.noResults(query) : c.empty.title,
+            }}
           />
         )}
       </motion.div>
@@ -306,7 +333,10 @@ export function CategoriesPage() {
         centered
         destroyOnHidden
       >
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
           <Form
             form={form}
             layout="vertical"
@@ -354,14 +384,20 @@ export function CategoriesPage() {
                   className="flex"
                   onChange={(e) => {
                     if (e.target.value === "always") {
-                      form.setFieldsValue({ availableFrom: null, availableTo: null });
+                      form.setFieldsValue({
+                        availableFrom: null,
+                        availableTo: null,
+                      });
                     }
                   }}
                 >
                   <Radio.Button value="always" className="flex-1 text-center">
                     {c.availability.always}
                   </Radio.Button>
-                  <Radio.Button value="scheduled" className="flex-1 text-center">
+                  <Radio.Button
+                    value="scheduled"
+                    className="flex-1 text-center"
+                  >
                     {c.availability.scheduled}
                   </Radio.Button>
                 </Radio.Group>
@@ -369,7 +405,9 @@ export function CategoriesPage() {
 
               <Form.Item
                 noStyle
-                shouldUpdate={(prev, cur) => prev.availabilityMode !== cur.availabilityMode}
+                shouldUpdate={(prev, cur) =>
+                  prev.availabilityMode !== cur.availabilityMode
+                }
               >
                 {({ getFieldValue }) =>
                   getFieldValue("availabilityMode") === "scheduled" ? (
@@ -382,7 +420,11 @@ export function CategoriesPage() {
                           rules={[
                             ({ getFieldValue: getField }) => ({
                               validator(_, value: Dayjs | null | undefined) {
-                                if (getField("availabilityMode") !== "scheduled" || value) {
+                                if (
+                                  getField("availabilityMode") !==
+                                    "scheduled" ||
+                                  value
+                                ) {
                                   return Promise.resolve();
                                 }
                                 return Promise.reject(
@@ -407,7 +449,9 @@ export function CategoriesPage() {
                           rules={[
                             ({ getFieldValue: getField }) => ({
                               validator(_, value: Dayjs | null | undefined) {
-                                if (getField("availabilityMode") !== "scheduled") {
+                                if (
+                                  getField("availabilityMode") !== "scheduled"
+                                ) {
                                   return Promise.resolve();
                                 }
                                 if (!value) {
@@ -419,8 +463,14 @@ export function CategoriesPage() {
                                   | Dayjs
                                   | null
                                   | undefined;
-                                if (from && value.format(TIME_FORMAT) === from.format(TIME_FORMAT)) {
-                                  return Promise.reject(new Error(c.validation.timesEqual));
+                                if (
+                                  from &&
+                                  value.format(TIME_FORMAT) ===
+                                    from.format(TIME_FORMAT)
+                                ) {
+                                  return Promise.reject(
+                                    new Error(c.validation.timesEqual),
+                                  );
                                 }
                                 return Promise.resolve();
                               },

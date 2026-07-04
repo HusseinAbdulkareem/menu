@@ -368,7 +368,10 @@ export function ProductsPage() {
 
   return (
     <>
-      <DashboardPageHeader title={p.pageTitle} description={p.pageDescription} />
+      <DashboardPageHeader
+        title={p.pageTitle}
+        description={p.pageDescription}
+      />
 
       <div className="mb-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
@@ -457,7 +460,6 @@ export function ProductsPage() {
             rowKey="id"
             columns={columns}
             dataSource={products}
-            scroll={{ x: 1080 }}
             pagination={{ pageSize: 10, showSizeChanger: false }}
             locale={{
               emptyText:
