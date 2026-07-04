@@ -12,6 +12,7 @@ import {
   Spin,
   Switch,
   Table,
+  Tabs,
   Tag,
   Upload,
   message,
@@ -712,7 +713,7 @@ export function ProductsPage() {
       <Modal
         title={editingProduct ? p.modal.editTitle : p.modal.addTitle}
         open={modalOpen}
-        width={640}
+        width={860}
         onCancel={() => {
           if (!isSaving && !isUploading) setModalOpen(false);
         }}
@@ -723,6 +724,13 @@ export function ProductsPage() {
         cancelButtonProps={{ disabled: isSaving || isUploading }}
         centered
         destroyOnHidden
+        styles={{
+          body: {
+            maxHeight: "calc(100vh - 220px)",
+            overflowY: "auto",
+            paddingTop: 8,
+          },
+        }}
       >
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -734,238 +742,286 @@ export function ProductsPage() {
             requiredMark={false}
             onFinish={handleSubmit}
           >
-            {/* Image upload */}
-            <Form.Item label={p.modal.image}>
-              <div className="flex items-start gap-4">
-                <Upload
-                  name="file"
-                  listType="picture-card"
-                  maxCount={1}
-                  showUploadList={false}
-                  accept="image/jpeg,image/png,image/webp"
-                  disabled={isUploading || isSaving}
-                  customRequest={({ file, onSuccess, onError }) => {
-                    void (async () => {
-                      setIsUploading(true);
-                      try {
-                        const url = await productsService.uploadImage(
-                          file as File,
-                        );
-                        setImageUrl(url);
-                        onSuccess?.("ok");
-                      } catch {
-                        onError?.(new Error("upload failed"));
-                        void message.error(p.toast.uploadError);
-                      } finally {
-                        setIsUploading(false);
-                      }
-                    })();
-                  }}
-                >
-                  {imageUrl ? (
-                    <img
-                      src={imageUrl}
-                      alt="product preview"
-                      className="h-full w-full rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center gap-1 text-slate-400">
-                      {isUploading ? (
-                        <Spin size="small" />
-                      ) : (
-                        <ImagePlus size={22} />
-                      )}
-                      <span className="text-xs">{p.modal.image}</span>
+            <Tabs
+              defaultActiveKey="details"
+              className="product-form-tabs"
+              items={[
+                {
+                  key: "details",
+                  label: p.modal.detailsTab,
+                  children: (
+                    <div className="grid gap-4">
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <Form.Item
+                          label={p.modal.nameAr}
+                          name="nameAr"
+                          rules={[
+                            {
+                              required: true,
+                              message: p.validation.nameArRequired,
+                            },
+                          ]}
+                        >
+                          <Input
+                            size="large"
+                            placeholder={p.modal.nameArPlaceholder}
+                          />
+                        </Form.Item>
+                        <Form.Item
+                          label={p.modal.nameEn}
+                          name="nameEn"
+                          rules={[
+                            {
+                              required: true,
+                              message: p.validation.nameEnRequired,
+                            },
+                          ]}
+                        >
+                          <Input
+                            size="large"
+                            placeholder={p.modal.nameEnPlaceholder}
+                            dir="ltr"
+                          />
+                        </Form.Item>
+                      </div>
+
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <Form.Item
+                          label={p.modal.descriptionAr}
+                          name="descriptionAr"
+                        >
+                          <Input.TextArea
+                            rows={4}
+                            placeholder={p.modal.descriptionArPlaceholder}
+                          />
+                        </Form.Item>
+                        <Form.Item
+                          label={p.modal.descriptionEn}
+                          name="descriptionEn"
+                        >
+                          <Input.TextArea
+                            rows={4}
+                            placeholder={p.modal.descriptionEnPlaceholder}
+                            dir="ltr"
+                          />
+                        </Form.Item>
+                      </div>
+
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <Form.Item label={p.modal.category} name="categoryId">
+                          <Select
+                            size="large"
+                            placeholder={p.modal.categoryPlaceholder}
+                            allowClear
+                            options={categories.map((c) => ({
+                              label: `${c.nameAr} / ${c.nameEn}`,
+                              value: c.id,
+                            }))}
+                          />
+                        </Form.Item>
+                        <Form.Item
+                          label={p.modal.price}
+                          name="price"
+                          rules={[
+                            {
+                              required: true,
+                              message: p.validation.priceRequired,
+                            },
+                            {
+                              validator: (_, value) =>
+                                value != null && value > 0
+                                  ? Promise.resolve()
+                                  : Promise.reject(
+                                      new Error(p.validation.pricePositive),
+                                    ),
+                            },
+                          ]}
+                        >
+                          <InputNumber
+                            size="large"
+                            className="w-full"
+                            min={0.01}
+                            step={0.01}
+                            precision={2}
+                            placeholder={p.modal.pricePlaceholder}
+                          />
+                        </Form.Item>
+                      </div>
                     </div>
-                  )}
-                </Upload>
-                <div className="flex flex-col gap-2">
-                  <p className="text-xs leading-5 text-slate-400">
-                    {p.modal.imageHint}
-                  </p>
-                  {imageUrl && (
-                    <Button
-                      size="small"
-                      danger
-                      onClick={() => setImageUrl(null)}
-                      disabled={isUploading || isSaving}
-                    >
-                      {p.modal.imageRemove}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </Form.Item>
+                  ),
+                },
+                {
+                  key: "media",
+                  label: p.modal.mediaTab,
+                  children: (
+                    <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+                      <Form.Item label={p.modal.image} className="mb-0">
+                        <div className="rounded-xl border border-brand-line bg-brand-surface p-4">
+                          <Upload
+                            name="file"
+                            listType="picture-card"
+                            maxCount={1}
+                            showUploadList={false}
+                            accept="image/jpeg,image/png,image/webp"
+                            disabled={isUploading || isSaving}
+                            customRequest={({ file, onSuccess, onError }) => {
+                              void (async () => {
+                                setIsUploading(true);
+                                try {
+                                  const url = await productsService.uploadImage(
+                                    file as File,
+                                  );
+                                  setImageUrl(url);
+                                  onSuccess?.("ok");
+                                } catch {
+                                  onError?.(new Error("upload failed"));
+                                  void message.error(p.toast.uploadError);
+                                } finally {
+                                  setIsUploading(false);
+                                }
+                              })();
+                            }}
+                          >
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt="product preview"
+                                className="h-full w-full rounded-lg object-cover"
+                              />
+                            ) : (
+                              <div className="flex flex-col items-center gap-1 text-slate-400">
+                                {isUploading ? (
+                                  <Spin size="small" />
+                                ) : (
+                                  <ImagePlus size={22} />
+                                )}
+                                <span className="text-xs">{p.modal.image}</span>
+                              </div>
+                            )}
+                          </Upload>
+                          <p className="mt-3 text-xs leading-5 text-slate-400">
+                            {p.modal.imageHint}
+                          </p>
+                          {imageUrl && (
+                            <Button
+                              size="small"
+                              danger
+                              className="mt-3"
+                              onClick={() => setImageUrl(null)}
+                              disabled={isUploading || isSaving}
+                            >
+                              {p.modal.imageRemove}
+                            </Button>
+                          )}
+                        </div>
+                      </Form.Item>
 
-            {/* Names */}
-            <div className="grid grid-cols-2 gap-4">
-              <Form.Item
-                label={p.modal.nameAr}
-                name="nameAr"
-                rules={[
-                  { required: true, message: p.validation.nameArRequired },
-                ]}
-              >
-                <Input size="large" placeholder={p.modal.nameArPlaceholder} />
-              </Form.Item>
-              <Form.Item
-                label={p.modal.nameEn}
-                name="nameEn"
-                rules={[
-                  { required: true, message: p.validation.nameEnRequired },
-                ]}
-              >
-                <Input
-                  size="large"
-                  placeholder={p.modal.nameEnPlaceholder}
-                  dir="ltr"
-                />
-              </Form.Item>
-            </div>
+                      <div className="grid content-start gap-5">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Form.Item
+                            label={p.modal.isAvailable}
+                            name="isAvailable"
+                            valuePropName="checked"
+                          >
+                            <Switch />
+                          </Form.Item>
+                          <Form.Item
+                            label={p.modal.isFeatured}
+                            name="isFeatured"
+                            valuePropName="checked"
+                          >
+                            <Switch />
+                          </Form.Item>
+                        </div>
 
-            {/* Descriptions */}
-            <div className="grid grid-cols-2 gap-4">
-              <Form.Item label={p.modal.descriptionAr} name="descriptionAr">
-                <Input.TextArea
-                  rows={3}
-                  placeholder={p.modal.descriptionArPlaceholder}
-                />
-              </Form.Item>
-              <Form.Item label={p.modal.descriptionEn} name="descriptionEn">
-                <Input.TextArea
-                  rows={3}
-                  placeholder={p.modal.descriptionEnPlaceholder}
-                  dir="ltr"
-                />
-              </Form.Item>
-            </div>
+                        <div className="rounded-xl border border-brand-line p-4">
+                          <p className="mb-3 text-sm font-black text-brand-ink">
+                            {p.modal.featuredSectionTitle}
+                          </p>
+                          <Form.Item
+                            name="featuredType"
+                            initialValue="none"
+                            className="mb-0"
+                          >
+                            <Radio.Group
+                              optionType="button"
+                              buttonStyle="solid"
+                              className="flex w-full"
+                            >
+                              <Radio.Button
+                                value="none"
+                                className="flex-1 text-center"
+                              >
+                                {p.modal.featuredNone}
+                              </Radio.Button>
+                              <Radio.Button
+                                value="chef_choice"
+                                className="flex-1 text-center"
+                              >
+                                {p.modal.featuredChefChoice}
+                              </Radio.Button>
+                              <Radio.Button
+                                value="most_ordered"
+                                className="flex-1 text-center"
+                              >
+                                {p.modal.featuredMostOrdered}
+                              </Radio.Button>
+                            </Radio.Group>
+                          </Form.Item>
+                        </div>
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  key: "sizes",
+                  label: p.modal.sizesTab,
+                  children: (
+                    <div>
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-black text-brand-ink">
+                            {po.drawerTitle}
+                          </p>
+                          <p className="mt-1 max-w-xl text-xs font-semibold leading-5 text-slate-400">
+                            {po.empty.description}
+                          </p>
+                        </div>
+                        <Button
+                          type="primary"
+                          icon={<Plus size={16} />}
+                          onClick={openAddSize}
+                          disabled={isSaving || isLoadingSizes}
+                        >
+                          {po.addButton}
+                        </Button>
+                      </div>
 
-            {/* Category + Price */}
-            <div className="grid grid-cols-2 gap-4">
-              <Form.Item label={p.modal.category} name="categoryId">
-                <Select
-                  size="large"
-                  placeholder={p.modal.categoryPlaceholder}
-                  allowClear
-                  options={categories.map((c) => ({
-                    label: `${c.nameAr} / ${c.nameEn}`,
-                    value: c.id,
-                  }))}
-                />
-              </Form.Item>
-              <Form.Item
-                label={p.modal.price}
-                name="price"
-                rules={[
-                  { required: true, message: p.validation.priceRequired },
-                  {
-                    validator: (_, value) =>
-                      value != null && value > 0
-                        ? Promise.resolve()
-                        : Promise.reject(new Error(p.validation.pricePositive)),
-                  },
-                ]}
-              >
-                <InputNumber
-                  size="large"
-                  className="w-full"
-                  min={0.01}
-                  step={0.01}
-                  precision={2}
-                  placeholder={p.modal.pricePlaceholder}
-                />
-              </Form.Item>
-            </div>
-
-            {/* Toggles */}
-            <div className="grid grid-cols-2 gap-4">
-              <Form.Item
-                label={p.modal.isAvailable}
-                name="isAvailable"
-                valuePropName="checked"
-              >
-                <Switch />
-              </Form.Item>
-              <Form.Item
-                label={p.modal.isFeatured}
-                name="isFeatured"
-                valuePropName="checked"
-              >
-                <Switch />
-              </Form.Item>
-            </div>
-
-            {/* Featured type */}
-            <div className="mt-2 border-t border-slate-950/5 pt-4">
-              <p className="mb-3 text-sm font-black text-brand-ink">
-                {p.modal.featuredSectionTitle}
-              </p>
-              <Form.Item name="featuredType" initialValue="none">
-                <Radio.Group
-                  optionType="button"
-                  buttonStyle="solid"
-                  className="flex"
-                >
-                  <Radio.Button value="none" className="flex-1 text-center">
-                    {p.modal.featuredNone}
-                  </Radio.Button>
-                  <Radio.Button
-                    value="chef_choice"
-                    className="flex-1 text-center"
-                  >
-                    {p.modal.featuredChefChoice}
-                  </Radio.Button>
-                  <Radio.Button
-                    value="most_ordered"
-                    className="flex-1 text-center"
-                  >
-                    {p.modal.featuredMostOrdered}
-                  </Radio.Button>
-                </Radio.Group>
-              </Form.Item>
-            </div>
-
-            <div className="mt-2 border-t border-slate-950/5 pt-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-black text-brand-ink">
-                    {po.drawerTitle}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-slate-400">
-                    {po.empty.description}
-                  </p>
-                </div>
-                <Button
-                  type="primary"
-                  icon={<Plus size={16} />}
-                  onClick={openAddSize}
-                  disabled={isSaving || isLoadingSizes}
-                >
-                  {po.addButton}
-                </Button>
-              </div>
-
-              {isLoadingSizes ? (
-                <div className="space-y-3">
-                  {[0, 1].map((i) => (
-                    <Skeleton key={i} active paragraph={{ rows: 1 }} />
-                  ))}
-                </div>
-              ) : visibleSizes.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-brand-line bg-brand-surface p-4 text-sm font-semibold text-slate-500">
-                  {po.empty.title}
-                </div>
-              ) : (
-                <Table
-                  rowKey="clientId"
-                  pagination={false}
-                  size="small"
-                  dataSource={visibleSizes}
-                  columns={sizeColumns}
-                  scroll={{ x: 620 }}
-                />
-              )}
-            </div>
+                      {isLoadingSizes ? (
+                        <div className="space-y-3">
+                          {[0, 1].map((i) => (
+                            <Skeleton key={i} active paragraph={{ rows: 1 }} />
+                          ))}
+                        </div>
+                      ) : visibleSizes.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-brand-line bg-brand-surface p-6 text-center text-sm font-semibold text-slate-500">
+                          {po.empty.title}
+                        </div>
+                      ) : (
+                        <Table
+                          rowKey="clientId"
+                          pagination={false}
+                          size="small"
+                          dataSource={visibleSizes}
+                          columns={sizeColumns}
+                          scroll={{ x: 620 }}
+                        />
+                      )}
+                    </div>
+                  ),
+                },
+              ]}
+            />
           </Form>
         </motion.div>
       </Modal>

@@ -239,6 +239,9 @@ const ar = {
     modal: {
       addTitle: "إضافة منتج",
       editTitle: "تعديل منتج",
+      detailsTab: "بيانات المنتج",
+      mediaTab: "الصورة والحالة",
+      sizesTab: "الأحجام",
       nameAr: "الاسم بالعربي",
       nameArPlaceholder: "مثال: شاورما دجاج",
       nameEn: "الاسم بالإنجليزي",
@@ -1288,6 +1291,9 @@ const en = {
     modal: {
       addTitle: "Add Product",
       editTitle: "Edit Product",
+      detailsTab: "Product Info",
+      mediaTab: "Image & Status",
+      sizesTab: "Sizes",
       nameAr: "Arabic Name",
       nameArPlaceholder: "Example: شاورما دجاج",
       nameEn: "English Name",
