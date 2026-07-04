@@ -1,4 +1,5 @@
 import { Router } from "express";
+import adminRoutes from "../modules/admin/admin.routes";
 import analyticsRoutes from "../modules/analytics/analytics.routes";
 import authRoutes from "../modules/auth/auth.routes";
 import categoriesRoutes from "../modules/categories/categories.routes";
@@ -26,5 +27,6 @@ router.use("/upload", uploadRoutes);
 router.use("/public", publicRoutes);
 router.use("/public", tableRequestsPublicRoutes);
 router.use("/analytics", analyticsRoutes);
+router.use("/admin", adminRoutes);
 
 export default router;

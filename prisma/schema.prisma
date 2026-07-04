@@ -9,16 +9,23 @@ datasource db {
 
 // ─── User ─────────────────────────────────────────────────────────────────────
 
+enum UserRole {
+  super_admin
+  admin
+}
+
 model User {
   id         String   @id @default(uuid())
   fullName   String
   email      String   @unique
   password   String
+  role       UserRole @default(admin)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
   restaurant Restaurant?
 
+  @@index([role])
   @@map("users")
 }
 
@@ -37,6 +44,11 @@ model Template {
 }
 
 // ─── Restaurant ───────────────────────────────────────────────────────────────
+
+enum RestaurantStatus {
+  active
+  suspended
+}
 
 model Restaurant {
   id                 String   @id @default(uuid())
@@ -64,9 +76,10 @@ model Restaurant {
   openingTime        String?
   closingTime        String?
   closedDays         Json?
-  timezone           String?  @default("Asia/Baghdad")
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  timezone           String?          @default("Asia/Baghdad")
+  status             RestaurantStatus @default(active)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   template      Template?      @relation(fields: [selectedTemplateId], references: [id], onDelete: SetNull)
@@ -78,6 +91,7 @@ model Restaurant {
 
   @@index([userId])
   @@index([slug])
+  @@index([status])
   @@map("restaurants")
 }
 

@@ -27,7 +27,7 @@ export const authService = {
       templateId: template?.id,
     });
 
-    const token = signToken({ userId: user.id, email: user.email });
+    const token = signToken({ userId: user.id, email: user.email, role: user.role });
     const { password: _pw, ...safeUser } = user;
 
     return { user: safeUser, restaurant, token };
@@ -40,7 +40,7 @@ export const authService = {
     if (!user || !valid) throw ApiError.unauthorized("Invalid email or password");
 
     const restaurant = await authRepository.findRestaurantByUserId(user.id);
-    const token = signToken({ userId: user.id, email: user.email });
+    const token = signToken({ userId: user.id, email: user.email, role: user.role });
     const { password: _pw, ...safeUser } = user;
 
     return { user: safeUser, restaurant, token };
