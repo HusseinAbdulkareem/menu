@@ -1,5 +1,7 @@
 import { useEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AdminProtectedRoute } from "@/components/AdminProtectedRoute";
+import { AdminShell } from "@/components/AdminShell";
 import { DashboardShell } from "@/components/DashboardShell";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { CategoriesPage } from "@/pages/CategoriesPage";
@@ -8,12 +10,16 @@ import { LoginPage } from "@/pages/LoginPage";
 import { MenuBuilderPage } from "@/pages/MenuBuilderPage";
 import { NotFound } from "@/pages/NotFound";
 import { ProductsPage } from "@/pages/ProductsPage";
-import { RegisterPage } from "@/pages/RegisterPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { TablesPage } from "@/pages/TablesPage";
 import { TableRequestsPage } from "@/pages/TableRequestsPage";
 import { QrPage } from "@/pages/QrPage";
 import { TemplatesPage } from "@/pages/TemplatesPage";
+import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
+import { AdminRestaurantDetailPage } from "@/pages/admin/AdminRestaurantDetailPage";
+import { AdminRestaurantsPage } from "@/pages/admin/AdminRestaurantsPage";
+import { AdminSettingsPage } from "@/pages/admin/AdminSettingsPage";
+import { AdminUsersPage } from "@/pages/admin/AdminUsersPage";
 import { useAuthStore } from "@/store/useAuthStore";
 
 export default function App() {
@@ -26,7 +32,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/register" element={<Navigate to="/login" replace />} />
 
       <Route
         path="/"
@@ -45,6 +51,21 @@ export default function App() {
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="qr" element={<QrPage />} />
         <Route path="settings" element={<SettingsPage />} />
+      </Route>
+
+      <Route
+        path="/admin"
+        element={
+          <AdminProtectedRoute>
+            <AdminShell />
+          </AdminProtectedRoute>
+        }
+      >
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="restaurants" element={<AdminRestaurantsPage />} />
+        <Route path="restaurants/:id" element={<AdminRestaurantDetailPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

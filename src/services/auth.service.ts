@@ -1,9 +1,12 @@
 import { api } from "./api";
 
+export type UserRole = "super_admin" | "admin";
+
 export interface AuthUser {
   id: string;
   email: string;
   fullName: string;
+  role: UserRole;
   createdAt: string;
   updatedAt: string;
 }
@@ -43,13 +46,13 @@ interface ApiResponse<T> {
 
 interface AuthTokenResponse {
   user: AuthUser;
-  restaurant: AuthRestaurant;
+  restaurant: AuthRestaurant | null;
   token: string;
 }
 
 interface AuthMeResponse {
   user: AuthUser;
-  restaurant: AuthRestaurant;
+  restaurant: AuthRestaurant | null;
 }
 
 export const authService = {
@@ -57,21 +60,6 @@ export const authService = {
     const res = await api.post<ApiResponse<AuthTokenResponse>>("/auth/login", {
       email,
       password,
-    });
-    return res.data.data;
-  },
-
-  register: async (
-    fullName: string,
-    email: string,
-    password: string,
-    restaurantName: string,
-  ): Promise<AuthTokenResponse> => {
-    const res = await api.post<ApiResponse<AuthTokenResponse>>("/auth/register", {
-      fullName,
-      email,
-      password,
-      restaurantName,
     });
     return res.data.data;
   },

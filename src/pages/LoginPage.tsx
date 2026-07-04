@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Alert, Button, Divider, Form, Input } from "antd";
+import { Alert, Button, Form, Input } from "antd";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useTranslation } from "@/lib/i18n";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -17,20 +17,24 @@ export function LoginPage() {
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isLoading = useAuthStore((s) => s.isLoading);
+  const role = useAuthStore((s) => s.user?.role);
   const login = useAuthStore((s) => s.login);
 
   const [form] = Form.useForm<LoginForm>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!isLoading && isAuthenticated) return <Navigate to="/" replace />;
+  if (!isLoading && isAuthenticated) {
+    return <Navigate to={role === "super_admin" ? "/admin" : "/"} replace />;
+  }
 
   const handleSubmit = async (values: LoginForm) => {
     setError(null);
     setIsSubmitting(true);
     try {
       await login(values.email, values.password);
-      navigate("/", { replace: true });
+      const loggedInRole = useAuthStore.getState().user?.role;
+      navigate(loggedInRole === "super_admin" ? "/admin" : "/", { replace: true });
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setError(err.response?.data?.message ?? t.errors.generic);
@@ -122,15 +126,6 @@ export function LoginPage() {
               {isSubmitting ? t.login.submitting : t.login.submit}
             </Button>
           </Form>
-
-          <Divider className="my-5" />
-
-          <p className="text-center text-sm text-slate-500">
-            {t.login.noAccount}{" "}
-            <Link to="/register" className="font-bold text-brand-orange hover:underline">
-              {t.login.registerLink}
-            </Link>
-          </p>
         </div>
 
         {/* Language toggle */}

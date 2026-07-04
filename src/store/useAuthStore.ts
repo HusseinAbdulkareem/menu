@@ -12,12 +12,6 @@ interface AuthState {
 
 interface AuthActions {
   login: (email: string, password: string) => Promise<void>;
-  register: (
-    fullName: string,
-    email: string,
-    password: string,
-    restaurantName: string,
-  ) => Promise<void>;
   logout: () => void;
   restoreSession: () => Promise<void>;
 }
@@ -35,17 +29,6 @@ export const useAuthStore = create<AuthState & AuthActions>()((set) => ({
 
   login: async (email, password) => {
     const data = await authService.login(email, password);
-    localStorage.setItem(TOKEN_KEY, data.token);
-    set({
-      user: data.user,
-      restaurant: data.restaurant,
-      token: data.token,
-      isAuthenticated: true,
-    });
-  },
-
-  register: async (fullName, email, password, restaurantName) => {
-    const data = await authService.register(fullName, email, password, restaurantName);
     localStorage.setItem(TOKEN_KEY, data.token);
     set({
       user: data.user,
