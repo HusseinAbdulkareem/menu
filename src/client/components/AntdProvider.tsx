@@ -20,7 +20,7 @@ export function AntdProvider({ children }: AntdProviderProps) {
           colorText: "#111827",
           colorBorder: "rgba(17, 24, 39, 0.1)",
           borderRadius: 16,
-          fontFamily: "var(--font-geist-sans), Arial, sans-serif",
+          fontFamily: "var(--font-cairo), Arial, sans-serif",
         },
         components: {
           Button: {

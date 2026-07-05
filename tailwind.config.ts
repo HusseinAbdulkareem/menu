@@ -16,7 +16,7 @@ const config: Config = {
         glow: "0 24px 80px rgba(249, 115, 22, 0.28)",
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "Arial", "sans-serif"],
+        sans: ["var(--font-cairo)", "Arial", "sans-serif"],
       },
       backgroundImage: {
         "mesh-light":

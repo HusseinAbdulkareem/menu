@@ -20,7 +20,7 @@ body {
   margin: 0;
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-family: var(--font-cairo), Arial, sans-serif;
 }
 
 a {
