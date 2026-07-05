@@ -86,20 +86,6 @@ export function RestaurantHero({
             {isRtl ? "English" : "عربي"}
           </button>
 
-          <nav
-            aria-label={isRtl ? "روابط الصفحة" : "Page links"}
-            className="hidden items-center gap-8 md:flex"
-          >
-            {navItems.map((item, index) => (
-              <span
-                key={item}
-                className={index === 0 ? "text-[#F4B161]" : "text-white/82"}
-              >
-                {item}
-              </span>
-            ))}
-          </nav>
-
           <div className="inline-flex items-center gap-2">
             <span
               className={`h-2 w-2 rounded-full ${
@@ -138,7 +124,10 @@ export function RestaurantHero({
                 />
               )}
               {restaurant.address && (
-                <InfoPill icon={<MapPin size={15} />} value={restaurant.address} />
+                <InfoPill
+                  icon={<MapPin size={15} />}
+                  value={restaurant.address}
+                />
               )}
               {restaurant.phone && (
                 <InfoPill
