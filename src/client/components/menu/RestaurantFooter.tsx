@@ -79,24 +79,24 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
 
   return (
     <footer
-      className="mt-20 overflow-hidden rounded-t-[2.5rem] bg-[#0F1612] text-white shadow-lg"
+      className="mt-16 overflow-hidden rounded-t-[1.75rem] bg-[#0F1612] text-white shadow-lg sm:mt-20 sm:rounded-t-[2.5rem]"
       dir={isRtl ? "rtl" : "ltr"}
     >
-      <div className="relative mx-auto max-w-7xl px-5 py-12 sm:px-7 lg:px-10 lg:py-16">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,195,106,0.16)_0%,rgba(232,195,106,0)_70%)]" />
+      <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-7 sm:py-12 lg:px-10 lg:py-16">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[min(42rem,120vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,195,106,0.16)_0%,rgba(232,195,106,0)_70%)]" />
         <div className="pointer-events-none absolute -bottom-24 right-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(10,79,57,0.52)_0%,rgba(10,79,57,0)_70%)]" />
 
-        <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] lg:items-start">
+        <div className="relative grid min-w-0 gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
           <section
             aria-labelledby="restaurant-footer-title"
-            className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 shadow-lg backdrop-blur-xl sm:p-7"
+            className="min-w-0 rounded-[1.5rem] border border-white/10 bg-white/[0.07] p-4 shadow-lg backdrop-blur-xl sm:rounded-[2rem] sm:p-7"
           >
-            <p className="mb-5 text-xs font-black uppercase tracking-[0.28em] text-[#E8C36A]/80">
+            <p className="mb-5 break-words text-[11px] font-black uppercase tracking-[0.18em] text-[#E8C36A]/80 sm:text-xs sm:tracking-[0.28em]">
               {labels.info}
             </p>
 
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-[1.8rem] border border-[#E8C36A]/38 bg-white/10 p-1 shadow-sm">
+            <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-[1.4rem] border border-[#E8C36A]/38 bg-white/10 p-1 shadow-sm sm:h-24 sm:w-24 sm:rounded-[1.8rem]">
                 <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-[#121816]">
                   {restaurant.logo && !logoError ? (
                     <Image
@@ -112,7 +112,7 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
                       className="object-cover"
                     />
                   ) : (
-                    <span className="flex h-full w-full items-center justify-center text-4xl font-black text-[#E8C36A]">
+                    <span className="flex h-full w-full items-center justify-center text-3xl font-black text-[#E8C36A] sm:text-4xl">
                       {name.charAt(0)}
                     </span>
                   )}
@@ -122,13 +122,13 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
               <div className="min-w-0">
                 <h2
                   id="restaurant-footer-title"
-                  className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl"
+                  className="break-words text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl"
                 >
                   {name}
                 </h2>
                 {alternateName && alternateName !== name && (
                   <p
-                    className="mt-2 text-sm font-black uppercase tracking-[0.24em] text-[#E8C36A]/78"
+                    className="mt-2 break-words text-xs font-black uppercase tracking-[0.14em] text-[#E8C36A]/78 sm:text-sm sm:tracking-[0.24em]"
                     dir={isRtl ? "ltr" : "rtl"}
                   >
                     {alternateName}
@@ -143,16 +143,16 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
             </div>
 
             {restaurant.workingHours && (
-              <div className="mt-7 rounded-[1.6rem] border border-[#E8C36A]/18 bg-[#E8C36A]/10 p-5">
-                <div className="flex items-start gap-4">
+              <div className="mt-7 rounded-[1.35rem] border border-[#E8C36A]/18 bg-[#E8C36A]/10 p-4 sm:rounded-[1.6rem] sm:p-5">
+                <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#E8C36A] text-[#1E160C]">
                     <Clock size={20} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-black uppercase tracking-[0.22em] text-[#E8C36A]/78">
+                    <span className="block break-words text-[11px] font-black uppercase tracking-[0.14em] text-[#E8C36A]/78 sm:text-xs sm:tracking-[0.22em]">
                       {labels.hours}
                     </span>
-                    <span className="mt-2 block text-base font-black leading-7 text-white">
+                    <span className="mt-2 block break-words text-sm font-black leading-7 text-white sm:text-base">
                       {restaurant.workingHours}
                     </span>
                   </span>
@@ -163,8 +163,8 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
 
           <section className="space-y-5">
             {contactCards.length > 0 && (
-              <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 shadow-lg backdrop-blur-xl sm:p-6">
-                <h3 className="text-xl font-black text-white">
+              <div className="min-w-0 rounded-[1.5rem] border border-white/10 bg-white/[0.07] p-4 shadow-lg backdrop-blur-xl sm:rounded-[2rem] sm:p-6">
+                <h3 className="break-words text-lg font-black text-white sm:text-xl">
                   {labels.contact}
                 </h3>
                 <div className="mt-5 grid gap-3">
@@ -196,14 +196,14 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
                         target={item.external ? "_blank" : undefined}
                         rel={item.external ? "noopener noreferrer" : undefined}
                         aria-label={`${item.label}: ${item.value}`}
-                        className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3 transition-colors duration-150 hover:border-[#E8C36A]/40 hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612]"
+                        className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3 transition-colors duration-150 hover:border-[#E8C36A]/40 hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612]"
                       >
                         {content}
                       </a>
                     ) : (
                       <div
                         key={`${item.label}-${item.value}`}
-                        className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3"
+                        className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3"
                       >
                         {content}
                       </div>
@@ -214,8 +214,8 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
             )}
 
             {socialItems.length > 0 && (
-              <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 shadow-lg backdrop-blur-xl sm:p-6">
-                <h3 className="text-xl font-black text-white">
+              <div className="min-w-0 rounded-[1.5rem] border border-white/10 bg-white/[0.07] p-4 shadow-lg backdrop-blur-xl sm:rounded-[2rem] sm:p-6">
+                <h3 className="break-words text-lg font-black text-white sm:text-xl">
                   {labels.social}
                 </h3>
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -238,18 +238,18 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
           </section>
         </div>
 
-        <div className="relative mt-10 flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-start">
+        <div className="relative mt-8 flex min-w-0 flex-col items-stretch justify-between gap-5 border-t border-white/10 pt-7 text-center sm:mt-10 sm:flex-row sm:items-center sm:text-start">
           <Link
             href="/"
-            className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.045] px-4 py-2.5 text-xs font-black text-white/56 shadow-sm backdrop-blur-xl transition-colors duration-150 hover:border-[#E8C36A]/30 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612]"
+            className="inline-flex min-w-0 items-center justify-center gap-3 rounded-full border border-white/10 bg-white/[0.045] px-4 py-2.5 text-xs font-black text-white/56 shadow-sm backdrop-blur-xl transition-colors duration-150 hover:border-[#E8C36A]/30 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612] sm:justify-start"
           >
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E8C36A]/14 text-[#E8C36A]">
               <Sparkles size={14} />
             </span>
-            {labels.powered}
+            <span className="min-w-0 break-words">{labels.powered}</span>
           </Link>
 
-          <p className="text-xs font-bold tracking-[0.18em] text-white/36">
+          <p className="break-words text-xs font-bold tracking-[0.08em] text-white/36 sm:tracking-[0.18em]">
             {isRtl
               ? `© ${year} MenuFlow. جميع الحقوق محفوظة.`
               : `© ${year} MenuFlow. All rights reserved.`}
@@ -266,13 +266,13 @@ export function RestaurantFooterSkeleton() {
   return (
     <footer
       aria-hidden="true"
-      className="mt-20 overflow-hidden rounded-t-[2.5rem] bg-[#0F1612]"
+      className="mt-16 overflow-hidden rounded-t-[1.75rem] bg-[#0F1612] sm:mt-20 sm:rounded-t-[2.5rem]"
     >
-      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-7 lg:px-10 lg:py-16">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-          <div className="animate-pulse rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 sm:p-7">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-7 sm:py-12 lg:px-10 lg:py-16">
+        <div className="grid min-w-0 gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div className="animate-pulse rounded-[1.5rem] border border-white/10 bg-white/[0.07] p-4 sm:rounded-[2rem] sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="h-24 w-24 shrink-0 rounded-[1.8rem] bg-white/10" />
+              <div className="h-20 w-20 shrink-0 rounded-[1.4rem] bg-white/10 sm:h-24 sm:w-24 sm:rounded-[1.8rem]" />
               <div className="min-w-0 flex-1 space-y-3">
                 <div className="h-7 w-2/3 rounded-full bg-white/12" />
                 <div className="h-4 w-1/2 rounded-full bg-white/10" />
@@ -280,7 +280,7 @@ export function RestaurantFooterSkeleton() {
               </div>
             </div>
           </div>
-          <div className="animate-pulse rounded-[2rem] border border-white/10 bg-white/[0.07] p-5 sm:p-6">
+          <div className="animate-pulse rounded-[1.5rem] border border-white/10 bg-white/[0.07] p-4 sm:rounded-[2rem] sm:p-6">
             <div className="h-5 w-1/3 rounded-full bg-white/12" />
             <div className="mt-5 grid gap-3">
               {[1, 2].map((item) => (
@@ -290,7 +290,7 @@ export function RestaurantFooterSkeleton() {
           </div>
         </div>
 
-        <div className="mt-10 flex items-center justify-between gap-5 border-t border-white/10 pt-7">
+        <div className="mt-8 flex flex-col items-stretch justify-between gap-5 border-t border-white/10 pt-7 sm:mt-10 sm:flex-row sm:items-center">
           <div className="h-9 w-36 animate-pulse rounded-full bg-white/[0.06]" />
           <div className="h-3 w-40 animate-pulse rounded-full bg-white/10" />
         </div>
