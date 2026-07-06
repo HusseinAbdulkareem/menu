@@ -25,7 +25,14 @@ app.use(helmet());
 // CORS
 app.use(
   cors({
-    origin: [env.CLIENT_URL, env.DASHBOARD_URL],
+    origin: [
+      env.CLIENT_URL,
+      env.DASHBOARD_URL,
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://localhost:5000",
+      "http://localhost:5001",
+    ],
     credentials: true,
   }),
 );
