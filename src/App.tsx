@@ -4,6 +4,7 @@ import { AdminProtectedRoute } from "@/components/AdminProtectedRoute";
 import { AdminShell } from "@/components/AdminShell";
 import { DashboardShell } from "@/components/DashboardShell";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AppearancePage } from "@/pages/AppearancePage";
 import { CategoriesPage } from "@/pages/CategoriesPage";
 import { DashboardHome } from "@/pages/DashboardHome";
 import { LoginPage } from "@/pages/LoginPage";
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="table-requests" element={<TableRequestsPage />} />
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="qr" element={<QrPage />} />
+        <Route path="appearance" element={<AppearancePage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
 

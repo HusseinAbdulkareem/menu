@@ -26,6 +26,7 @@ import {
   QrCode,
   Search,
   Settings,
+  Sparkles,
   Table2,
   UserRound,
 } from "lucide-react";
@@ -64,6 +65,7 @@ function DashboardMenu({ onNavigate }: { onNavigate?: () => void }) {
     },
     { key: "/templates", label: t.sidebar.templates, icon: Palette },
     { key: "/qr", label: t.sidebar.qrCode, icon: QrCode },
+    { key: "/appearance", label: t.sidebar.appearance, icon: Sparkles },
     { key: "/settings", label: t.sidebar.settings, icon: Settings },
   ];
 

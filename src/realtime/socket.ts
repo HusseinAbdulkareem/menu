@@ -39,27 +39,35 @@ export function connectSocket(): void {
     reconnection: true,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 5000,
+    transports: ["websocket", "polling"],
   });
 
   socket.on("connect", () => {
+    console.debug("[socket] connected", socket?.id);
     useTableRequestsStore.setState({ socketConnected: true });
   });
 
-  socket.on("disconnect", () => {
+  socket.on("disconnect", (reason) => {
+    console.debug("[socket] disconnected:", reason);
     useTableRequestsStore.setState({ socketConnected: false });
   });
 
-  socket.on("connect_error", () => {
+  socket.on("connect_error", (err) => {
+    console.debug("[socket] connect_error:", err.message);
     useTableRequestsStore.setState({ socketConnected: false });
   });
 
   socket.on("table-request:new", (request: TableRequest) => {
+    console.debug("[socket] received table-request:new", request.id);
     useTableRequestsStore.getState().addRealtimeRequest(request);
+    console.debug("[socket] state updated: requests +1");
     notifyNewRequest(request);
   });
 
   socket.on("table-request:update", (request: TableRequest) => {
+    console.debug("[socket] received table-request:update", request.id);
     useTableRequestsStore.getState().updateRealtimeRequest(request);
+    console.debug("[socket] state updated:", request.id);
   });
 }
 

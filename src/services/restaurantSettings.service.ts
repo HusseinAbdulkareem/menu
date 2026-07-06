@@ -1,4 +1,5 @@
 import { api } from "./api";
+import type { MenuTheme } from "@/data/menuThemeMap";
 
 export type Weekday =
   | "Sunday"
@@ -36,6 +37,7 @@ export interface RestaurantData {
   primaryColor: string | null;
   secondaryColor: string | null;
   selectedTemplateId: string | null;
+  menuTheme: MenuTheme | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -93,6 +95,13 @@ export const restaurantSettingsService = {
 
   update: async (payload: UpdateRestaurantPayload): Promise<RestaurantData> => {
     const res = await api.put<ApiResponse<RestaurantData>>("/restaurants/me", payload);
+    return res.data.data;
+  },
+
+  updateTheme: async (menuTheme: MenuTheme): Promise<RestaurantData> => {
+    const res = await api.patch<ApiResponse<RestaurantData>>("/restaurants/me/template", {
+      menuTheme,
+    });
     return res.data.data;
   },
 

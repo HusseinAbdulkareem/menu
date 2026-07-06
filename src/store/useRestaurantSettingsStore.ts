@@ -5,6 +5,7 @@ import {
   type RestaurantStatus,
   type UpdateRestaurantPayload,
 } from "@/services/restaurantSettings.service";
+import type { MenuTheme } from "@/data/menuThemeMap";
 
 interface RestaurantSettingsState {
   restaurant: RestaurantData | null;
@@ -17,6 +18,7 @@ interface RestaurantSettingsState {
 interface RestaurantSettingsActions {
   fetchRestaurant: () => Promise<void>;
   updateRestaurant: (payload: UpdateRestaurantPayload) => Promise<void>;
+  updateTheme: (menuTheme: MenuTheme) => Promise<void>;
   fetchStatus: () => Promise<void>;
   uploadLogo: (file: File) => Promise<string>;
   uploadCover: (file: File) => Promise<string>;
@@ -45,6 +47,16 @@ export const useRestaurantSettingsStore = create<
     set({ isSaving: true });
     try {
       const restaurant = await restaurantSettingsService.update(payload);
+      set({ restaurant });
+    } finally {
+      set({ isSaving: false });
+    }
+  },
+
+  updateTheme: async (menuTheme) => {
+    set({ isSaving: true });
+    try {
+      const restaurant = await restaurantSettingsService.updateTheme(menuTheme);
       set({ restaurant });
     } finally {
       set({ isSaving: false });

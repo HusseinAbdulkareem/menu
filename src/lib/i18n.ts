@@ -581,6 +581,7 @@ const ar = {
     tableRequests: "طلبات الطاولات",
     templates: "القوالب",
     qrCode: "رمز QR",
+    appearance: "المظهر",
     settings: "الإعدادات",
     header: "لوحة التحكم",
   },
@@ -735,6 +736,20 @@ const ar = {
     },
     toast: {
       applied: "تم تفعيل القالب بنجاح",
+    },
+  },
+  appearance: {
+    pageTitle: "معرض القوالب",
+    pageDesc: "استعرض قوالب المظهر المتاحة واختر التصميم الذي يناسب مطعمك.",
+    previewButton: "معاينة",
+    selectButton: "اختيار",
+    currentTemplate: "القالب الحالي",
+    toast: {
+      selected: "تم تفعيل القالب بنجاح",
+      networkError: "تعذر الاتصال بالخادم، تحقق من اتصالك بالإنترنت",
+      unauthorized: "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً",
+      validationError: "قيمة القالب غير صالحة",
+      serverError: "حدث خطأ غير متوقع، يرجى المحاولة مجدداً",
     },
   },
   qr: {
@@ -1633,6 +1648,7 @@ const en = {
     tableRequests: "Table Requests",
     templates: "Templates",
     qrCode: "QR Code",
+    appearance: "Appearance",
     settings: "Settings",
     header: "Control Panel",
   },
@@ -1787,6 +1803,20 @@ const en = {
     },
     toast: {
       applied: "Template applied successfully",
+    },
+  },
+  appearance: {
+    pageTitle: "Template Gallery",
+    pageDesc: "Browse available appearance templates and pick the design that fits your restaurant.",
+    previewButton: "Preview",
+    selectButton: "Select",
+    currentTemplate: "Current Template",
+    toast: {
+      selected: "Template applied successfully",
+      networkError: "Could not reach the server, check your internet connection",
+      unauthorized: "Your session has expired, please sign in again",
+      validationError: "Invalid template value",
+      serverError: "An unexpected error occurred, please try again",
     },
   },
   qr: {
