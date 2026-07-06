@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { ApiError } from "../../utils/ApiError";
 import { buildUniqueSlug } from "../../utils/slug";
 import { restaurantsRepository } from "./restaurants.repository";
-import type { UpdateRestaurantInput } from "./restaurants.schemas";
+import type { MenuTheme, UpdateRestaurantInput } from "./restaurants.schemas";
 
 export const restaurantsService = {
   getMyRestaurant: async (userId: string) => {
@@ -34,5 +34,12 @@ export const restaurantsService = {
         ? { closedDays: closedDays === null ? Prisma.JsonNull : closedDays }
         : {}),
     });
+  },
+
+  updateMyTheme: async (userId: string, menuTheme: MenuTheme) => {
+    const restaurant = await restaurantsRepository.findByUserId(userId);
+    if (!restaurant) throw ApiError.notFound("Restaurant not found");
+
+    return restaurantsRepository.updateThemeByUserId(userId, menuTheme);
   },
 };

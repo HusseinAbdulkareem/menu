@@ -164,6 +164,14 @@ const router = Router();
  *                         selectedTemplateId:
  *                           type: string
  *                           nullable: true
+ *                         menuTheme:
+ *                           type: string
+ *                           nullable: true
+ *                           enum: [default, elegant, modernCafe, fastFood, luxuryArabic, japaneseMinimal, streetFood]
+ *                           description: >
+ *                             Client-menu visual theme selected by the restaurant owner.
+ *                             Null falls back to the default theme.
+ *                           example: modernCafe
  *                     categories:
  *                       type: array
  *                       items:

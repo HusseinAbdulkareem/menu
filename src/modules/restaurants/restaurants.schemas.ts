@@ -107,3 +107,29 @@ export const updateRestaurantSchema = z.object({
 });
 
 export type UpdateRestaurantInput = z.infer<typeof updateRestaurantSchema>["body"];
+
+// ─── Menu theme ─────────────────────────────────────────────────────────────
+// Fixed set of client-menu visual themes. Distinct from `selectedTemplateId`
+// (a foreign key into the Template table) — this is a plain enum column with
+// no related table.
+export const MENU_THEMES = [
+  "default",
+  "elegant",
+  "modernCafe",
+  "fastFood",
+  "luxuryArabic",
+  "japaneseMinimal",
+  "streetFood",
+] as const;
+
+export type MenuTheme = (typeof MENU_THEMES)[number];
+
+export const updateRestaurantThemeSchema = z.object({
+  body: z.object({
+    menuTheme: z.enum(MENU_THEMES, {
+      message: `menuTheme must be one of: ${MENU_THEMES.join(", ")}`,
+    }),
+  }),
+});
+
+export type UpdateRestaurantThemeInput = z.infer<typeof updateRestaurantThemeSchema>["body"];

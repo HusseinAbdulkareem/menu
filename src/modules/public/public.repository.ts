@@ -41,6 +41,7 @@ export const publicRepository = {
         tiktok: true,
         website: true,
         selectedTemplateId: true,
+        menuTheme: true,
         openingTime: true,
         closingTime: true,
         closedDays: true,

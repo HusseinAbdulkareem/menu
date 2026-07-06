@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { ApiResponse } from "../../utils/ApiResponse";
 import { asyncHandler } from "../../utils/asyncHandler";
 import { restaurantsService } from "./restaurants.service";
-import type { UpdateRestaurantInput } from "./restaurants.schemas";
+import type { UpdateRestaurantInput, UpdateRestaurantThemeInput } from "./restaurants.schemas";
 
 export const restaurantsController = {
   getMe: asyncHandler(async (req: Request, res: Response) => {
@@ -16,5 +16,11 @@ export const restaurantsController = {
       req.body as UpdateRestaurantInput,
     );
     res.json(ApiResponse.ok(restaurant, "Restaurant updated"));
+  }),
+
+  updateMyTheme: asyncHandler(async (req: Request, res: Response) => {
+    const { menuTheme } = req.body as UpdateRestaurantThemeInput;
+    const restaurant = await restaurantsService.updateMyTheme(req.user!.userId, menuTheme);
+    res.json(ApiResponse.ok(restaurant, "Restaurant theme updated"));
   }),
 };

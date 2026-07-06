@@ -21,4 +21,7 @@ export const restaurantsRepository = {
 
   updateByUserId: (userId: string, data: Prisma.RestaurantUpdateInput) =>
     prisma.restaurant.update({ where: { userId }, data }),
+
+  updateThemeByUserId: (userId: string, menuTheme: string) =>
+    prisma.restaurant.update({ where: { userId }, data: { menuTheme } }),
 };

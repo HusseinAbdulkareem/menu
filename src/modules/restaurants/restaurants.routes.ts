@@ -2,7 +2,7 @@ import { Router } from "express";
 import { authGuard } from "../auth/auth.middleware";
 import { validate } from "../../middlewares/validate.middleware";
 import { restaurantsController } from "./restaurants.controller";
-import { updateRestaurantSchema } from "./restaurants.schemas";
+import { updateRestaurantSchema, updateRestaurantThemeSchema } from "./restaurants.schemas";
 
 /**
  * @swagger
@@ -151,5 +151,49 @@ router.get("/me", authGuard, restaurantsController.getMe);
  *         description: Restaurant not found
  */
 router.put("/me", authGuard, validate(updateRestaurantSchema), restaurantsController.updateMe);
+
+/**
+ * @swagger
+ * /restaurants/me/template:
+ *   patch:
+ *     summary: Set the authenticated user's restaurant menu theme
+ *     description: >
+ *       Persists the client-menu visual theme so it survives across
+ *       sessions/devices. Distinct from `selectedTemplateId` (a relation to
+ *       the Template table) — `menuTheme` is a plain enum column with a fixed
+ *       set of allowed values. A Super Admin who has logged in as a
+ *       restaurant owner (via login-as) uses this endpoint the same way,
+ *       since the impersonation token carries the owner's own userId.
+ *     tags: [Restaurants]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [menuTheme]
+ *             properties:
+ *               menuTheme:
+ *                 type: string
+ *                 enum: [default, elegant, modernCafe, fastFood, luxuryArabic, japaneseMinimal, streetFood]
+ *                 example: modernCafe
+ *     responses:
+ *       200:
+ *         description: Restaurant theme updated successfully
+ *       400:
+ *         description: Validation error (unknown menuTheme value)
+ *       401:
+ *         description: Missing or invalid token
+ *       404:
+ *         description: Restaurant not found
+ */
+router.patch(
+  "/me/template",
+  authGuard,
+  validate(updateRestaurantThemeSchema),
+  restaurantsController.updateMyTheme,
+);
 
 export default router;

@@ -80,6 +80,7 @@ model Restaurant {
   primaryColor       String   @default("#F97316")
   secondaryColor     String   @default("#FBBF24")
   selectedTemplateId String?
+  menuTheme          String?
   openingTime        String?
   closingTime        String?
   closedDays         Json?
