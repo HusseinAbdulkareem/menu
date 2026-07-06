@@ -1,6 +1,6 @@
 import type { Server as HttpServer } from "http";
 import { Server as SocketIOServer, type Socket } from "socket.io";
-import { env } from "../config/env";
+import { corsOrigins } from "../config/env";
 import { verifyToken } from "../utils/jwt";
 import { logger } from "../utils/logger";
 import { restaurantsRepository } from "../modules/restaurants/restaurants.repository";
@@ -38,8 +38,10 @@ async function authenticateSocket(socket: Socket): Promise<string> {
 
 export function initSocket(httpServer: HttpServer): SocketIOServer {
   io = new SocketIOServer(httpServer, {
+    // Must match Express's REST CORS list exactly — see corsOrigins for why
+    // this used to be a narrower, out-of-sync list.
     cors: {
-      origin: [env.CLIENT_URL, env.DASHBOARD_URL],
+      origin: corsOrigins,
       credentials: true,
     },
   });
@@ -50,12 +52,22 @@ export function initSocket(httpServer: HttpServer): SocketIOServer {
         socket.data.restaurantId = restaurantId;
         next();
       })
-      .catch(() => next(new Error("Unauthorized")));
+      .catch((err: Error) => {
+        logger.debug("Socket auth rejected:", err.message);
+        next(new Error("Unauthorized"));
+      });
   });
 
   io.on("connection", (socket) => {
     const restaurantId = socket.data.restaurantId as string;
-    socket.join(restaurantRoom(restaurantId));
+    const room = restaurantRoom(restaurantId);
+    socket.join(room);
+    logger.debug(`Socket connected: ${socket.id} (restaurant ${restaurantId})`);
+    logger.debug(`Room joined: ${room}`);
+
+    socket.on("disconnect", (reason) => {
+      logger.debug(`Socket disconnected: ${socket.id} (${reason})`);
+    });
   });
 
   logger.info("Socket.IO initialized");
@@ -64,5 +76,7 @@ export function initSocket(httpServer: HttpServer): SocketIOServer {
 
 /** No-op if Socket.IO hasn't been initialized (e.g. in tests) — never throws. */
 export function emitToRestaurant(restaurantId: string, event: string, payload: unknown): void {
-  io?.to(restaurantRoom(restaurantId)).emit(event, payload);
+  const room = restaurantRoom(restaurantId);
+  logger.debug(`Emit event: "${event}" -> room ${room}`);
+  io?.to(room).emit(event, payload);
 }

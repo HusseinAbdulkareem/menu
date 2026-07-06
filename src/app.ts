@@ -7,7 +7,7 @@ import compression from "compression";
 import path from "path";
 import swaggerUi from "swagger-ui-express";
 
-import { env } from "./config/env";
+import { corsOrigins, env } from "./config/env";
 import { swaggerSpec } from "./config/swagger";
 import { errorHandler } from "./middlewares/error.middleware";
 import { notFoundHandler } from "./middlewares/notFound.middleware";
@@ -25,14 +25,7 @@ app.use(helmet());
 // CORS
 app.use(
   cors({
-    origin: [
-      env.CLIENT_URL,
-      env.DASHBOARD_URL,
-      "http://localhost:3000",
-      "http://localhost:3001",
-      "http://localhost:5000",
-      "http://localhost:5001",
-    ],
+    origin: corsOrigins,
     credentials: true,
   }),
 );

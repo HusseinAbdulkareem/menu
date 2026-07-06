@@ -21,3 +21,20 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+/**
+ * Single source of truth for allowed browser origins. Express (REST) and
+ * Socket.IO must both use this exact list — previously Socket.IO only
+ * whitelisted CLIENT_URL/DASHBOARD_URL while Express also allowed local dev
+ * ports, so the dashboard's websocket handshake was silently CORS-rejected
+ * in local dev even though REST calls worked fine (real-time never fired,
+ * but a refresh's REST fetch always showed the latest data).
+ */
+export const corsOrigins = [
+  env.CLIENT_URL,
+  env.DASHBOARD_URL,
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "http://localhost:5000",
+  "http://localhost:5001",
+];
