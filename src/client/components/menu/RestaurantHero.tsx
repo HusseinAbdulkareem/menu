@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import type { MenuLang, PublicRestaurant } from "@/client/types/menu";
 import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
+import { useMenuTheme } from "@/client/themes/useMenuTheme";
+import type { MenuTheme } from "@/client/themes/types";
 
 interface RestaurantHeroProps {
   restaurant: PublicRestaurant;
@@ -27,6 +29,8 @@ export function RestaurantHero({
   lang,
   onLangToggle,
 }: RestaurantHeroProps) {
+  const theme = useMenuTheme();
+  const hero = theme.hero;
   const [coverLoaded, setCoverLoaded] = useState(false);
   const [coverError, setCoverError] = useState(false);
 
@@ -50,9 +54,9 @@ export function RestaurantHero({
   return (
     <section
       aria-label={isRtl ? "مقدمة المطعم" : "Restaurant hero"}
-      className="relative isolate overflow-hidden bg-[#151611] text-white"
+      className={hero.sectionClassName}
     >
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,#171916_0%,#31291D_55%,#151611_100%)]" />
+      <div className={hero.baseGradientClassName} />
       {restaurant.coverImage && !coverError ? (
         <Image
           src={restaurant.coverImage}
@@ -70,14 +74,14 @@ export function RestaurantHero({
           }`}
         />
       ) : null}
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,13,10,0.86),rgba(12,13,10,0.42)_48%,rgba(12,13,10,0.86)),linear-gradient(0deg,rgba(12,13,10,0.62),rgba(12,13,10,0.14)_42%,rgba(12,13,10,0.64))]" />
+      <div className={hero.imageOverlayClassName} />
 
-      <div className="relative mx-auto flex min-h-[390px] w-full max-w-7xl flex-col px-4 sm:min-h-[430px] sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center justify-between gap-4 border-b border-white/10 text-xs font-bold">
+      <div className={hero.containerClassName}>
+        <div className={hero.topBarClassName}>
           <button
             type="button"
             onClick={onLangToggle}
-            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-white backdrop-blur-md transition-colors duration-150 hover:bg-white/16 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className={hero.langToggleClassName}
             aria-label={
               isRtl ? "تغيير اللغة إلى الإنجليزية" : "Switch language to Arabic"
             }
@@ -88,8 +92,8 @@ export function RestaurantHero({
 
           <div className="inline-flex items-center gap-2">
             <span
-              className={`h-2 w-2 rounded-full ${
-                restaurant.isOpen ? "bg-emerald-300" : "bg-rose-300"
+              className={`${hero.statusDotBaseClassName} ${
+                restaurant.isOpen ? hero.statusDotOpenClassName : hero.statusDotClosedClassName
               }`}
               aria-hidden="true"
             />
@@ -98,35 +102,31 @@ export function RestaurantHero({
         </div>
 
         <div
-          className={`flex flex-1 items-center py-10 sm:py-12 ${
+          className={`${hero.contentWrapperClassName} ${
             isRtl ? "justify-end text-right" : "justify-start text-left"
           }`}
         >
           <div className="max-w-xl">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.22em] text-[#F4B161]">
-              MenuFlow
-            </p>
-            <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-              {name}
-            </h1>
+            <p className={hero.eyebrowClassName}>MenuFlow</p>
+            <h1 className={hero.titleClassName}>{name}</h1>
             {description && (
-              <p className="mt-4 max-w-lg text-sm font-semibold leading-7 text-white/82 sm:text-base">
-                {description}
-              </p>
+              <p className={hero.descriptionClassName}>{description}</p>
             )}
 
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className={hero.infoPillsWrapperClassName}>
               {restaurant.workingHours && (
                 <InfoPill
                   icon={<Clock size={15} />}
                   value={restaurant.workingHours}
                   dir="ltr"
+                  theme={hero}
                 />
               )}
               {restaurant.address && (
                 <InfoPill
                   icon={<MapPin size={15} />}
                   value={restaurant.address}
+                  theme={hero}
                 />
               )}
               {restaurant.phone && (
@@ -134,6 +134,7 @@ export function RestaurantHero({
                   icon={<Phone size={15} />}
                   value={restaurant.phone}
                   dir="ltr"
+                  theme={hero}
                 />
               )}
             </div>
@@ -141,7 +142,7 @@ export function RestaurantHero({
             {actions.length > 0 && (
               <nav
                 aria-label={isRtl ? "روابط المطعم" : "Restaurant actions"}
-                className="mt-5 flex flex-wrap gap-2.5"
+                className={hero.actionsWrapperClassName}
               >
                 {actions.map((action) => (
                   <a
@@ -151,7 +152,7 @@ export function RestaurantHero({
                     rel={action.external ? "noopener noreferrer" : undefined}
                     aria-label={action.ariaLabel}
                     title={action.label}
-                    className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/12 text-white backdrop-blur-md transition-colors duration-150 hover:bg-[#F4B161] hover:text-[#211206] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    className={hero.actionButtonClassName}
                   >
                     {action.icon}
                     <span className="sr-only">{action.label}</span>
@@ -170,14 +171,16 @@ function InfoPill({
   icon,
   value,
   dir,
+  theme,
 }: {
   icon: ReactNode;
   value: string;
   dir?: "ltr";
+  theme: MenuTheme["hero"];
 }) {
   return (
-    <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-black/28 px-3 py-2 text-xs font-bold text-white/88 backdrop-blur-md">
-      <span className="text-[#F4B161]">{icon}</span>
+    <span className={theme.infoPillClassName}>
+      <span className={theme.infoPillIconClassName}>{icon}</span>
       <span className="truncate" dir={dir}>
         {value}
       </span>

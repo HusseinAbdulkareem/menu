@@ -98,6 +98,7 @@ export interface PublicRestaurant {
   tiktok: string | null;
   website: string | null;
   selectedTemplateId: string | null;
+  menuTheme: string | null;
   // Live status computed server-side from openingTime/closingTime/closedDays
   // — never recompute this on the client.
   isOpen: boolean;

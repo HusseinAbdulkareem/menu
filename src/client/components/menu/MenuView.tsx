@@ -11,6 +11,8 @@ import type {
   PublicProduct,
 } from "@/client/types/menu";
 import { trackMenuVisit } from "@/client/services/analytics.service";
+import { ThemeProvider } from "@/client/themes/ThemeProvider";
+import { useMenuTheme } from "@/client/themes/useMenuTheme";
 import type { TabCategory } from "./CategoryTabs";
 import { EmptyState } from "./EmptyState";
 import { ProductCard } from "./ProductCard";
@@ -18,14 +20,21 @@ import { RestaurantFooter } from "./RestaurantFooter";
 import { RestaurantHero } from "./RestaurantHero";
 import { TableRequests } from "./TableRequests";
 
-const DARK_GREEN = "#064B35";
-
 interface MenuViewProps {
   data: PublicMenuData;
   tableCode?: string;
 }
 
 export function MenuView({ data, tableCode }: MenuViewProps) {
+  return (
+    <ThemeProvider themeId={data.restaurant.menuTheme ?? "default"}>
+      <MenuViewContent data={data} tableCode={tableCode} />
+    </ThemeProvider>
+  );
+}
+
+function MenuViewContent({ data, tableCode }: MenuViewProps) {
+  const theme = useMenuTheme();
   const { restaurant, categories } = data;
   const defaultLang: MenuLang = restaurant.language === "en" ? "en" : "ar";
 
@@ -129,11 +138,8 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
       direction={isRtl ? "rtl" : "ltr"}
       locale={isRtl ? arEG : enUS}
     >
-      <div
-        className="min-h-screen bg-[#F5F6F8] text-[#10231D]"
-        dir={isRtl ? "rtl" : "ltr"}
-      >
-        <div className="mx-auto min-h-screen w-full overflow-hidden bg-[#F5F6F8]">
+      <div className={theme.background.rootClassName} dir={isRtl ? "rtl" : "ltr"}>
+        <div className={theme.background.innerClassName}>
           <RestaurantHero
             restaurant={restaurant}
             lang={lang}
@@ -151,13 +157,13 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
           <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
             <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="text-start">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#B5540A]">
+                <p className={theme.pageHeader.eyebrowClassName}>
                   {isRtl ? "استكشف قائمتنا" : "Explore Our Menu"}
                 </p>
-                <h2 className="mt-2 text-2xl font-black tracking-tight text-[#151B18]">
+                <h2 className={theme.pageHeader.titleClassName}>
                   {restaurantName}
                 </h2>
-                <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
+                <p className={theme.pageHeader.subtitleClassName}>
                   <Grid2X2 size={13} />
                   {isRtl
                     ? "تصفح الأصناف واختر المفضل"
@@ -175,13 +181,13 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
             {tabCategories.length > 0 && (
               <nav
                 aria-label={isRtl ? "تصنيفات القائمة" : "Menu categories"}
-                className="sticky top-0 z-40 -mx-4 mt-5 border-y border-slate-200/80 bg-[#F5F6F8]/95 py-3 backdrop-blur-xl sm:-mx-6 lg:-mx-8"
+                className={theme.categoryNav.navClassName}
               >
                 <div
-                  className="w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                  className={theme.categoryNav.scrollTrackClassName}
                   ref={categoryNavRef}
                 >
-                  <div className="flex w-max min-w-full snap-x snap-mandatory gap-2 px-4 py-1 sm:px-6 lg:px-8">
+                  <div className={theme.categoryNav.itemsWrapperClassName}>
                     {tabCategories.map((cat) => {
                       const isActive = activeCategory === cat.id;
                       const label = isRtl ? cat.nameAr : cat.nameEn;
@@ -193,10 +199,10 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
                           data-cat-id={cat.id}
                           onClick={() => selectCategory(cat.id)}
                           aria-current={isActive ? "true" : undefined}
-                          className={`shrink-0 snap-center rounded-full border px-4 py-2 text-xs font-black outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#B5540A] focus-visible:ring-offset-2 sm:px-5 ${
+                          className={`${theme.categoryNav.itemBaseClassName} ${
                             isActive
-                              ? "border-[#B5540A] bg-[#B5540A] text-white shadow-sm"
-                              : "border-slate-200 bg-white text-slate-600 hover:border-[#B5540A]/25 hover:text-[#B5540A]"
+                              ? theme.categoryNav.itemActiveClassName
+                              : theme.categoryNav.itemInactiveClassName
                           }`}
                         >
                           {label}
@@ -247,7 +253,7 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
                     products={searchResults}
                     currency={restaurant.currency}
                     lang={lang}
-                    primaryColor={restaurant.primaryColor || DARK_GREEN}
+                    primaryColor={restaurant.primaryColor || theme.colors.primaryFallback}
                   />
                 ) : (
                   <EmptyState
@@ -275,7 +281,7 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
                     products={selectedCategory.products}
                     currency={restaurant.currency}
                     lang={lang}
-                    primaryColor={restaurant.primaryColor || DARK_GREEN}
+                    primaryColor={restaurant.primaryColor || theme.colors.primaryFallback}
                   />
                 ) : (
                   <EmptyState
@@ -314,14 +320,18 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
                       products={chefChoiceProducts}
                       currency={restaurant.currency}
                       lang={lang}
-                      primaryColor={restaurant.primaryColor || DARK_GREEN}
+                      primaryColor={restaurant.primaryColor || theme.colors.primaryFallback}
                     />
                   </section>
                 )}
 
                 {mostOrderedProducts.length > 0 && (
                   <section
-                    className={chefChoiceProducts.length > 0 ? "mt-8" : ""}
+                    className={
+                      chefChoiceProducts.length > 0
+                        ? theme.spacing.secondarySectionSpacingClassName
+                        : ""
+                    }
                     aria-label={isRtl ? "الأكثر طلباً" : "Most Ordered"}
                   >
                     <SectionTitle
@@ -336,7 +346,7 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
                       products={mostOrderedProducts}
                       currency={restaurant.currency}
                       lang={lang}
-                      primaryColor={restaurant.primaryColor || DARK_GREEN}
+                      primaryColor={restaurant.primaryColor || theme.colors.primaryFallback}
                     />
                   </section>
                 )}
@@ -362,7 +372,11 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
                 {categories.map((cat, index) => (
                   <section
                     key={cat.id}
-                    className={index === 0 ? "mt-5" : "mt-9"}
+                    className={
+                      index === 0
+                        ? theme.spacing.firstSectionSpacingClassName
+                        : theme.spacing.sectionSpacingClassName
+                    }
                     aria-label={isRtl ? cat.nameAr : cat.nameEn}
                   >
                     <SectionTitle
@@ -378,7 +392,7 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
                         products={cat.products}
                         currency={restaurant.currency}
                         lang={lang}
-                        primaryColor={restaurant.primaryColor || DARK_GREEN}
+                        primaryColor={restaurant.primaryColor || theme.colors.primaryFallback}
                       />
                     ) : (
                       <EmptyState
@@ -404,7 +418,7 @@ export function MenuView({ data, tableCode }: MenuViewProps) {
           {!allEmpty && (
             <TastingMenuBanner
               lang={lang}
-              primaryColor={restaurant.primaryColor || DARK_GREEN}
+              primaryColor={restaurant.primaryColor || theme.colors.primaryFallback}
             />
           )}
 
@@ -426,10 +440,12 @@ function SearchField({
   isRtl: boolean;
   className?: string;
 }) {
+  const theme = useMenuTheme();
+
   return (
-    <label className={`group relative block ${className}`}>
+    <label className={`${theme.searchBar.wrapperClassName} ${className}`}>
       <span
-        className={`pointer-events-none absolute top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[#0A4F39] text-[#FFD85C] ${
+        className={`${theme.searchBar.iconWrapperClassName} ${
           isRtl ? "right-1.5" : "left-1.5"
         }`}
       >
@@ -446,7 +462,7 @@ function SearchField({
         }
         dir={isRtl ? "rtl" : "ltr"}
         aria-label={isRtl ? "البحث في القائمة" : "Search menu"}
-        className={`relative h-[52px] w-full rounded-full border border-slate-200 bg-white py-3 text-sm font-black text-[#10231D] outline-none transition-colors duration-150 placeholder:text-slate-400 focus:border-[#0A4F39]/40 ${
+        className={`${theme.searchBar.inputClassName} ${
           isRtl ? "pl-14 pr-14 text-right" : "pl-14 pr-14 text-left"
         }`}
       />
@@ -454,7 +470,7 @@ function SearchField({
         <button
           type="button"
           onClick={() => onChange("")}
-          className={`absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-slate-100 text-slate-500 transition-colors duration-150 hover:bg-[#0A4F39] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A4F39] focus-visible:ring-offset-2 ${
+          className={`${theme.searchBar.clearButtonClassName} ${
             isRtl ? "left-2" : "right-2"
           }`}
           aria-label={isRtl ? "مسح البحث" : "Clear search"}
@@ -473,21 +489,18 @@ function SectionTitle({
   title: string;
   description: string;
 }) {
+  const theme = useMenuTheme();
+
   return (
-    <div className="mb-4 text-start md:mb-5">
-      <div className="mb-2 flex items-center gap-2">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#B5540A]" />
-        <span className="h-px w-10 bg-[#B5540A]/50" />
+    <div className={theme.sectionTitle.wrapperClassName}>
+      <div className={theme.sectionTitle.markerRowClassName}>
+        <span className={theme.sectionTitle.markerDotClassName} />
+        <span className={theme.sectionTitle.markerLineClassName} />
       </div>
-      <h2
-        aria-live="polite"
-        className="text-xl font-black leading-tight tracking-tight text-[#151B18] md:text-2xl"
-      >
+      <h2 aria-live="polite" className={theme.sectionTitle.titleClassName}>
         {title}
       </h2>
-      <p className="mt-2 max-w-2xl text-xs font-semibold leading-6 text-slate-500 md:text-sm">
-        {description}
-      </p>
+      <p className={theme.sectionTitle.descriptionClassName}>{description}</p>
     </div>
   );
 }
@@ -503,6 +516,8 @@ function ProductGrid({
   lang: MenuLang;
   primaryColor: string;
 }) {
+  const theme = useMenuTheme();
+
   if (products.length === 0) {
     const isRtl = lang === "ar";
     return (
@@ -519,7 +534,7 @@ function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 md:gap-5">
+    <div className={theme.productCard.gridClassName}>
       {products.map((product, index) => {
         const featured = index === 0 && products.length > 2;
 
@@ -546,19 +561,20 @@ function TastingMenuBanner({
   lang: MenuLang;
   primaryColor: string;
 }) {
+  const theme = useMenuTheme();
   const isRtl = lang === "ar";
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+    <section className={theme.tastingBanner.wrapperClassName}>
       <div
-        className="rounded-xl p-6 text-white shadow-sm"
-        style={{ backgroundColor: primaryColor || "#B5540A" }}
+        className={theme.tastingBanner.cardClassName}
+        style={{ backgroundColor: primaryColor || theme.colors.accent }}
       >
         <div className="text-start">
-          <h2 className="text-xl font-black">
+          <h2 className={theme.tastingBanner.titleClassName}>
             {isRtl ? "قائمة تذوق الشيف" : "Chef's Tasting Menu"}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-white/82">
+          <p className={theme.tastingBanner.descriptionClassName}>
             {isRtl
               ? "تجربة مختارة من أطباقنا المميزة، اسأل النادل عن التفاصيل والتوفر."
               : "A curated run through our signature dishes. Ask your waiter for details and availability."}

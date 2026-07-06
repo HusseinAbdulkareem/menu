@@ -14,6 +14,8 @@ import {
 import type { MenuLang, PublicProduct } from "@/client/types/menu";
 import { getProductGradient } from "@/client/lib/gradient";
 import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
+import { useMenuTheme } from "@/client/themes/useMenuTheme";
+import type { MenuTheme } from "@/client/themes/types";
 import {
   formatMoney,
   getProductExtras,
@@ -43,36 +45,38 @@ export function ProductCard({
   featured = false,
   className = "",
 }: ProductCardProps) {
+  const theme = useMenuTheme();
   const isRtl = lang === "ar";
   const t = copy[lang];
   const name = isRtl ? product.nameAr : product.nameEn;
   const description = isRtl ? product.descriptionAr : product.descriptionEn;
   const gradient = getProductGradient(product.id);
-  const badges = getProductBadges(product, isRtl);
+  const badges = getProductBadges(product, isRtl, theme.productCard.badges);
   const sizes = getProductSizes(product);
   const extras = getProductExtras(product);
   const productPrice = parseMoney(product.price);
   const hasSizes = sizes.length > 0;
+  const card = theme.productCard;
 
   return (
     <article
-      className={`group flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-100 bg-white text-start shadow-sm transition-colors duration-150 hover:border-[#C9B28A]/55 ${
-        featured ? "md:grid md:grid-rows-[minmax(0,1fr)_auto]" : ""
+      className={`${card.containerClassName} ${
+        featured ? card.containerFeaturedClassName : ""
       } ${className}`}
     >
       <div
-        className={`relative overflow-hidden bg-slate-100 ${
-          featured ? "aspect-[16/9] md:aspect-auto md:min-h-[280px]" : "aspect-[4/3]"
+        className={`${card.imageWrapperBaseClassName} ${
+          featured ? card.imageWrapperFeaturedClassName : card.imageWrapperDefaultClassName
         }`}
       >
-        <ProductImage product={product} name={name} gradient={gradient} />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/24 via-transparent to-white/5" />
+        <ProductImage product={product} name={name} gradient={gradient} theme={theme} />
+        <div className={card.imageOverlayClassName} />
         {badges.length > 0 && (
-          <div className="absolute inset-x-2 top-2 flex flex-wrap gap-1.5 sm:inset-x-3 sm:top-3">
+          <div className={card.badgesWrapperClassName}>
             {badges.map((badge) => (
               <span
                 key={badge.label}
-                className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-black shadow-sm backdrop-blur-xl sm:text-[10px] ${badge.className}`}
+                className={`${card.badges.baseClassName} ${badge.className}`}
               >
                 {badge.icon}
                 <span className="truncate">{badge.label}</span>
@@ -82,20 +86,26 @@ export function ProductCard({
         )}
       </div>
 
-      <div className={`flex flex-1 flex-col gap-3 p-4 ${featured ? "sm:p-5" : ""}`}>
+      <div
+        className={`${card.contentWrapperClassName} ${
+          featured ? card.contentWrapperFeaturedClassName : ""
+        }`}
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
           <h3
-            className={`font-black leading-tight tracking-tight text-[#171B18] ${
-              featured ? "text-xl sm:text-2xl" : "text-sm sm:text-base"
+            className={`${card.titleClassName} ${
+              featured ? card.titleFeaturedClassName : card.titleDefaultClassName
             }`}
           >
             {name}
           </h3>
           {description && (
             <p
-              className={`mt-2 font-semibold leading-5 text-slate-500 ${
-                featured ? "line-clamp-2 text-sm sm:leading-6" : "line-clamp-2 text-xs"
+              className={`${card.descriptionClassName} ${
+                featured
+                  ? card.descriptionFeaturedClassName
+                  : card.descriptionDefaultClassName
               }`}
             >
               {description}
@@ -104,8 +114,8 @@ export function ProductCard({
           </div>
           {!hasSizes && (
             <p
-              className={`shrink-0 whitespace-nowrap font-black leading-none ${
-                featured ? "text-base" : "text-xs sm:text-sm"
+              className={`${card.priceClassName} ${
+                featured ? card.priceFeaturedClassName : card.priceDefaultClassName
               }`}
               dir="ltr"
               style={{ color: primaryColor }}
@@ -116,21 +126,19 @@ export function ProductCard({
         </div>
 
         {hasSizes ? (
-          <div className="mt-auto border-t border-slate-100 pt-3">
-            <h4 className="mb-2 text-[10px] font-black uppercase tracking-wide text-slate-400 sm:text-[11px]">
-              {t.sizesTitle}
-            </h4>
+          <div className={card.sizesWrapperClassName}>
+            <h4 className={card.sizesLabelClassName}>{t.sizesTitle}</h4>
             <div className="space-y-1.5">
               {sizes.map((size) => (
                 <div
                   key={size.id}
                   className="flex items-baseline justify-between gap-3 text-xs sm:text-sm"
                 >
-                  <span className="min-w-0 truncate font-bold text-[#13201D]">
+                  <span className={card.sizeRowNameClassName}>
                     {isRtl ? size.nameAr : size.nameEn}
                   </span>
                   <span
-                    className="shrink-0 font-black"
+                    className={card.sizeRowPriceClassName}
                     dir="ltr"
                     style={{ color: primaryColor }}
                   >
@@ -143,23 +151,18 @@ export function ProductCard({
         ) : null}
 
         {extras.length > 0 && (
-          <div className="border-t border-slate-100 pt-3">
-            <h4 className="mb-2 text-[10px] font-black uppercase tracking-wide text-[#7A5A00] sm:text-[11px]">
-              {t.extrasTitle}
-            </h4>
+          <div className={card.extrasWrapperClassName}>
+            <h4 className={card.extrasLabelClassName}>{t.extrasTitle}</h4>
             <div className="space-y-1.5">
               {extras.map((extra) => (
                 <div
                   key={extra.id}
                   className="flex items-baseline justify-between gap-3 text-xs sm:text-sm"
                 >
-                  <span className="min-w-0 truncate font-bold text-[#3B2E07]">
+                  <span className={card.extraRowNameClassName}>
                     {isRtl ? extra.nameAr : extra.nameEn}
                   </span>
-                  <span
-                    className="shrink-0 font-black text-[#7A5A00]"
-                    dir="ltr"
-                  >
+                  <span className={card.extraRowPriceClassName} dir="ltr">
                     +{formatMoney(extra.price, currency)}
                   </span>
                 </div>
@@ -199,10 +202,12 @@ function ProductImage({
   product,
   name,
   gradient,
+  theme,
 }: {
   product: PublicProduct;
   name: string;
   gradient: string;
+  theme: MenuTheme;
 }) {
   const [loaded, setLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -232,18 +237,22 @@ function ProductImage({
 
   return (
     <div
-      className={`relative grid h-full w-full place-items-center bg-gradient-to-br ${gradient}`}
+      className={`${theme.productCard.imageFallbackWrapperClassName} ${gradient}`}
       aria-hidden="true"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.42),transparent_52%)]" />
-      <div className="relative grid h-16 w-16 place-items-center rounded-3xl border border-white/40 bg-white/18 text-white shadow-sm backdrop-blur-xl">
+      <div className={theme.productCard.imageFallbackOverlayClassName} />
+      <div className={theme.productCard.imageFallbackIconChipClassName}>
         <ShoppingBag size={32} />
       </div>
     </div>
   );
 }
 
-function getProductBadges(product: PublicProduct, isRtl: boolean) {
+function getProductBadges(
+  product: PublicProduct,
+  isRtl: boolean,
+  badgeTheme: MenuTheme["productCard"]["badges"],
+) {
   const searchable =
     `${product.nameAr} ${product.nameEn} ${product.descriptionAr ?? ""} ${product.descriptionEn ?? ""}`.toLowerCase();
   const badges: {
@@ -256,7 +265,7 @@ function getProductBadges(product: PublicProduct, isRtl: boolean) {
     badges.push({
       label: isRtl ? "غير متوفر" : "Unavailable",
       icon: <XCircle size={13} />,
-      className: "border-slate-200/80 bg-white/92 text-slate-600",
+      className: badgeTheme.unavailableClassName,
     });
   }
 
@@ -264,7 +273,7 @@ function getProductBadges(product: PublicProduct, isRtl: boolean) {
     badges.push({
       label: isRtl ? "توصية الشيف" : "Chef Recommendation",
       icon: <ChefHat size={13} />,
-      className: "border-amber-200/80 bg-[#FFF4CC]/95 text-[#7A5A00]",
+      className: badgeTheme.chefClassName,
     });
   }
 
@@ -272,7 +281,7 @@ function getProductBadges(product: PublicProduct, isRtl: boolean) {
     badges.push({
       label: isRtl ? "جديد" : "New",
       icon: <Sparkles size={13} />,
-      className: "border-sky-200/80 bg-sky-50/95 text-sky-700",
+      className: badgeTheme.newClassName,
     });
   }
 
@@ -284,7 +293,7 @@ function getProductBadges(product: PublicProduct, isRtl: boolean) {
     badges.push({
       label: isRtl ? "نباتي" : "Vegetarian",
       icon: <Leaf size={13} />,
-      className: "border-emerald-200/80 bg-emerald-50/95 text-emerald-700",
+      className: badgeTheme.vegetarianClassName,
     });
   }
 
@@ -296,7 +305,7 @@ function getProductBadges(product: PublicProduct, isRtl: boolean) {
     badges.push({
       label: isRtl ? "حار" : "Spicy",
       icon: <Flame size={13} />,
-      className: "border-red-200/80 bg-red-50/95 text-red-700",
+      className: badgeTheme.spicyClassName,
     });
   }
 

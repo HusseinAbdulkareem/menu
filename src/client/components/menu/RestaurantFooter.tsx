@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { MenuLang, PublicRestaurant } from "@/client/types/menu";
 import { IMAGE_BLUR_DATA_URL } from "@/client/lib/image";
+import { useMenuTheme } from "@/client/themes/useMenuTheme";
 
 interface RestaurantFooterProps {
   restaurant: PublicRestaurant;
@@ -22,6 +23,8 @@ interface RestaurantFooterProps {
 }
 
 export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
+  const theme = useMenuTheme();
+  const footer = theme.footer;
   const [logoError, setLogoError] = useState(false);
   const isRtl = lang === "ar";
   const year = new Date().getFullYear();
@@ -78,26 +81,21 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
   const socialItems = getSocialItems(restaurant, isRtl);
 
   return (
-    <footer
-      className="mt-16 overflow-hidden rounded-t-[1.75rem] bg-[#0F1612] text-white shadow-lg sm:mt-20 sm:rounded-t-[2.5rem]"
-      dir={isRtl ? "rtl" : "ltr"}
-    >
-      <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-7 sm:py-12 lg:px-10 lg:py-16">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[min(42rem,120vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,195,106,0.16)_0%,rgba(232,195,106,0)_70%)]" />
-        <div className="pointer-events-none absolute -bottom-24 right-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(10,79,57,0.52)_0%,rgba(10,79,57,0)_70%)]" />
+    <footer className={footer.footerClassName} dir={isRtl ? "rtl" : "ltr"}>
+      <div className={footer.containerClassName}>
+        <div className={footer.glowPrimaryClassName} />
+        <div className={footer.glowSecondaryClassName} />
 
-        <div className="relative grid min-w-0 gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
+        <div className={footer.gridClassName}>
           <section
             aria-labelledby="restaurant-footer-title"
-            className="min-w-0 rounded-[1.5rem] border border-white/10 bg-white/[0.07] p-4 shadow-lg backdrop-blur-xl sm:rounded-[2rem] sm:p-7"
+            className={footer.infoCardClassName}
           >
-            <p className="mb-5 break-words text-[11px] font-black uppercase tracking-[0.18em] text-[#E8C36A]/80 sm:text-xs sm:tracking-[0.28em]">
-              {labels.info}
-            </p>
+            <p className={footer.infoLabelClassName}>{labels.info}</p>
 
             <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-[1.4rem] border border-[#E8C36A]/38 bg-white/10 p-1 shadow-sm sm:h-24 sm:w-24 sm:rounded-[1.8rem]">
-                <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-[#121816]">
+              <div className={footer.logoFrameClassName}>
+                <div className={footer.logoInnerClassName}>
                   {restaurant.logo && !logoError ? (
                     <Image
                       src={restaurant.logo}
@@ -112,7 +110,7 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
                       className="object-cover"
                     />
                   ) : (
-                    <span className="flex h-full w-full items-center justify-center text-3xl font-black text-[#E8C36A] sm:text-4xl">
+                    <span className={footer.logoFallbackClassName}>
                       {name.charAt(0)}
                     </span>
                   )}
@@ -120,39 +118,34 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
               </div>
 
               <div className="min-w-0">
-                <h2
-                  id="restaurant-footer-title"
-                  className="break-words text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl"
-                >
+                <h2 id="restaurant-footer-title" className={footer.nameClassName}>
                   {name}
                 </h2>
                 {alternateName && alternateName !== name && (
                   <p
-                    className="mt-2 break-words text-xs font-black uppercase tracking-[0.14em] text-[#E8C36A]/78 sm:text-sm sm:tracking-[0.24em]"
+                    className={footer.alternateNameClassName}
                     dir={isRtl ? "ltr" : "rtl"}
                   >
                     {alternateName}
                   </p>
                 )}
                 {description && (
-                  <p className="mt-4 max-w-2xl text-sm font-semibold leading-7 text-white/64 sm:text-base">
-                    {description}
-                  </p>
+                  <p className={footer.descriptionClassName}>{description}</p>
                 )}
               </div>
             </div>
 
             {restaurant.workingHours && (
-              <div className="mt-7 rounded-[1.35rem] border border-[#E8C36A]/18 bg-[#E8C36A]/10 p-4 sm:rounded-[1.6rem] sm:p-5">
+              <div className={footer.hoursCardClassName}>
                 <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#E8C36A] text-[#1E160C]">
+                  <span className={footer.hoursIconChipClassName}>
                     <Clock size={20} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block break-words text-[11px] font-black uppercase tracking-[0.14em] text-[#E8C36A]/78 sm:text-xs sm:tracking-[0.22em]">
+                    <span className={footer.hoursLabelClassName}>
                       {labels.hours}
                     </span>
-                    <span className="mt-2 block break-words text-sm font-black leading-7 text-white sm:text-base">
+                    <span className={footer.hoursValueClassName}>
                       {restaurant.workingHours}
                     </span>
                   </span>
@@ -161,28 +154,23 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
             )}
           </section>
 
-          <section className="space-y-5">
+          <section className={footer.sideColumnClassName}>
             {contactCards.length > 0 && (
-              <div className="min-w-0 rounded-[1.5rem] border border-white/10 bg-white/[0.07] p-4 shadow-lg backdrop-blur-xl sm:rounded-[2rem] sm:p-6">
-                <h3 className="break-words text-lg font-black text-white sm:text-xl">
-                  {labels.contact}
-                </h3>
+              <div className={footer.cardClassName}>
+                <h3 className={footer.cardHeadingClassName}>{labels.contact}</h3>
                 <div className="mt-5 grid gap-3">
                   {contactCards.map((item) => {
                     const Icon = item.icon;
                     const content = (
                       <>
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-[#E8C36A] transition-colors duration-150 group-hover:bg-[#E8C36A] group-hover:text-[#1E160C]">
+                        <span className={footer.contactIconChipClassName}>
                           <Icon size={18} />
                         </span>
                         <span className="min-w-0 text-start">
-                          <span className="block text-[11px] font-black uppercase tracking-[0.2em] text-white/40">
+                          <span className={footer.contactLabelClassName}>
                             {item.label}
                           </span>
-                          <span
-                            className="mt-1 block truncate text-sm font-black text-white/82"
-                            dir={item.dir}
-                          >
+                          <span className={footer.contactValueClassName} dir={item.dir}>
                             {item.value}
                           </span>
                         </span>
@@ -196,14 +184,14 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
                         target={item.external ? "_blank" : undefined}
                         rel={item.external ? "noopener noreferrer" : undefined}
                         aria-label={`${item.label}: ${item.value}`}
-                        className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3 transition-colors duration-150 hover:border-[#E8C36A]/40 hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612]"
+                        className={footer.contactLinkClassName}
                       >
                         {content}
                       </a>
                     ) : (
                       <div
                         key={`${item.label}-${item.value}`}
-                        className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3"
+                        className={footer.contactStaticClassName}
                       >
                         {content}
                       </div>
@@ -214,10 +202,8 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
             )}
 
             {socialItems.length > 0 && (
-              <div className="min-w-0 rounded-[1.5rem] border border-white/10 bg-white/[0.07] p-4 shadow-lg backdrop-blur-xl sm:rounded-[2rem] sm:p-6">
-                <h3 className="break-words text-lg font-black text-white sm:text-xl">
-                  {labels.social}
-                </h3>
+              <div className={footer.cardClassName}>
+                <h3 className={footer.cardHeadingClassName}>{labels.social}</h3>
                 <div className="mt-5 flex flex-wrap gap-3">
                   {socialItems.map(({ label, href, icon: Icon }) => (
                     <a
@@ -227,7 +213,7 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
                       rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                       aria-label={label}
                       title={label}
-                      className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-white/70 shadow-sm backdrop-blur-xl transition-colors duration-150 hover:border-[#E8C36A]/40 hover:bg-[#E8C36A] hover:text-[#1E160C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612]"
+                      className={footer.socialIconButtonClassName}
                     >
                       <Icon size={19} />
                     </a>
@@ -238,18 +224,15 @@ export function RestaurantFooter({ restaurant, lang }: RestaurantFooterProps) {
           </section>
         </div>
 
-        <div className="relative mt-8 flex min-w-0 flex-col items-stretch justify-between gap-5 border-t border-white/10 pt-7 text-center sm:mt-10 sm:flex-row sm:items-center sm:text-start">
-          <Link
-            href="/"
-            className="inline-flex min-w-0 items-center justify-center gap-3 rounded-full border border-white/10 bg-white/[0.045] px-4 py-2.5 text-xs font-black text-white/56 shadow-sm backdrop-blur-xl transition-colors duration-150 hover:border-[#E8C36A]/30 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C36A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1612] sm:justify-start"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E8C36A]/14 text-[#E8C36A]">
+        <div className={footer.bottomBarClassName}>
+          <Link href="/" className={footer.poweredByLinkClassName}>
+            <span className={footer.poweredByIconChipClassName}>
               <Sparkles size={14} />
             </span>
             <span className="min-w-0 break-words">{labels.powered}</span>
           </Link>
 
-          <p className="break-words text-xs font-bold tracking-[0.08em] text-white/36 sm:tracking-[0.18em]">
+          <p className={footer.copyrightClassName}>
             {isRtl
               ? `© ${year} MenuFlow. جميع الحقوق محفوظة.`
               : `© ${year} MenuFlow. All rights reserved.`}
